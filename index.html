@@ -425,7 +425,10 @@ city.addEventListener("change",()=>{if(city.value!=="x")q.value="";$("custom").c
 document.querySelectorAll(".checks input").forEach(c=>c.addEventListener("change",()=>{if(/^o-t/.test(c.id)){save();meta()}else rebuild()}));
 document.querySelectorAll("#styles button").forEach(b=>b.addEventListener("click",()=>{setStyle(b.dataset.s);rebuild()}));
 
-if(matchMedia("(max-width:820px)").matches)document.querySelectorAll("aside details").forEach((d,i)=>{if(i)d.open=false});
+{const DS=[...document.querySelectorAll("aside details")];let st=null;try{st=JSON.parse(localStorage.getItem("cdc-open")||"null")}catch(e){}
+ if(Array.isArray(st)&&st.length===DS.length)DS.forEach((d,i)=>d.open=!!st[i]);
+ else if(matchMedia("(max-width:820px)").matches)DS.forEach((d,i)=>{if(i)d.open=false});
+ DS.forEach(d=>d.addEventListener("toggle",()=>{try{localStorage.setItem("cdc-open",JSON.stringify(DS.map(x=>x.open)))}catch(e){}}))}
 $("custom").classList.toggle("hidden",city.value!=="x");
 setStyle(style,true);lwShow();$("bwv").textContent=bw();meta();
 
@@ -551,6 +554,10 @@ async function build(kind){
   const API="https://carte-du-ciel-messages.ziedbencheikh.workers.dev/message",t0=Date.now();
   const canPost=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
   if(canPost)$("contact").hidden=false;
+  const MF=["m-name","m-mail","m-text"];
+  try{const d=JSON.parse(localStorage.getItem("cdc-msg")||"{}");MF.forEach(k=>{if(d[k])$(k).value=d[k]})}catch(e){}
+  const keepMsg=()=>{try{localStorage.setItem("cdc-msg",JSON.stringify(Object.fromEntries(MF.map(k=>[k,$(k).value]))))}catch(e){}};
+  MF.forEach(k=>$(k).addEventListener("input",keepMsg));
   $("mform").addEventListener("submit",async e=>{
     e.preventDefault();const note=$("m-note"),btn=$("m-send"),text=$("m-text").value.trim();
     if(text.length<3){note.textContent="Écrivez d'abord votre message.";$("m-text").focus();return}
@@ -558,7 +565,7 @@ async function build(kind){
     try{
       const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:$("m-name").value,email:$("m-mail").value,message:text,website:$("m-web").value,elapsed:Date.now()-t0,page:location.href})});
       const d=await r.json().catch(()=>({}));
-      if(r.ok&&d.ok){note.textContent="Merci, votre message est bien parti.";$("m-text").value=""}
+      if(r.ok&&d.ok){note.textContent="Merci, votre message est bien parti.";$("m-text").value="";keepMsg()}
       else note.textContent=d.error||"L'envoi a échoué, réessayez plus tard.";
     }catch(err){note.textContent="Impossible de joindre le serveur, réessayez plus tard."}
     btn.disabled=false;
