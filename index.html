@@ -21,7 +21,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:28px;p
 #poster{container-type:inline-size;--pbg:#0b1428;--pink:#f3f1ea;background:var(--pbg);color:var(--pink);border-radius:6px;padding:0;box-shadow:0 30px 80px #0008;display:flex;flex-direction:column;align-items:center;aspect-ratio:var(--ar,.7071);justify-content:flex-start}
 #poster.ink{--pbg:#000;--pink:#fff}
 #poster.paper{--pbg:#f7f6f2;--pink:#141821}
-#ring{margin-top:var(--pt,8cqw);width:var(--rw,80cqw);aspect-ratio:1;border-radius:50%;position:relative;border:max(1px,.28cqw) solid var(--pink);padding:var(--rp,1cqw);box-sizing:border-box}
+#ring{margin-top:var(--pt,8cqw);width:var(--rw,80cqw);aspect-ratio:1;border-radius:50%;position:relative;border:var(--bw,.28cqw) solid var(--rc,var(--pink));padding:var(--rp,1cqw);box-sizing:border-box}
 #ring{flex:none}
 #ptitle[hidden]{display:none}
 #celestial-form,#celestial-date{display:none!important}
@@ -143,6 +143,8 @@ footer a{color:var(--mute)}
 <label class="inl"><input type="checkbox" id="o-scol" checked>Teinte réelle des étoiles</label>
 <label class="inl"><input type="checkbox" id="o-sphere">Effet sphérique (globe)</label>
 </fieldset>
+<label>Épaisseur de la bordure du cercle <output id="bwv">7</output>
+<input id="bw" type="range" min="0" max="40" step="1" value="7"></label>
 <label>Épaisseur des traits <output id="lwv">1,6</output>
 <input id="lw" type="range" min="0.6" max="5" step="0.2" value="1.6"></label>
 </div></details>
@@ -210,7 +212,7 @@ $("date").value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")
 let style="night";
 
 
-function save(){try{const s={lw:$("lw").value,q:$("q").value,title:$("title").value,date:$("date").value,time:$("time").value,cname:$("cname").value,plat:$("plat").value,plon:$("plon").value,city:city.value,tz:tz.value,style,cols:Object.fromEntries(COLS.map(([k])=>[k,$("c-"+k).value]))};
+function save(){try{const s={bw:$("bw").value,lw:$("lw").value,q:$("q").value,title:$("title").value,date:$("date").value,time:$("time").value,cname:$("cname").value,plat:$("plat").value,plon:$("plon").value,city:city.value,tz:tz.value,style,cols:Object.fromEntries(COLS.map(([k])=>[k,$("c-"+k).value]))};
 ["lines","names","pnames","planets","mw","grid","stars","ttitle","tdate","tcoord","scol","sphere"].forEach(k=>s["o"+k]=$("o-"+k).checked);localStorage.setItem("cdc",JSON.stringify(s))}catch(e){}}
 
 function offsetMin(ts,zone){
@@ -239,16 +241,17 @@ const PAL={
  ink:{bg:"#000000",star:"#ffffff",line:"#bbbbbb",name:"#cccccc",mw:"#ffffff",grid:"#777777",colors:false},
  paper:{bg:"#f7f6f2",star:"#141821",line:"#3a4152",name:"#3a4152",mw:"#141821",grid:"#9aa0ad",colors:false}
 };
-PAL.night.ink="#f3f1ea";PAL.ink.ink="#ffffff";PAL.paper.ink="#141821";
-const COLS=[["bg","Fond"],["star","Étoiles"],["line","Traits"],["name","Noms"],["ink","Texte et cercle"],["mw","Voie lactée"]];
+PAL.night.ink=PAL.night.ring="#f3f1ea";PAL.ink.ink=PAL.ink.ring="#ffffff";PAL.paper.ink=PAL.paper.ring="#141821";
+const COLS=[["bg","Fond"],["star","Étoiles"],["line","Traits"],["name","Noms"],["ink","Texte"],["ring","Bordure"],["mw","Voie lactée"]];
 $("cols").innerHTML=COLS.map(([k,l])=>`<label><input type="color" id="c-${k}">${l}</label>`).join("");
 function preset(s){const P=PAL[s];COLS.forEach(([k])=>$("c-"+k).value=P[k]);$("o-scol").checked=P.colors}
 function cur(){const P={};COLS.forEach(([k])=>P[k]=$("c-"+k).value);P.grid=P.line;P.colors=$("o-scol").checked;return P}
 function lum(h){const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
-function paint(){const P=cur();poster.style.setProperty("--pbg",P.bg);poster.style.setProperty("--pink",P.ink)}
+function paint(){const P=cur();poster.style.setProperty("--pbg",P.bg);poster.style.setProperty("--pink",P.ink);poster.style.setProperty("--rc",P.ring)}
+const bw=()=>{const v=parseFloat($("bw").value);return isFinite(v)?v:7};
 preset(style);
 // restore
-try{const s=JSON.parse(localStorage.getItem("cdc")||"null");if(s){["title","date","time","cname","plat","plon","q","lw"].forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(s.city!=null)city.value=s.city;if(s.tz)tz.value=s.tz;if(s.style)style=s.style;if(s.cols){COLS.forEach(([k])=>{if(s.cols[k])$("c-"+k).value=s.cols[k]})}
+try{const s=JSON.parse(localStorage.getItem("cdc")||"null");if(s){["title","date","time","cname","plat","plon","q","lw","bw"].forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(s.city!=null)city.value=s.city;if(s.tz)tz.value=s.tz;if(s.style)style=s.style;if(s.cols){COLS.forEach(([k])=>{if(s.cols[k])$("c-"+k).value=s.cols[k]})}
 ["lines","names","pnames","planets","mw","grid","stars","ttitle","tdate","tcoord","scol","sphere"].forEach(k=>{if(s["o"+k]!=null)$("o-"+k).checked=s["o"+k]})}}catch(e){}
 
 const lw=()=>{const v=parseFloat($("lw").value);return isFinite(v)?v:1.6};
@@ -337,6 +340,7 @@ let cT;COLS.forEach(([k])=>$("c-"+k).addEventListener("input",()=>{if(k==="star"
 $("o-scol").addEventListener("change",rebuild);
 const sph=()=>poster.classList.toggle("sph",$("o-sphere").checked);
 $("o-sphere").addEventListener("change",()=>{sph();rebuild()});sph();
+$("bw").addEventListener("input",()=>{$("bwv").textContent=bw();save();shape()});
 $("lw").addEventListener("input",()=>{lwShow();clearTimeout(lwT);lwT=setTimeout(rebuild,150)});
 
 city.addEventListener("change",()=>{if(city.value!=="x")q.value="";$("custom").classList.toggle("hidden",city.value!=="x");save();sky()});
@@ -347,7 +351,7 @@ document.querySelectorAll("#styles button").forEach(b=>b.addEventListener("click
 
 if(matchMedia("(max-width:820px)").matches)document.querySelectorAll("aside details").forEach((d,i)=>{if(i)d.open=false});
 $("custom").classList.toggle("hidden",city.value!=="x");
-setStyle(style,true);lwShow();meta();
+setStyle(style,true);lwShow();$("bwv").textContent=bw();meta();
 
 function start(){
   try{
@@ -386,7 +390,7 @@ function layout(W,H,hasT,n){
 function shape(){
   const F=FMT[fmt],[W,H]=F.px,hasT=!$("ptitle").hidden,n=$("pmeta").children.length,L=layout(W,H,hasT,n),pc=v=>(v/W*100).toFixed(3)+"cqw";
   poster.style.setProperty("--ar",(W/H).toFixed(5));
-  poster.style.setProperty("--rw",pc(L.D+56*L.u));poster.style.setProperty("--rp",pc(28*L.u-7*L.u));
+  poster.style.setProperty("--rw",pc(L.D+56*L.u));poster.style.setProperty("--rp",pc(Math.max(0,28*L.u-bw()*L.u)));poster.style.setProperty("--bw",bw()?"max(1px,"+pc(bw()*L.u)+")":"0px");
   poster.style.setProperty("--tf",pc(130*L.u));poster.style.setProperty("--tm",pc(L.tb-130*L.u*.92));
   poster.style.setProperty("--mf",pc(46*L.u));poster.style.setProperty("--mm",pc(hasT?L.l1-46*L.u*1.25-130*L.u*.15:L.l1-46*L.u*1.25));
   poster.style.setProperty("--pt",pc(Math.max(0,L.cy-L.D/2-30*L.u)));
@@ -410,7 +414,7 @@ async function compose(){
   const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
   x.fillStyle=bg;x.fillRect(0,0,W,H);
   x.save();x.beginPath();x.arc(cx,cy,D/2,0,Math.PI*2);x.clip();x.drawImage(map,cx-D/2,cy-D/2,D,D);shade(x,cx,cy,D);x.restore();
-  x.strokeStyle=ink;x.lineWidth=7*u;x.beginPath();x.arc(cx,cy,D/2+28*u,0,Math.PI*2);x.stroke();
+  if(bw()){x.strokeStyle=cur().ring;x.lineWidth=bw()*u;x.beginPath();x.arc(cx,cy,D/2+28*u-bw()*u/2+3.5*u,0,Math.PI*2);x.stroke()}
   x.fillStyle=ink;x.textAlign="center";x.textBaseline="alphabetic";
   let ts=130*u;x.font=`400 ${ts}px Marcellus, Georgia, serif`;
   while(t&&x.measureText(t).width>W*.84&&ts>40){ts-=4;x.font=`400 ${ts}px Marcellus, Georgia, serif`}
@@ -441,10 +445,10 @@ function shade(x,cx,cy,D){
   const hx=cx-D*.16,hy=cy-D*.22;g=x.createRadialGradient(hx,hy,0,hx,hy,D*.42);g.addColorStop(0,"rgba(255,255,255,.2)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(cx-D/2,cy-D/2,D,D);
 }
 async function visual(){
-  const D=3000,map=await hiresMap(D),pad=40,S=D+pad*2,c=document.createElement("canvas");c.width=c.height=S;
+  const D=3000,map=await hiresMap(D),pad=Math.max(40,Math.ceil(bw()*D/1885)+10),S=D+pad*2,c=document.createElement("canvas");c.width=c.height=S;
   const x=c.getContext("2d"),ink=cur().ink;
   x.save();x.beginPath();x.arc(S/2,S/2,D/2,0,Math.PI*2);x.clip();x.drawImage(map,pad,pad,D,D);shade(x,S/2,S/2,D);x.restore();
-  x.strokeStyle=ink;x.lineWidth=9;x.beginPath();x.arc(S/2,S/2,D/2+pad/2,0,Math.PI*2);x.stroke();
+  const k=D/1885;if(bw()){x.strokeStyle=cur().ring;x.lineWidth=bw()*k;x.beginPath();x.arc(S/2,S/2,D/2+pad/2,0,Math.PI*2);x.stroke()}
   return new Promise(r=>c.toBlob(r,"image/png"));
 }
 async function build(kind){
