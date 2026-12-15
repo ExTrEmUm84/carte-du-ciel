@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carte du ciel</title>
+<meta name="claude:search" content="Générateur de carte du ciel : on choisit une date, une heure et une ville ou n'importe quelle commune française, et la page dessine les étoiles, constellations, planètes et la Lune telles qu'on les voyait à cet instant. Le résultat prend la forme d'une affiche ronde avec titre et coordonnées en option, exportable en PDF A4 ou A3 pour l'impression, ou en PNG. Aussi appelé star map, sky map ou affiche du ciel de naissance.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070b16;--panel:#0e1526;--line:#24304a;--ink:#e9edf6;--mute:#9aa6bf;--acc:#f4c95d}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{padding:28px max(5vw,16px) 8px}
+h1{font:400 clamp(32px,5vw,48px)/1.05 Marcellus,Georgia,serif;margin:0 0 6px}
+header p{margin:0;color:var(--mute);max-width:62ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:28px;padding:20px max(5vw,16px) 40px;max-width:1240px;margin:0 auto;align-items:start}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+#poster{--pbg:#0b1428;--pink:#f3f1ea;background:var(--pbg);color:var(--pink);border-radius:6px;padding:clamp(20px,6%,56px) clamp(20px,7%,64px) clamp(24px,7%,60px);box-shadow:0 30px 80px #0008;display:flex;flex-direction:column;align-items:center;aspect-ratio:3/4;justify-content:center}
+#poster.ink{--pbg:#000;--pink:#fff}
+#poster.paper{--pbg:#f7f6f2;--pink:#141821}
+#ring{width:100%;max-width:640px;aspect-ratio:1;border-radius:50%;position:relative;border:2px solid var(--pink);padding:1.2%;}
+#ring{flex:none}
+#ptitle[hidden]{display:none}
+#celestial-form,#celestial-date{display:none!important}
+#map{width:100%!important;height:auto!important;aspect-ratio:1;border-radius:50%;overflow:hidden}
+#map canvas{width:100%!important;height:auto!important;display:block}
+#ptitle{font:400 clamp(22px,4.2vw,40px)/1.1 Marcellus,Georgia,serif;margin:6% 0 2%;text-align:center;overflow-wrap:anywhere}
+#pmeta{font:500 clamp(11px,1.6vw,14px)/1.7 Inter,sans-serif;letter-spacing:.04em;text-align:center;opacity:.85}
+#status{min-height:1.4em;color:var(--mute);font-size:14px;margin-top:10px;text-align:center}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:14px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
+.cols label{display:flex;align-items:center;gap:10px;color:var(--ink);min-height:44px}
+aside .cols input[type=color]{width:44px;height:36px;min-height:36px;padding:2px;border-radius:6px;flex:none;cursor:pointer}
+.inl{display:flex!important;align-items:center;gap:8px;color:var(--ink)!important;min-height:36px}
+aside .inl input[type=checkbox]{width:20px;height:20px;padding:0;min-height:20px;accent-color:var(--acc)}
+input[type=range]{width:100%;padding:0;min-height:44px;background:none;border:0;accent-color:var(--acc)}
+output{color:var(--ink)}
+input:not([type=range]),select,button{font:inherit;font-size:16px;color:var(--ink);background:#0a1020;border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.checks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 10px}
+.checks label{display:flex;align-items:center;gap:8px;color:var(--ink);min-height:36px}
+.checks input{width:20px;min-height:20px;accent-color:var(--acc)}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+legend{font-size:14px;color:var(--mute);margin-bottom:4px}
+.seg{display:flex;gap:6px}.seg button{flex:1}
+.seg button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+#dl{background:var(--acc);color:#1a1405;border:0;font-weight:600;cursor:pointer}
+.ghost{background:none;cursor:pointer}
+.note{font-size:13px;color:var(--mute)}
+button:disabled{opacity:.5;cursor:wait}
+.hidden{display:none!important}
+.search{position:relative;display:grid;gap:4px}
+.search label{display:block}
+#sugg{position:absolute;left:0;right:0;top:100%;z-index:5;background:#0a1020;border:1px solid var(--line);border-radius:8px;margin:4px 0 0;padding:4px;list-style:none;max-height:340px;overflow:auto;box-shadow:0 12px 30px #0009}
+#sugg li{padding:9px 12px;border-radius:6px;cursor:pointer;min-height:44px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+#sugg li[aria-selected=true],#sugg li:hover{background:#18233d}
+#sugg small{color:var(--mute);white-space:nowrap}
+#sugg .none{cursor:default;color:var(--mute)}
+footer{color:var(--mute);font-size:13px;padding:0 max(5vw,16px) 32px;max-width:1240px;margin:0 auto}
+footer a{color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+<h1>Le ciel d'un jour particulier</h1>
+<p>Choisissez une date, une heure et un lieu : les étoiles, constellations, planètes et la Lune sont placées comme on les voyait au-dessus de vous à cet instant.</p>
+</header>
+<main>
+<section>
+<div id="poster">
+<div id="ring"><div id="map"></div></div>
+<div id="ptitle">Notre nuit</div>
+<div id="pmeta"></div>
+</div>
+<div id="status">Chargement des catalogues d'étoiles…</div>
+</section>
+<aside>
+<label>Titre de l'affiche<input id="title" value="Notre nuit" maxlength="60"></label>
+<div class="row">
+<label>Date<input id="date" type="date" min="1800-01-01" max="2200-12-31"></label>
+<label>Heure locale<input id="time" type="time" value="22:00"></label>
+</div>
+<div class="search"><label for="q">Commune française</label>
+<input id="q" type="search" placeholder="Nom ou code postal, ex. Annecy ou 74000" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg">
+<ul id="sugg" role="listbox" hidden></ul></div>
+<label>Ou une grande ville du monde<select id="city"></select></label>
+<div id="custom" class="hidden" style="display:grid;gap:10px">
+<label>Nom du lieu<input id="cname" value="Mon lieu"></label>
+<div class="row">
+<label>Latitude<input id="plat" type="number" step="0.0001" min="-90" max="90" value="48.8566"></label>
+<label>Longitude<input id="plon" type="number" step="0.0001" min="-180" max="180" value="2.3522"></label>
+</div>
+<label>Fuseau horaire<select id="ptz"></select></label>
+</div>
+<fieldset><legend>Style</legend>
+<div class="seg" id="styles">
+<button type="button" data-s="night" aria-pressed="true">Nuit</button>
+<button type="button" data-s="ink" aria-pressed="false">Encre</button>
+<button type="button" data-s="paper" aria-pressed="false">Papier</button>
+</div></fieldset>
+<fieldset><legend>Couleurs</legend>
+<div class="cols" id="cols"></div>
+<label class="inl"><input type="checkbox" id="o-scol" checked>Teinte réelle des étoiles</label>
+</fieldset>
+<fieldset><legend>Afficher</legend>
+<div class="checks">
+<label><input type="checkbox" id="o-lines" checked>Tracés des constellations</label>
+<label><input type="checkbox" id="o-planets" checked>Planètes et Lune</label>
+<label><input type="checkbox" id="o-mw" checked>Voie lactée</label>
+<label><input type="checkbox" id="o-grid">Grille</label>
+</div></fieldset>
+<label>Épaisseur des traits <output id="lwv">1,6</output>
+<input id="lw" type="range" min="0.6" max="5" step="0.2" value="1.6"></label>
+<fieldset><legend>Noms affichés</legend>
+<div class="checks">
+<label><input type="checkbox" id="o-names" checked>Constellations</label>
+<label><input type="checkbox" id="o-pnames">Planètes et Lune</label>
+<label><input type="checkbox" id="o-stars">Étoiles brillantes</label>
+</div></fieldset>
+<fieldset><legend>Texte sous la carte</legend>
+<div class="checks">
+<label><input type="checkbox" id="o-ttitle" checked>Titre</label>
+<label><input type="checkbox" id="o-tdate" checked>Lieu, date, heure</label>
+<label><input type="checkbox" id="o-tcoord" checked>Coordonnées</label>
+</div></fieldset>
+<fieldset id="exp"><legend>Impression</legend>
+<div class="seg" id="fmts">
+<button type="button" data-f="A4" aria-pressed="true">A4</button>
+<button type="button" data-f="A3" aria-pressed="false">A3</button>
+</div>
+<button id="dl" type="button">Télécharger en PDF</button>
+<button id="dlpng" type="button" class="ghost">Image PNG</button>
+<div id="dlnote" class="note"></div>
+</fieldset>
+</aside>
+</main>
+<footer>Calcul et catalogues : <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a> d'Olaf Frohn (licence BSD), étoiles jusqu'à la magnitude 6, soit tout ce que l'œil nu voit par ciel noir.</footer>
+
+<script src="lib/d3.min.js"></script>
+<script src="lib/d3.geo.projection.min.js"></script>
+<script src="lib/celestial.min.js"></script>
+<script>
+{
+const CITIES=[
+["Paris",48.8566,2.3522,"Europe/Paris"],["Lyon",45.764,4.8357,"Europe/Paris"],["Marseille",43.2965,5.3698,"Europe/Paris"],
+["Toulouse",43.6047,1.4442,"Europe/Paris"],["Bordeaux",44.8378,-0.5792,"Europe/Paris"],["Nantes",47.2184,-1.5536,"Europe/Paris"],
+["Lille",50.6292,3.0573,"Europe/Paris"],["Strasbourg",48.5734,7.7521,"Europe/Paris"],["Nice",43.7102,7.262,"Europe/Paris"],
+["Montpellier",43.6108,3.8767,"Europe/Paris"],["Rennes",48.1173,-1.6778,"Europe/Paris"],["Ajaccio",41.9192,8.7386,"Europe/Paris"],
+["Bruxelles",50.8503,4.3517,"Europe/Brussels"],["Genève",46.2044,6.1432,"Europe/Zurich"],["Luxembourg",49.6116,6.1319,"Europe/Luxembourg"],
+["Londres",51.5072,-0.1276,"Europe/London"],["Madrid",40.4168,-3.7038,"Europe/Madrid"],["Lisbonne",38.7223,-9.1393,"Europe/Lisbon"],
+["Rome",41.9028,12.4964,"Europe/Rome"],["Berlin",52.52,13.405,"Europe/Berlin"],["Istanbul",41.0082,28.9784,"Europe/Istanbul"],
+["Alger",36.7538,3.0588,"Africa/Algiers"],["Oran",35.6971,-0.6308,"Africa/Algiers"],["Tunis",36.8065,10.1815,"Africa/Tunis"],
+["Casablanca",33.5731,-7.5898,"Africa/Casablanca"],["Marrakech",31.6295,-7.9811,"Africa/Casablanca"],["Dakar",14.7167,-17.4677,"Africa/Dakar"],
+["Abidjan",5.36,-4.0083,"Africa/Abidjan"],["Le Caire",30.0444,31.2357,"Africa/Cairo"],["Dubaï",25.2048,55.2708,"Asia/Dubai"],
+["Montréal",45.5019,-73.5674,"America/Toronto"],["New York",40.7128,-74.006,"America/New_York"],["Los Angeles",34.0522,-118.2437,"America/Los_Angeles"],
+["Pointe-à-Pitre",16.2411,-61.5331,"America/Guadeloupe"],["Fort-de-France",14.6161,-61.0588,"America/Martinique"],["Saint-Denis (Réunion)",-20.8823,55.4504,"Indian/Reunion"],
+["Nouméa",-22.2758,166.458,"Pacific/Noumea"],["Papeete",-17.5516,-149.5585,"Pacific/Tahiti"],["Tokyo",35.6762,139.6503,"Asia/Tokyo"],
+["Sydney",-33.8688,151.2093,"Australia/Sydney"],["Rio de Janeiro",-22.9068,-43.1729,"America/Sao_Paulo"]
+];
+const $=id=>document.getElementById(id);
+const city=$("city"),tz=$("ptz"),poster=$("poster"),status=$("status");
+city.innerHTML=CITIES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("")+'<option value="x">Autre lieu (coordonnées)…</option>';
+let zones=["UTC"];try{zones=Intl.supportedValuesOf("timeZone")}catch(e){}
+tz.innerHTML=zones.map(z=>`<option>${z}</option>`).join("");
+tz.value="Europe/Paris";
+const now=new Date();
+$("date").value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+let style="night";
+
+
+function save(){try{const s={lw:$("lw").value,q:$("q").value,title:$("title").value,date:$("date").value,time:$("time").value,cname:$("cname").value,plat:$("plat").value,plon:$("plon").value,city:city.value,tz:tz.value,style,cols:Object.fromEntries(COLS.map(([k])=>[k,$("c-"+k).value]))};
+["lines","names","pnames","planets","mw","grid","stars","ttitle","tdate","tcoord","scol"].forEach(k=>s["o"+k]=$("o-"+k).checked);localStorage.setItem("cdc",JSON.stringify(s))}catch(e){}}
+
+function offsetMin(ts,zone){
+  const f=new Intl.DateTimeFormat("en-US",{timeZone:zone,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  const p={};f.formatToParts(new Date(ts)).forEach(x=>p[x.type]=x.value);
+  const y=+p.year;const asUtc=Date.UTC(y,+p.month-1,+p.day,+p.hour,+p.minute,+p.second);
+  return Math.round((asUtc-ts)/60000);
+}
+function place(){
+  if(city.value==="x"){const la=parseFloat($("plat").value),lo=parseFloat($("plon").value);
+    return{name:$("cname").value.trim()||"Mon lieu",lat:isFinite(la)?Math.max(-90,Math.min(90,la)):0,lon:isFinite(lo)?Math.max(-180,Math.min(180,lo)):0,tz:tz.value}}
+  const c=CITIES[+city.value]||CITIES[0];return{name:c[0],lat:c[1],lon:c[2],tz:c[3]};
+}
+function instant(p){
+  const [y,m,d]=($("date").value||"2000-01-01").split("-").map(Number);
+  const [h,mi]=($("time").value||"22:00").split(":").map(Number);
+  const guess=Date.UTC(y,m-1,d,h,mi);
+  let o=offsetMin(guess,p.tz);let ts=guess-o*60000;o=offsetMin(ts,p.tz);ts=guess-o*60000;
+  return{ts,off:o,y,m,d,h,mi};
+}
+const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+function coord(v,pos,neg){return `${Math.abs(v).toFixed(4)}° ${v>=0?pos:neg}`}
+
+const PAL={
+ night:{bg:"#0b1428",star:"#ffffff",line:"#c9d4ee",name:"#c9d4ee",mw:"#ffffff",grid:"#8da0c8",colors:true},
+ ink:{bg:"#000000",star:"#ffffff",line:"#bbbbbb",name:"#cccccc",mw:"#ffffff",grid:"#777777",colors:false},
+ paper:{bg:"#f7f6f2",star:"#141821",line:"#3a4152",name:"#3a4152",mw:"#141821",grid:"#9aa0ad",colors:false}
+};
+PAL.night.ink="#f3f1ea";PAL.ink.ink="#ffffff";PAL.paper.ink="#141821";
+const COLS=[["bg","Fond"],["star","Étoiles"],["line","Traits"],["name","Noms"],["ink","Texte et cercle"],["mw","Voie lactée"]];
+$("cols").innerHTML=COLS.map(([k,l])=>`<label><input type="color" id="c-${k}">${l}</label>`).join("");
+function preset(s){const P=PAL[s];COLS.forEach(([k])=>$("c-"+k).value=P[k]);$("o-scol").checked=P.colors}
+function cur(){const P={};COLS.forEach(([k])=>P[k]=$("c-"+k).value);P.grid=P.line;P.colors=$("o-scol").checked;return P}
+function lum(h){const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function paint(){const P=cur();poster.style.setProperty("--pbg",P.bg);poster.style.setProperty("--pink",P.ink)}
+preset(style);
+// restore
+try{const s=JSON.parse(localStorage.getItem("cdc")||"null");if(s){["title","date","time","cname","plat","plon","q","lw"].forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(s.city!=null)city.value=s.city;if(s.tz)tz.value=s.tz;if(s.style)style=s.style;if(s.cols){COLS.forEach(([k])=>{if(s.cols[k])$("c-"+k).value=s.cols[k]})}
+["lines","names","pnames","planets","mw","grid","stars","ttitle","tdate","tcoord","scol"].forEach(k=>{if(s["o"+k]!=null)$("o-"+k).checked=s["o"+k]})}}catch(e){}
+
+const lw=()=>{const v=parseFloat($("lw").value);return isFinite(v)?v:1.6};
+function cfg(k=1){
+  const P=cur(),o=n=>$("o-"+n).checked,f=n=>Math.round(n*k)+"px";
+  return{
+   width:900,projection:"stereographic",transform:"equatorial",follow:"zenith",
+   interactive:false,form:false,location:true,formFields:{location:false,general:false,stars:false,dsos:false,constellations:false,lines:false,other:false,download:false},controls:false,container:"map",datapath:"data/",lang:"fr",
+   stars:{show:true,limit:6,colors:P.colors,style:{fill:P.star,opacity:1},designation:false,
+     propername:o("stars"),propernameType:"name",propernameLimit:1.6,
+     propernameStyle:{fill:P.name,font:f(20)+" Inter, sans-serif",align:"right",baseline:"bottom"},size:7*k,exponent:-0.28,data:"stars.6.json"},
+   dsos:{show:false,names:false,data:"dsos.bright.json"},
+   planets:{show:o("planets"),which:["sol","mer","ven","ter","lun","mar","jup","sat"],symbolType:"disk",names:o("pnames"),namesType:"fr",
+     nameStyle:{fill:P.name,font:f(22)+" Inter, sans-serif",align:"right",baseline:"top"},
+     symbolStyle:{fill:P.name,font:"bold "+f(26)+" sans-serif",align:"center",baseline:"middle"}},
+   constellations:{names:o("names"),namesType:"fr",
+     nameStyle:{fill:P.name,align:"center",baseline:"middle",font:[f(26)+" Marcellus, Georgia, serif",f(22)+" Marcellus, Georgia, serif",f(19)+" Marcellus, Georgia, serif"]},
+     lines:o("lines"),lineStyle:{stroke:P.line,width:lw()*k,opacity:Math.min(.95,.6+lw()*.06)},bounds:false},
+   mw:{show:o("mw"),style:{fill:P.mw,opacity:lum(P.bg)>.5?.05:.08}},
+   lines:{graticule:{show:o("grid"),stroke:P.grid,width:.8*k,opacity:.5,lon:{pos:[""]},lat:{pos:[""]}},
+     equatorial:{show:false},ecliptic:{show:false},galactic:{show:false},supergalactic:{show:false}},
+   background:{fill:P.bg,opacity:1,stroke:P.bg,width:1},
+   horizon:{show:false},daylight:{show:false}
+  };
+}
+function meta(){
+  const p=place(),t=instant(p);
+  const on=n=>$("o-"+n).checked;
+  $("ptitle").textContent=on("ttitle")?($("title").value.trim()||" "):"";
+  $("ptitle").hidden=!on("ttitle");
+  const hh=String(t.h).padStart(2,"0")+" h "+String(t.mi).padStart(2,"0");
+  $("pmeta").innerHTML="";
+  [on("tdate")&&`${p.name} · ${t.d===1?"1er":t.d} ${MOIS[t.m-1]} ${t.y} · ${hh}`,on("tcoord")&&`${coord(p.lat,"N","S")}  ${coord(p.lon,"E","O")}`].filter(Boolean).forEach(s=>{const d=document.createElement("div");d.textContent=s;$("pmeta").appendChild(d)});
+  return{p,t};
+}
+let ready=false;
+function sky(){
+  const {p,t}=meta();
+  if(!ready)return;
+  Celestial.skyview({date:new Date(t.ts),location:[p.lat,p.lon],timezone:t.off});
+  status.textContent="";
+}
+function setStyle(s,keep){style=s;if(!keep)preset(s);paint();
+  document.querySelectorAll("#styles button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===s));}
+function rebuild(){save();if(!ready){meta();return}
+  Celestial.reload(cfg());setTimeout(sky,60);}
+
+// recherche de communes (liste officielle geo.api.gouv.fr, embarquée)
+const TZD={"971":"America/Guadeloupe","972":"America/Martinique","973":"America/Cayenne","974":"Indian/Reunion","975":"America/Miquelon","976":"Indian/Mayotte","977":"America/St_Barthelemy","978":"America/Marigot","984":"Indian/Kerguelen","986":"Pacific/Wallis","987":"Pacific/Tahiti","988":"Pacific/Noumea","989":"Etc/GMT+8"};
+const q=$("q"),sug=$("sugg");let COM=null,loading=null,hits=[],sel=-1;
+const norm=v=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[-'’.]/g," ").replace(/\bst\b/g,"saint").replace(/\bste\b/g,"sainte").replace(/\s+/g," ").trim();
+function loadCom(){return loading||(loading=fetch("data/communes.json").then(r=>r.json()).then(a=>{COM=a.map(c=>({n:c[0],d:c[1],cp:c[2],lat:c[3],lon:c[4],k:norm(c[0])}));return COM}).catch(()=>{loading=null;throw 0}))}
+function find(v){
+  const t=norm(v);if(!t)return[];
+  if(/^\d[\dab]{1,4}$/.test(t))return COM.filter(c=>c.cp.startsWith(t)||c.d===t).slice(0,8);
+  const a=[],b=[],c2=[];
+  for(const c of COM){if(c.k.startsWith(t)){if(a.length<8)a.push(c)}else if(b.length<8&&c.k.includes(" "+t))b.push(c);else if(c2.length<8&&c.k.includes(t))c2.push(c);if(a.length>=8)break}
+  return a.concat(b,c2).slice(0,8);
+}
+function showSug(){
+  sug.innerHTML="";sel=-1;
+  if(!q.value.trim()){sug.hidden=true;q.setAttribute("aria-expanded","false");return}
+  if(!hits.length){const li=document.createElement("li");li.className="none";li.textContent=COM?"Aucune commune trouvée":"Chargement des communes…";sug.appendChild(li)}
+  hits.forEach((c,i)=>{const li=document.createElement("li");li.setAttribute("role","option");li.id="s"+i;
+    const n=document.createElement("span");n.textContent=c.n;const m=document.createElement("small");m.textContent=c.cp+" · "+c.d;
+    li.append(n,m);li.addEventListener("mousedown",e=>{e.preventDefault();pick(c)});sug.appendChild(li)});
+  sug.hidden=false;q.setAttribute("aria-expanded","true");
+}
+function mark(i){const li=[...sug.querySelectorAll("[role=option]")];if(!li.length)return;sel=(i+li.length)%li.length;
+  li.forEach((x,j)=>x.setAttribute("aria-selected",j===sel));li[sel].scrollIntoView({block:"nearest"});q.setAttribute("aria-activedescendant",li[sel].id)}
+function pick(c){
+  city.value="x";$("custom").classList.remove("hidden");
+  $("cname").value=c.n;$("plat").value=c.lat;$("plon").value=c.lon;const z=TZD[c.d]||"Europe/Paris";if(![...tz.options].some(o=>o.value===z))tz.add(new Option(z,z));tz.value=z;
+  q.value=c.n+" ("+c.d+")";sug.hidden=true;q.setAttribute("aria-expanded","false");save();sky();
+}
+q.addEventListener("focus",()=>{loadCom().catch(()=>{})});
+q.addEventListener("input",()=>{if(COM){hits=find(q.value);showSug()}else{hits=[];showSug();loadCom().then(()=>{hits=find(q.value);showSug()}).catch(()=>{sug.innerHTML="";const li=document.createElement("li");li.className="none";li.textContent="La liste des communes n'a pas pu se charger.";sug.appendChild(li)})}});
+q.addEventListener("keydown",e=>{if(sug.hidden)return;
+  if(e.key==="ArrowDown"){e.preventDefault();mark(sel+1)}else if(e.key==="ArrowUp"){e.preventDefault();mark(sel-1)}
+  else if(e.key==="Enter"){e.preventDefault();const c=hits[sel<0?0:sel];if(c)pick(c)}else if(e.key==="Escape"){sug.hidden=true;q.setAttribute("aria-expanded","false")}});
+q.addEventListener("blur",()=>setTimeout(()=>{sug.hidden=true;q.setAttribute("aria-expanded","false")},150));
+
+let lwT;const lwShow=()=>{$("lwv").textContent=lw().toFixed(1).replace(".",",")};
+let cT;COLS.forEach(([k])=>$("c-"+k).addEventListener("input",()=>{if(k==="star")$("o-scol").checked=false;paint();clearTimeout(cT);cT=setTimeout(rebuild,150)}));
+$("o-scol").addEventListener("change",rebuild);
+$("lw").addEventListener("input",()=>{lwShow();clearTimeout(lwT);lwT=setTimeout(rebuild,150)});
+
+city.addEventListener("change",()=>{if(city.value!=="x")q.value="";$("custom").classList.toggle("hidden",city.value!=="x");save();sky()});
+["date","time","plat","plon","ptz"].forEach(k=>$(k).addEventListener("change",()=>{save();sky()}));
+["title","cname"].forEach(k=>$(k).addEventListener("input",()=>{save();meta()}));
+document.querySelectorAll(".checks input").forEach(c=>c.addEventListener("change",()=>{if(/^o-t/.test(c.id)){save();meta()}else rebuild()}));
+document.querySelectorAll("#styles button").forEach(b=>b.addEventListener("click",()=>{setStyle(b.dataset.s);rebuild()}));
+
+$("custom").classList.toggle("hidden",city.value!=="x");
+setStyle(style,true);lwShow();meta();
+
+function start(){
+  try{
+    const p=place(),t=instant(p);
+    const c=cfg();c.geopos=[p.lat,p.lon];
+    Celestial.display(c);
+    ready=true;
+    setTimeout(sky,300);
+    setTimeout(sky,1500);
+  }catch(e){status.textContent="La carte n'a pas pu se dessiner : "+e.message}
+}
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(start);
+
+// export : rendu haute définition puis PDF ou PNG
+const FMT={A4:{pt:[595.28,841.89],px:[2480,3508]},A3:{pt:[841.89,1190.55],px:[3508,4961]}};
+let fmt="A4";
+document.querySelectorAll("#fmts button").forEach(b=>b.addEventListener("click",()=>{fmt=b.dataset.f;
+  document.querySelectorAll("#fmts button").forEach(x=>x.setAttribute("aria-pressed",x===b))}));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function hiresMap(D){
+  const dpr=window.devicePixelRatio||1,w=Math.ceil(D/dpr),k=w/900;
+  Celestial.reload(Object.assign(cfg(k),{width:w}));Celestial.resize({width:w});
+  await wait(400);sky();await wait(700);
+  const src=document.querySelector("#map canvas"),c=document.createElement("canvas");
+  c.width=src.width;c.height=src.height;c.getContext("2d").drawImage(src,0,0);
+  Celestial.reload(cfg());Celestial.resize({width:900});setTimeout(sky,300);
+  return c;
+}
+async function compose(){
+  const [W,H]=FMT[fmt].px,cs=getComputedStyle(poster),bg=cs.getPropertyValue("--pbg").trim(),ink=cs.getPropertyValue("--pink").trim();
+  const D=Math.round(W*.76),map=await hiresMap(D);
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  x.fillStyle=bg;x.fillRect(0,0,W,H);
+  const t=$("ptitle").hidden?"":$("ptitle").textContent,lines=[...$("pmeta").children].map(d=>d.textContent),bare=!t&&!lines.length;
+  const cx=W/2,cy=bare?H/2:Math.round(H*.1)+D/2,u=W/2480;
+  x.save();x.beginPath();x.arc(cx,cy,D/2,0,Math.PI*2);x.clip();x.drawImage(map,cx-D/2,cy-D/2,D,D);x.restore();
+  x.strokeStyle=ink;x.lineWidth=7*u;x.beginPath();x.arc(cx,cy,D/2+28*u,0,Math.PI*2);x.stroke();
+  x.fillStyle=ink;x.textAlign="center";x.textBaseline="alphabetic";
+  let ts=130*u;x.font=`400 ${ts}px Marcellus, Georgia, serif`;
+  while(t&&x.measureText(t).width>W*.84&&ts>40){ts-=4;x.font=`400 ${ts}px Marcellus, Georgia, serif`}
+  let ty=cy+D/2+(H-(cy+D/2))*(t?.42:.3);if(t){x.fillText(t,cx,ty);ty+=120*u}
+  x.font=`500 ${46*u}px Inter, sans-serif`;
+  lines.forEach((l,i)=>x.fillText(l,cx,ty+i*78*u));
+  return cv;
+}
+function pdfFromJpeg(jpg,w,h,pw,ph){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const add=p=>{const b=typeof p==="string"?enc.encode(p):p;parts.push(b);len+=b.length};
+  const obj=(n,body)=>{offs[n]=len;add(`${n} 0 obj\n`);body();add("\nendobj\n")};
+  add("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  const content=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+  obj(1,()=>add("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2,()=>add("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+  obj(3,()=>add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`));
+  obj(4,()=>{add(`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);add(jpg);add("\nendstream")});
+  obj(5,()=>add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
+  const xref=len;
+  add(`xref\n0 6\n0000000000 65535 f \n`+[1,2,3,4,5].map(n=>String(offs[n]).padStart(10,"0")+" 00000 n \n").join(""));
+  add(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts,{type:"application/pdf"});
+}
+async function build(kind){
+  const cv=await compose(),[pw,ph]=FMT[fmt].pt;
+  if(kind==="png")return new Promise(r=>cv.toBlob(r,"image/png"));
+  const jb=await new Promise(r=>cv.toBlob(r,"image/jpeg",.95));
+  return pdfFromJpeg(new Uint8Array(await jb.arrayBuffer()),cv.width,cv.height,pw,ph);
+}
+let dl=null;
+async function doExport(kind){
+  const btns=[$("dl"),$("dlpng")];btns.forEach(b=>b.disabled=true);
+  $("dlnote").textContent=`Préparation de l'affiche ${fmt} en haute définition…`;
+  try{
+    const blob=await build(kind);
+    const name=`carte-du-ciel-${$("date").value}-${fmt}.${kind}`;
+    if(dl)await dl.save({filename:name,data:blob});
+    else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+    $("dlnote").textContent=`Fichier ${fmt} enregistré (${(blob.size/1048576).toFixed(1)} Mo).`;
+  }catch(e){$("dlnote").textContent=e&&e.code==="declined"?"Téléchargement annulé.":"Le téléchargement n'a pas abouti"+(e&&e.message?" : "+e.message:".")}
+  btns.forEach(b=>b.disabled=false);
+}
+$("dl").addEventListener("click",()=>doExport("pdf"));
+$("dlpng").addEventListener("click",()=>doExport("png"));
+if(window.claude&&window.claude.use){window.claude.use("downloads").then(d=>{dl=d}).catch(()=>{})}
+}
+</script>
+</body>
+</html>
