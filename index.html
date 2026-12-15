@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carte du ciel</title>
-<meta name="claude:search" content="Générateur de carte du ciel : on choisit une date, une heure et une ville ou n'importe quelle commune française, et la page dessine les étoiles, constellations, planètes et la Lune telles qu'on les voyait à cet instant. Le résultat prend la forme d'une affiche ronde avec titre et coordonnées en option, exportable en PDF aux formats des cadres photo courants, A5 à A1 ou carré, en PNG ou en visuel seul, avec un effet globe en option. Aussi appelé star map, sky map ou affiche du ciel de naissance.">
+<meta name="claude:search" content="Générateur de carte du ciel : on choisit une date, une heure et une ville ou n'importe quelle commune française, et la page dessine les étoiles, constellations, planètes et la Lune telles qu'on les voyait à cet instant. Le résultat prend la forme d'une affiche ronde avec titre et coordonnées en option, exportable en PDF aux formats des cadres photo courants, A5 à A1 ou carré, en PNG ou en visuel seul, avec un effet globe, une citation et une signature manuscrite en option. Aussi appelé star map, sky map ou affiche du ciel de naissance.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cormorant+Garamond:ital,wght@1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#070b16;--panel:#0e1526;--line:#24304a;--ink:#e9edf6;--mute:#9aa6bf;--acc:#f4c95d}
 :root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
@@ -29,8 +29,14 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:28px;p
 #poster.sph #map::after{opacity:1}
 #map{position:relative;width:100%!important;height:auto!important;aspect-ratio:1;border-radius:50%;overflow:hidden}
 #map canvas{width:100%!important;height:auto!important;display:block}
-#ptitle{font:400 var(--tf,5.2cqw)/1.1 Marcellus,Georgia,serif;margin:var(--tm,3cqw) 0 0;max-width:86cqw;text-align:center;overflow-wrap:anywhere}
-#pmeta{font:500 max(6px,var(--mf,1.85cqw))/1.7 Inter,sans-serif;margin-top:var(--mm,2cqw);letter-spacing:.04em;text-align:center;opacity:.85}
+#poster{position:relative}
+#ptitle,#pmeta,#pquote,#psig,#pname{position:absolute;left:0;right:0;margin:0 auto;text-align:center}
+#ptitle{font:400 var(--tf,5.2cqw)/1.1 Marcellus,Georgia,serif;top:var(--tt);max-width:86cqw;white-space:nowrap;overflow:hidden}
+#pquote{font:italic 500 var(--qf)/1.3056 "Cormorant Garamond",Georgia,serif;top:var(--qt);max-width:90cqw}
+#psig{top:var(--st);width:var(--sw);height:calc(var(--sw)/3);overflow:visible}
+#pname{font:500 max(6px,var(--nf))/1.7 Inter,sans-serif;top:var(--nt);letter-spacing:.04em}
+#pquote[hidden],#psig[hidden],#pname[hidden]{display:none}
+#pmeta{font:500 max(6px,var(--mf,1.85cqw))/1.7 Inter,sans-serif;top:var(--mt);letter-spacing:.04em;text-align:center;opacity:.85}
 #status{min-height:1.4em;color:var(--mute);font-size:14px;margin-top:10px;text-align:center}
 aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 20px 20px;display:grid;gap:4px}
 details{border-bottom:1px solid var(--line)}
@@ -49,19 +55,20 @@ details[open] summary::after{transform:rotate(-135deg);margin-top:4px}
  main>section{position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0 10px;margin:0 -16px;box-shadow:0 10px 18px -12px #000}
  #poster{height:min(44vh,400px);width:auto;margin:0 auto;box-shadow:0 12px 30px #0008}
  #status{margin-top:4px;min-height:0;font-size:13px}
- aside{border-radius:10px;padding-bottom:12px;margin-bottom:96px}
+ aside{border-radius:10px;padding-bottom:12px;margin-bottom:150px}
  #exp{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin:0}
  #exp legend{display:none}
  #exp .fmtl{display:block}
- #exp .fmtl select{width:auto;max-width:150px;padding:10px 8px}
+ #exp .fmtl select{width:100%;padding:10px 8px}
  #exp .fmtl span{display:none}
  #exp #dlpng,#exp #dlvis{width:auto;padding:10px 10px}
- #exp{grid-template-columns:auto minmax(0,1fr) auto auto!important}
+ #exp{grid-template-columns:minmax(0,1fr) auto auto!important}
+ #exp #dl{grid-column:1/-1;order:5}
  #dlnote{grid-column:1/-1;order:-1}
  #dlnote:empty{display:none}
  #dl{white-space:nowrap;padding:10px 8px}
  .lg{display:none}
- footer{padding-bottom:110px}
+ footer{padding-bottom:160px}
 }
 label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
@@ -71,7 +78,9 @@ aside .cols input[type=color]{width:44px;height:36px;min-height:36px;padding:2px
 aside .inl input[type=checkbox]{width:20px;height:20px;padding:0;min-height:20px;accent-color:var(--acc)}
 input[type=range]{width:100%;padding:0;min-height:44px;background:none;border:0;accent-color:var(--acc)}
 output{color:var(--ink)}
-input:not([type=range]),select,button{font:inherit;font-size:16px;color:var(--ink);background:#0a1020;border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+textarea{resize:vertical;line-height:1.4}
+#sigpad{width:100%;aspect-ratio:3;display:block;background:#0a1020;border:1px dashed var(--line);border-radius:8px;touch-action:none;cursor:crosshair}
+input:not([type=range]),select,button,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0a1020;border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .checks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 10px}
@@ -108,6 +117,9 @@ footer a{color:var(--mute)}
 <div id="ring"><div id="map"></div></div>
 <div id="ptitle">Notre nuit</div>
 <div id="pmeta"></div>
+<div id="pquote" hidden></div>
+<svg id="psig" viewBox="0 0 300 100" hidden aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.3"/></svg>
+<div id="pname" hidden></div>
 </div>
 <div id="status">Chargement des catalogues d'étoiles…</div>
 </section>
@@ -169,6 +181,15 @@ footer a{color:var(--mute)}
 <label><input type="checkbox" id="o-tcoord" checked>Coordonnées</label>
 </div></fieldset>
 </div></details>
+<details open><summary>Citation et signature</summary><div class="grp">
+<label class="inl"><input type="checkbox" id="o-quote">Ajouter une citation</label>
+<label>Citation<textarea id="quote" rows="3" maxlength="220" placeholder="Sous ce ciel, tout a commencé."></textarea></label>
+<label class="inl"><input type="checkbox" id="o-sig">Ajouter une signature</label>
+<div><canvas id="sigpad" aria-label="Zone de signature : dessinez avec le doigt ou la souris"></canvas>
+<div class="note">Signez dans le cadre avec le doigt ou la souris.</div></div>
+<div class="row"><button type="button" id="sigundo">Annuler le trait</button><button type="button" id="sigclear">Effacer</button></div>
+<label>Nom sous la signature<input id="signame" maxlength="40" placeholder="Prénom Nom"></label>
+</div></details>
 <fieldset id="exp"><legend>Impression</legend>
 <label class="fmtl"><span>Format</span><select id="fmt"></select></label>
 <button id="dl" type="button">Télécharger <span class="lg">en </span>PDF</button>
@@ -212,8 +233,8 @@ $("date").value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")
 let style="night";
 
 
-function save(){try{const s={bw:$("bw").value,lw:$("lw").value,q:$("q").value,title:$("title").value,date:$("date").value,time:$("time").value,cname:$("cname").value,plat:$("plat").value,plon:$("plon").value,city:city.value,tz:tz.value,style,cols:Object.fromEntries(COLS.map(([k])=>[k,$("c-"+k).value]))};
-["lines","names","pnames","planets","mw","grid","stars","ttitle","tdate","tcoord","scol","sphere"].forEach(k=>s["o"+k]=$("o-"+k).checked);localStorage.setItem("cdc",JSON.stringify(s))}catch(e){}}
+function save(){try{const s={quote:$("quote").value,signame:$("signame").value,bw:$("bw").value,lw:$("lw").value,q:$("q").value,title:$("title").value,date:$("date").value,time:$("time").value,cname:$("cname").value,plat:$("plat").value,plon:$("plon").value,city:city.value,tz:tz.value,style,cols:Object.fromEntries(COLS.map(([k])=>[k,$("c-"+k).value]))};
+["lines","names","pnames","planets","mw","grid","stars","ttitle","tdate","tcoord","scol","sphere","quote","sig"].forEach(k=>s["o"+k]=$("o-"+k).checked);localStorage.setItem("cdc",JSON.stringify(s))}catch(e){}}
 
 function offsetMin(ts,zone){
   const f=new Intl.DateTimeFormat("en-US",{timeZone:zone,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
@@ -251,8 +272,8 @@ function paint(){const P=cur();poster.style.setProperty("--pbg",P.bg);poster.sty
 const bw=()=>{const v=parseFloat($("bw").value);return isFinite(v)?v:7};
 preset(style);
 // restore
-try{const s=JSON.parse(localStorage.getItem("cdc")||"null");if(s){["title","date","time","cname","plat","plon","q","lw","bw"].forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(s.city!=null)city.value=s.city;if(s.tz)tz.value=s.tz;if(s.style)style=s.style;if(s.cols){COLS.forEach(([k])=>{if(s.cols[k])$("c-"+k).value=s.cols[k]})}
-["lines","names","pnames","planets","mw","grid","stars","ttitle","tdate","tcoord","scol","sphere"].forEach(k=>{if(s["o"+k]!=null)$("o-"+k).checked=s["o"+k]})}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("cdc")||"null");if(s){["title","date","time","cname","plat","plon","q","lw","bw","quote","signame"].forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(s.city!=null)city.value=s.city;if(s.tz)tz.value=s.tz;if(s.style)style=s.style;if(s.cols){COLS.forEach(([k])=>{if(s.cols[k])$("c-"+k).value=s.cols[k]})}
+["lines","names","pnames","planets","mw","grid","stars","ttitle","tdate","tcoord","scol","sphere","quote","sig"].forEach(k=>{if(s["o"+k]!=null)$("o-"+k).checked=s["o"+k]})}}catch(e){}
 
 const lw=()=>{const v=parseFloat($("lw").value);return isFinite(v)?v:1.6};
 function cfg(k=1){
@@ -277,6 +298,17 @@ function cfg(k=1){
    horizon:{show:false},daylight:{show:false}
   };
 }
+let SIG=[];try{SIG=JSON.parse(localStorage.getItem("cdc-sig")||"[]")}catch(e){}
+const qctx=document.createElement("canvas").getContext("2d");
+function wrapQ(text){
+  qctx.font='italic 500 72px "Cormorant Garamond", Georgia, serif';const out=[];
+  text.split(/\n/).forEach(par=>{let line="";par.split(/\s+/).filter(Boolean).forEach(w=>{const tr=line?line+" "+w:w;if(qctx.measureText(tr).width>1900&&line){out.push(line);line=w}else line=tr});if(line)out.push(line)});
+  return out.slice(0,5);
+}
+function sigPath(st,w,h){return st.map(pts=>{if(!pts.length)return"";const P=pts.map(p=>[p[0]*w,p[1]*h]);let d=`M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;
+  if(P.length===1)return d+`l0.1 0`;for(let i=1;i<P.length-1;i++){const mx=(P[i][0]+P[i+1][0])/2,my=(P[i][1]+P[i+1][1])/2;d+=`Q${P[i][0].toFixed(1)} ${P[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`}
+  const L=P[P.length-1];return d+`L${L[0].toFixed(1)} ${L[1].toFixed(1)}`}).join("")}
+function extras(){const on=n=>$("o-"+n).checked;return{q:$("pquote").hidden?[]:[...$("pquote").children].map(d=>d.textContent),s:!$("psig").hasAttribute("hidden"),nm:$("pname").hidden?"":$("pname").textContent}}
 function meta(){
   const p=place(),t=instant(p);
   const on=n=>$("o-"+n).checked;
@@ -285,6 +317,10 @@ function meta(){
   const hh=String(t.h).padStart(2,"0")+" h "+String(t.mi).padStart(2,"0");
   $("pmeta").innerHTML="";
   [on("tdate")&&`${p.name} · ${t.d===1?"1er":t.d} ${MOIS[t.m-1]} ${t.y} · ${hh}`,on("tcoord")&&`${coord(p.lat,"N","S")}  ${coord(p.lon,"E","O")}`].filter(Boolean).forEach(s=>{const d=document.createElement("div");d.textContent=s;$("pmeta").appendChild(d)});
+  const q=on("quote")?$("quote").value.trim():"",ql=q?wrapQ(q):[];
+  $("pquote").hidden=!ql.length;$("pquote").innerHTML="";ql.forEach(l=>{const d=document.createElement("div");d.textContent=l;$("pquote").appendChild(d)});
+  const sg=on("sig")&&SIG.length>0;$("psig").toggleAttribute("hidden",!sg);$("psig").querySelector("path").setAttribute("d",sg?sigPath(SIG,300,100):"");
+  const nm=on("sig")?$("signame").value.trim():"";$("pname").hidden=!nm;$("pname").textContent=nm;
   if(typeof shape==="function")try{shape()}catch(e){}
   return{p,t};
 }
@@ -343,6 +379,24 @@ $("o-sphere").addEventListener("change",()=>{sph();rebuild()});sph();
 $("bw").addEventListener("input",()=>{$("bwv").textContent=bw();save();shape()});
 $("lw").addEventListener("input",()=>{lwShow();clearTimeout(lwT);lwT=setTimeout(rebuild,150)});
 
+// pavé de signature
+const pad=$("sigpad"),pctx=pad.getContext("2d");let drawing=null;
+function padSize(){const r=pad.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width)return;pad.width=Math.round(r.width*d);pad.height=Math.round(r.width/3*d);padDraw()}
+function padDraw(){const w=pad.width,h=pad.height;pctx.clearRect(0,0,w,h);pctx.strokeStyle="#2b3756";pctx.lineWidth=1;pctx.beginPath();pctx.moveTo(w*.08,h*.78);pctx.lineTo(w*.92,h*.78);pctx.stroke();
+  pctx.strokeStyle="#e9edf6";pctx.lineWidth=Math.max(2,w/160);pctx.lineCap=pctx.lineJoin="round";pctx.stroke(new Path2D(sigPath(SIG,w,h)))}
+const saveSig=()=>{try{localStorage.setItem("cdc-sig",JSON.stringify(SIG))}catch(e){}};
+const ptOf=e=>{const r=pad.getBoundingClientRect();return[+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.height).toFixed(4)]};
+pad.addEventListener("pointerdown",e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);drawing=[ptOf(e)];SIG.push(drawing);if(!$("o-sig").checked){$("o-sig").checked=true}padDraw()});
+pad.addEventListener("pointermove",e=>{if(!drawing)return;const p=ptOf(e),l=drawing[drawing.length-1];if(Math.hypot(p[0]-l[0],(p[1]-l[1])/3)>.004){drawing.push(p);padDraw()}});
+const endDraw=()=>{if(!drawing)return;drawing=null;saveSig();save();meta()};
+pad.addEventListener("pointerup",endDraw);pad.addEventListener("pointercancel",endDraw);
+$("sigundo").addEventListener("click",()=>{SIG.pop();saveSig();padDraw();meta()});
+$("sigclear").addEventListener("click",()=>{SIG=[];saveSig();padDraw();meta()});
+const padRO=new ResizeObserver(padSize);padRO.observe(pad);
+document.querySelectorAll("aside details").forEach(d=>d.addEventListener("toggle",padSize));
+["o-quote","o-sig"].forEach(id=>$(id).addEventListener("change",()=>{save();meta()}));
+["quote","signame"].forEach(id=>$(id).addEventListener("input",()=>{if(id==="quote"&&$("quote").value.trim())$("o-quote").checked=true;if(id==="signame"&&$("signame").value.trim())$("o-sig").checked=true;save();meta()}));
+
 city.addEventListener("change",()=>{if(city.value!=="x")q.value="";$("custom").classList.toggle("hidden",city.value!=="x");save();sky()});
 ["date","time","plat","plon","ptz"].forEach(k=>$(k).addEventListener("change",()=>{save();sky()}));
 ["title","cname"].forEach(k=>$(k).addEventListener("input",()=>{save();meta()}));
@@ -381,19 +435,28 @@ $("fmt").innerHTML=GROUPS.map(([g,l])=>`<optgroup label="${g}">`+l.map(f=>{const
 let fmt="A4";
 try{const v=localStorage.getItem("cdc-fmt");if(v&&FMT[v])fmt=v}catch(e){}
 $("fmt").value=fmt;
-function layout(W,H,hasT,n){
-  const u=W/2480,tb=hasT?310*u:0,l1=hasT?135*u:230*u,lb=n?l1+(n-1)*78*u:0,th=tb+lb+(hasT||n?50*u:0);
-  const D=Math.max(W*.3,Math.min(W*.76,H*.86-th-60*u)),tot=D+60*u+th,top=(H-tot)*.46;
+function layout(W,H,hasT,n,X){
+  X=X||{q:[],s:false,nm:""};const u=W/2480;let c=0,ty=0,ly=0,qy=0,sy=0,ny=0;
+  if(hasT){c+=310*u;ty=c}
+  if(n){c+=hasT?135*u:230*u;ly=c;c+=(n-1)*78*u}
+  if(X.q.length){c+=c?150*u:240*u;qy=c;c+=(X.q.length-1)*94*u}
+  if(X.s){sy=c+(c?80*u:110*u);c=sy+240*u}
+  if(X.nm){c+=X.s?60*u:(c?140*u:230*u);ny=c}
+  const th=c+(c?50*u:0);
+  const D=Math.max(W*.3,Math.min(W*.76,H*.88-th-60*u)),tot=D+60*u+th,top=(H-tot)*.46;
   const cy=top+30*u+D/2,base=cy+D/2+30*u;
-  return{u,D,cy,tb,l1,ty:base+tb,ly:base+tb+(n?l1:0)};
+  return{u,D,cy,base,ty:base+ty,ly:base+ly,qy:base+qy,sy:base+sy,ny:base+ny};
 }
 function shape(){
-  const F=FMT[fmt],[W,H]=F.px,hasT=!$("ptitle").hidden,n=$("pmeta").children.length,L=layout(W,H,hasT,n),pc=v=>(v/W*100).toFixed(3)+"cqw";
-  poster.style.setProperty("--ar",(W/H).toFixed(5));
-  poster.style.setProperty("--rw",pc(L.D+56*L.u));poster.style.setProperty("--rp",pc(Math.max(0,28*L.u-bw()*L.u)));poster.style.setProperty("--bw",bw()?"max(1px,"+pc(bw()*L.u)+")":"0px");
-  poster.style.setProperty("--tf",pc(130*L.u));poster.style.setProperty("--tm",pc(L.tb-130*L.u*.92));
-  poster.style.setProperty("--mf",pc(46*L.u));poster.style.setProperty("--mm",pc(hasT?L.l1-46*L.u*1.25-130*L.u*.15:L.l1-46*L.u*1.25));
-  poster.style.setProperty("--pt",pc(Math.max(0,L.cy-L.D/2-30*L.u)));
+  const F=FMT[fmt],[W,H]=F.px,hasT=!$("ptitle").hidden,n=$("pmeta").children.length,X=extras(),L=layout(W,H,hasT,n,X),u=L.u,pc=v=>(v/W*100).toFixed(3)+"cqw",S=(k,v)=>poster.style.setProperty(k,v);
+  S("--ar",(W/H).toFixed(5));
+  S("--rw",pc(L.D+56*u));S("--rp",pc(Math.max(0,28*u-bw()*u)));S("--bw",bw()?"max(1px,"+pc(bw()*u)+")":"0px");
+  S("--pt",pc(Math.max(0,L.cy-L.D/2-30*u)));
+  S("--tf",pc(130*u));S("--tt",pc(L.ty-130*u*.95));
+  S("--mf",pc(46*u));S("--mt",pc(L.ly-46*u*1.25));
+  S("--qf",pc(72*u));S("--qt",pc(L.qy-72*u*1.06));
+  S("--sw",pc(720*u));S("--st",pc(L.sy));
+  S("--nf",pc(40*u));S("--nt",pc(L.ny-40*u*1.25));
 }
 $("fmt").addEventListener("change",()=>{fmt=$("fmt").value;try{localStorage.setItem("cdc-fmt",fmt)}catch(e){}shape()});
 shape();
@@ -410,7 +473,7 @@ async function hiresMap(D){
 async function compose(){
   const [W,H]=FMT[fmt].px,cs=getComputedStyle(poster),bg=cs.getPropertyValue("--pbg").trim(),ink=cs.getPropertyValue("--pink").trim();
   const t=$("ptitle").hidden?"":$("ptitle").textContent,lines=[...$("pmeta").children].map(d=>d.textContent);
-  const L=layout(W,H,!!t,lines.length),D=Math.round(L.D),cy=L.cy,u=L.u,cx=W/2,map=await hiresMap(D);
+  const X=extras(),L=layout(W,H,!!t,lines.length,X),D=Math.round(L.D),cy=L.cy,u=L.u,cx=W/2,map=await hiresMap(D);
   const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
   x.fillStyle=bg;x.fillRect(0,0,W,H);
   x.save();x.beginPath();x.arc(cx,cy,D/2,0,Math.PI*2);x.clip();x.drawImage(map,cx-D/2,cy-D/2,D,D);shade(x,cx,cy,D);x.restore();
@@ -421,6 +484,9 @@ async function compose(){
   if(t)x.fillText(t,cx,L.ty);
   x.font=`500 ${46*u}px Inter, sans-serif`;
   lines.forEach((l,i)=>x.fillText(l,cx,L.ly+i*78*u));
+  if(X.q.length){x.font=`italic 500 ${72*u}px "Cormorant Garamond", Georgia, serif`;X.q.forEach((l,i)=>x.fillText(l,cx,L.qy+i*94*u))}
+  if(X.s){const w=720*u,h=w/3;x.save();x.translate(cx-w/2,L.sy);x.strokeStyle=ink;x.lineWidth=8*u;x.lineCap=x.lineJoin="round";x.stroke(new Path2D(sigPath(SIG,w,h)));x.restore()}
+  if(X.nm){x.font=`500 ${40*u}px Inter, sans-serif`;x.fillText(X.nm,cx,L.ny)}
   return cv;
 }
 function pdfFromJpeg(jpg,w,h,pw,ph){
