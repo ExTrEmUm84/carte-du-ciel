@@ -1,0 +1,11 @@
+{
+  // Compte Cloudflare PERSONNEL — jamais le compte client ni Boks
+  "account_id": "3ddde8b636613f60107aa4bb5f55876d",
+  "name": "carte-du-ciel-messages",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-15",
+  "workers_dev": true,
+  "vars": { "ORIGINS": "https://extremum84.github.io,http://localhost:8831" },
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "4711", "simple": { "limit": 4, "period": 60 } }]
+  // Secrets (wrangler secret put) : RESEND_KEY, DEST
+}

@@ -102,6 +102,15 @@ button:disabled{opacity:.5;cursor:wait}
 #sugg li[aria-selected=true],#sugg li:hover{background:#18233d}
 #sugg small{color:var(--mute);white-space:nowrap}
 #sugg .none{cursor:default;color:var(--mute)}
+.msg{max-width:1240px;margin:0 auto 28px;padding:0 max(5vw,16px)}
+.msg h2{font:400 clamp(24px,3vw,30px)/1.1 Marcellus,Georgia,serif;margin:0 0 4px}
+.msg p{margin:0 0 14px;color:var(--mute)}
+.msg form{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:14px;max-width:760px}
+.msg .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.send{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#m-send{width:auto;background:var(--acc);color:#1a1405;border:0;font-weight:600;cursor:pointer;padding:10px 22px}
+#m-note{color:var(--mute);font-size:14px}
+@media(max-width:600px){.msg .row{grid-template-columns:minmax(0,1fr)}}
 footer{color:var(--mute);font-size:13px;padding:0 max(5vw,16px) 32px;max-width:1240px;margin:0 auto}
 footer a{color:var(--mute)}
 </style>
@@ -199,6 +208,19 @@ footer a{color:var(--mute)}
 </fieldset>
 </aside>
 </main>
+<section id="contact" class="msg" hidden>
+<h2>Une remarque, une idée ?</h2>
+<p>Laissez-moi un message, je le reçois directement.</p>
+<form id="mform" novalidate>
+<div class="row">
+<label>Votre nom (facultatif)<input id="m-name" maxlength="80" autocomplete="name"></label>
+<label>Votre e-mail pour une réponse (facultatif)<input id="m-mail" type="email" maxlength="120" autocomplete="email"></label>
+</div>
+<label>Message<textarea id="m-text" rows="4" maxlength="3000" required></textarea></label>
+<label class="hp" aria-hidden="true">Site web<input id="m-web" tabindex="-1" autocomplete="off"></label>
+<div class="send"><button id="m-send" type="submit">Envoyer le message</button><span id="m-note" role="status"></span></div>
+</form>
+</section>
 <footer>Calcul et catalogues : <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a> d'Olaf Frohn (licence BSD), étoiles jusqu'à la magnitude 6, soit tout ce que l'œil nu voit par ciel noir.</footer>
 
 <script src="lib/d3.min.js"></script>
@@ -523,6 +545,24 @@ async function build(kind){
   if(kind==="png")return new Promise(r=>cv.toBlob(r,"image/png"));
   const jb=await new Promise(r=>cv.toBlob(r,"image/jpeg",.95));
   return pdfFromJpeg(new Uint8Array(await jb.arrayBuffer()),cv.width,cv.height,pw,ph);
+}
+// boîte à messages (relais Cloudflare perso → e-mail)
+{
+  const API="https://carte-du-ciel-messages.ziedbencheikh.workers.dev/message",t0=Date.now();
+  const canPost=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+  if(canPost)$("contact").hidden=false;
+  $("mform").addEventListener("submit",async e=>{
+    e.preventDefault();const note=$("m-note"),btn=$("m-send"),text=$("m-text").value.trim();
+    if(text.length<3){note.textContent="Écrivez d'abord votre message.";$("m-text").focus();return}
+    btn.disabled=true;note.textContent="Envoi…";
+    try{
+      const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:$("m-name").value,email:$("m-mail").value,message:text,website:$("m-web").value,elapsed:Date.now()-t0,page:location.href})});
+      const d=await r.json().catch(()=>({}));
+      if(r.ok&&d.ok){note.textContent="Merci, votre message est bien parti.";$("m-text").value=""}
+      else note.textContent=d.error||"L'envoi a échoué, réessayez plus tard.";
+    }catch(err){note.textContent="Impossible de joindre le serveur, réessayez plus tard."}
+    btn.disabled=false;
+  });
 }
 let dl=null;
 async function doExport(kind){
