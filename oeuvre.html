@@ -597,7 +597,7 @@ function paintKintsugi(x,E,box,u,P){
 const MOUV={
   kandinsky:{n:"Abstraction géométrique",sub:"cercles, bandes et lignes",pal:{bg:"#ece3cf",line:"#1a1a1a",sad2:"#1d2f6f",sad1:"#3f7cb5",neu:"#8a8f7a",joy1:"#f0b323",joy2:"#d8342a",ink:"#1a1a1a",dark:false}},
   miro:{n:"Surréalisme",sub:"constellations de signes",pal:{bg:"#f1e6cb",line:"#141414",sad2:"#141414",sad1:"#2f5fa8",neu:"#3f7d4e",joy1:"#f2c12e",joy2:"#d9301f",ink:"#141414",dark:false}},
-  cubisme:{n:"Cubisme",sub:"facettes et passages",pal:{bg:"#d8c9a8",line:"#2b241b",sad2:"#3c4a52",sad1:"#6f7f80",neu:"#9c8b6e",joy1:"#c79a4b",joy2:"#a5532f",ink:"#2b241b",dark:false}},
+  cubisme:{n:"Cubisme",sub:"un portrait en facettes",pal:{bg:"#d8c9a8",line:"#2b241b",sad2:"#3c4a52",sad1:"#6f7f80",neu:"#9c8b6e",joy1:"#c79a4b",joy2:"#a5532f",ink:"#2b241b",dark:false}},
   futurisme:{n:"Futurisme",sub:"vitesse et lignes de force",pal:{bg:"#ebe4d6",line:"#151515",sad2:"#1d2440",sad1:"#2f6db3",neu:"#7d8a8c",joy1:"#f2a71b",joy2:"#e2401c",ink:"#151515",dark:false}},
   drip:{n:"Expressionnisme abstrait",sub:"peinture projetée",pal:{bg:"#e6dccb",line:"#151313",sad2:"#22324a",sad1:"#5d7f9a",neu:"#8c8577",joy1:"#e3b23c",joy2:"#c23b22",ink:"#151313",dark:false}},
   rothko:{n:"Champs colorés",sub:"grands voiles de couleur",pal:{bg:"#3b1714",line:"#efe0c8",sad2:"#1e2236",sad1:"#4d5f7a",neu:"#6e4a3a",joy1:"#e89a3c",joy2:"#d2452b",ink:"#efe0c8",dark:true}}
@@ -890,38 +890,116 @@ function paintChamps(x,E,box,u,P){
 // Cubisme analytique : palette presque monochrome, facettes serrées en pyramide au centre, chacune ombrée d'un bord à l'autre,
 // trame de petites touches rectangulaires, lignes noires et arcs interrompus.
 MOUV.cubisme.pal={bg:"#cdbb98",line:"#2a2219",sad2:"#4a4c4a",sad1:"#7d8079",neu:"#a08c68",joy1:"#c8a05a",joy2:"#9a6a3a",ink:"#2a2219",dark:false};
-function paintCub(x,F,box,u,P){
-  const r=rngOf(hash(SEED+"cub")),Z=Math.min(box.w,box.h),cx=box.x+box.w/2,cy=box.y+box.h*.55;
-  const tones=[P.neu,P.joy1,P.sad1,P.joy2,P.sad2,"#d9c9a6","#8a7a5c","#5a4a35","#3d3a33","#6b6152"];
-  // plans alignés sur la grille du cubisme analytique (verticales, horizontales, obliques à 30°), parallélogrammes ouverts
+function paintCub(x,E,box,u,P){
+  // Le portrait : la tête entière, c'est la vie. Rien n'est décor.
+  //  - fond : une facette par année, lue comme un texte (gauche → droite, haut → bas), teinte = climat de l'année ;
+  //  - visage : coupé en bandes horizontales, une par décennie, du front (début) au menton (fin) ; chaque bande glisse
+  //    vers la lumière si la décennie fut heureuse, vers l'ombre si elle fut dure : plus la vie a tangué, plus le visage se brise ;
+  //  - deux points de vue : la face éclairée (de face) et le profil dans l'ombre ; la ligne qui les sépare = la part des joies ;
+  //  - les traits du visage sont les grands moments, dans l'ordre chronologique du front vers le menton ;
+  //    de face s'il fut heureux, de profil s'il fut douloureux, taille = importance ;
+  //  - le buste est fait des périodes, en plans de drapé ; les autres moments sont des éclats sur la bande de leur décennie.
+  const L=E.list,r=rngOf(hash(SEED+"cub")),Z=Math.min(box.w,box.h),YR=yearsOf(E),DC=decadesOf(E);
+  const warm=[P.joy1,P.joy2,"#d9c9a6","#b89a68"],cool=[P.sad1,P.sad2,"#3d3a33","#6b6152"],neu=[P.neu,"#d9c9a6","#8a7a5c","#6b6152"];
+  const pal=e=>e>.15?warm:e<-.15?cool:neu;
   const ANG=[0,Math.PI/2,Math.PI/6,-Math.PI/6,Math.PI/3];
-  const facet=(X,Y,R,a0,col,al)=>{const a=ANG[Math.floor(r()*ANG.length)]+gs(r)*.04,ww=R*(.8+.7*r()),hh=R*(.45+.6*r()),sk=(r()-.5)*R*.5,c=Math.cos(a),s2=Math.sin(a),n=4;
+  const facet=(X,Y,R,col,al,ang)=>{const a=(ang!=null?ang:ANG[Math.floor(r()*ANG.length)])+gs(r)*.04,ww=R*(.8+.7*r()),hh=R*(.45+.6*r()),sk=(r()-.5)*R*.5,c=Math.cos(a),s2=Math.sin(a);
     const pts=[[-ww/2,-hh/2],[ww/2,-hh/2],[ww/2+sk,hh/2],[-ww/2+sk,hh/2]].map(([p,q])=>[X+p*c-q*s2,Y+p*s2+q*c]);
-    // passage : un bord sombre qui s'éclaircit
     const e0=pts[0],e1=pts[1],mx2=(e0[0]+e1[0])/2,my2=(e0[1]+e1[1])/2,g=x.createLinearGradient(mx2,my2,X+(X-mx2)*.8,Y+(Y-my2)*.8);g.addColorStop(0,shade(col,-.45));g.addColorStop(.5,col);g.addColorStop(1,shade(col,.35));
     x.globalAlpha=al;x.fillStyle=g;fillPoly(x,pts);
-    // touches rectangulaires
-    x.save();x.clip();const d=7*u,ta=-.5+r()*.2;for(let k=0;k<R*R/(d*d)*1.2;k++){const px=X+(r()-.5)*R*2,py=Y+(r()-.5)*R*2;x.save();x.translate(px,py);x.rotate(ta);x.globalAlpha=al*.22;x.fillStyle=shade(col,(r()-.5)*.6);x.fillRect(-d*.5,-d*.3,d,d*.6);x.restore()}x.restore();
-    x.globalAlpha=al*.85;x.strokeStyle=P.line;x.lineWidth=(1+1.2*r())*u;const j=Math.floor(r()*n);x.beginPath();x.moveTo(pts[j][0],pts[j][1]);x.lineTo(pts[(j+1)%n][0],pts[(j+1)%n][1]);if(r()<.5)x.lineTo(pts[(j+2)%n][0],pts[(j+2)%n][1]);x.stroke()};
-  // une grappe de facettes par année, sur son passage du chemin : tons chauds si elle fut heureuse, gris froids si elle fut dure
-  const E=events(),YR=yearsOf(E),warmT=[P.joy1,P.joy2,"#d9c9a6","#8a7a5c"],coolT=[P.sad1,P.sad2,"#3d3a33","#6b6152"],neuT=[P.neu,"#d9c9a6","#5a4a35","#6b6152"];
-  YR.forEach(q=>{const [X0,Y0]=lineAt(F,q.tm),T=q.e>.15?warmT:q.e<-.15?coolT:neuT,n=4+Math.round(4*q.I);for(let k=0;k<n;k++){const a=r()*6.283,d=Z*(.2+.14*q.I)*Math.sqrt(r());facet(X0+Math.cos(a)*d,Y0+Math.sin(a)*d*1.2,Z*(.06+.08*q.I+.03*r()),r()*6.28,T[k%T.length],.55+.25*q.I)}});
-  // lumière au centre, bords sombres (la toile du cubisme analytique s'éteint vers les bords)
-  {const vg=x.createRadialGradient(box.x+box.w/2,box.y+box.h*.48,Z*.15,box.x+box.w/2,box.y+box.h*.48,Z*.8);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(40,30,18,.55)");x.globalAlpha=1;x.fillStyle=vg;x.fillRect(box.x,box.y,box.w,box.h)}
-  // touches courtes partout, la petite « grille » de pinceau qui unifie la surface
-  for(let k=0;k<box.w*box.h/(26*u)**2;k++){const px=box.x+r()*box.w,py=box.y+r()*box.h;x.save();x.translate(px,py);x.rotate(-.45+gs(r)*.08);x.globalAlpha=.08;x.fillStyle=r()<.5?"#3d3427":"#e8dcc0";x.fillRect(-7*u,-3*u,14*u,6*u);x.restore()}
-  // les moments : grappes de facettes plus nettes ; tons chauds pour les joies, gris froids pour les peines
-  F.strokes.forEach(t=>{const [X,Y]=t.A,R=Z*(.03+.1*t.m),n=3+Math.round(5*t.m),col=t.e>.15?[P.joy1,P.joy2,"#d9c9a6"][Math.floor(r()*3)]:t.e<-.15?[P.sad1,P.sad2][Math.floor(r()*2)]:P.neu;
-    for(let k=0;k<n;k++)facet(X+gs(r)*R*.4,Y+gs(r)*R*.4,R*(1-k*.1),r()*6.28,k%2?col:mix(col,P.bg,.3),.85)});
-  // échafaudage : chaque segment de la chronologie, prolongé ; une croix fine à chaque décennie ; un arc par période
-  x.strokeStyle=P.line;const chr=F.strokes.slice().sort((a,b)=>a.v.ts-b.v.ts);
-  for(let i=0;i+1<chr.length;i++){const a=chr[i].A,b=chr[i+1].A,dx=b[0]-a[0],dy=b[1]-a[1];x.globalAlpha=.7;x.lineWidth=(1.2+1.6*chr[i+1].m)*u;x.beginPath();x.moveTo(a[0]-dx*.25,a[1]-dy*.25);x.lineTo(b[0]+dx*.25,b[1]+dy*.25);x.stroke()}
-  YR.filter(q=>q.dec).forEach(q=>{const [X,Y]=lineAt(F,q.tm),L2=Z*.1;x.globalAlpha=.6;x.lineWidth=1.2*u;x.beginPath();x.moveTo(X-L2,Y);x.lineTo(X+L2,Y);x.moveTo(X,Y-L2);x.lineTo(X,Y+L2);x.stroke();guide(q.lab,X+L2*.5,Y-L2*.35)});
-  // les années de naissance et d'aujourd'hui, au pochoir, comme les lettres des toiles de 1911-1912
-  [[0,yearAt(E,0)],[1,yearAt(E,1)]].forEach(([t,yy],i)=>{const X=box.x+box.w*(i?.78:.22),Y=box.y+box.h*(i?.86:.12);x.save();x.translate(X,Y);x.rotate(i?.08:-.06);x.globalAlpha=.8;x.fillStyle="#2b241a";x.font=`700 ${Z*.045}px "Courier New", monospace`;x.textAlign="center";x.textBaseline="middle";
-    const str=String(yy).split("").join(" ");x.fillText(str,0,0);x.globalCompositeOperation="destination-out";x.globalAlpha=.5;for(let k=0;k<4;k++){x.fillRect(-Z*.1,-Z*.03+k*Z*.017,Z*.2,Z*.002)}x.restore()});
-  F.periods.forEach(p=>{const a=p.mid[0],b=p.mid[p.mid.length-1],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,R2=Math.max(Z*.04,Math.hypot(b[0]-a[0],b[1]-a[1])/2),a0=Math.atan2(a[1]-my,a[0]-mx);x.globalAlpha=.65;x.lineWidth=1.8*u;x.beginPath();x.arc(mx,my,R2,a0,a0+Math.PI);x.stroke()});
-  x.globalAlpha=1;drawMarks(x,F.strokes.map(t=>markAt(t,.4)),u,P);
+    x.save();x.clip();const d=7*u,ta=-.5+r()*.2;for(let k=0;k<Math.min(400,R*R/(d*d)*1.2);k++){const px=X+(r()-.5)*R*2,py=Y+(r()-.5)*R*2;x.save();x.translate(px,py);x.rotate(ta);x.globalAlpha=al*.22;x.fillStyle=shade(col,(r()-.5)*.6);x.fillRect(-d*.5,-d*.3,d,d*.6);x.restore()}x.restore();
+    x.globalAlpha=al*.85;x.strokeStyle=P.line;x.lineWidth=(1+1.2*r())*u;const j=Math.floor(r()*4);x.beginPath();x.moveTo(pts[j][0],pts[j][1]);x.lineTo(pts[(j+1)%4][0],pts[(j+1)%4][1]);if(r()<.5)x.lineTo(pts[(j+2)%4][0],pts[(j+2)%4][1]);x.stroke();return pts};
+  // passage : un aplat qui s'éteint d'un bord vers l'autre (le « passage » de Cézanne repris par Braque)
+  const plane=(pts,col,al,dir)=>{let cx0=0,cy0=0;pts.forEach(p=>{cx0+=p[0]/pts.length;cy0+=p[1]/pts.length});const R=Z*.2,g=x.createLinearGradient(cx0-R*dir,cy0-R*.3,cx0+R*dir,cy0+R*.3);g.addColorStop(0,shade(col,.3));g.addColorStop(.55,col);g.addColorStop(1,shade(col,-.4));x.globalAlpha=al;x.fillStyle=g;fillPoly(x,pts)};
+  const dabs=(x0,y0,w,h,col,al,ang)=>{const d=6.5*u;for(let k=0;k<Math.min(1400,w*h/(d*d)*.9);k++){const px=x0+r()*w,py=y0+r()*h;x.save();x.translate(px,py);x.rotate(ang+gs(r)*.08);x.globalAlpha=al;x.fillStyle=shade(col,(r()-.5)*.55);x.fillRect(-d*.55,-d*.3,d*1.1,d*.6);x.restore()}};
+
+  // ---- 1. le fond : une facette par année, lue comme une page ----
+  const ny=Math.max(1,YR.length),cols=Math.max(3,Math.round(Math.sqrt(ny*box.w/box.h))),rows=Math.ceil(ny/cols),cw=box.w/cols,ch=box.h/rows;
+  YR.forEach((q,i)=>{const cx0=box.x+cw*(i%cols+.5),cy0=box.y+ch*(Math.floor(i/cols)+.5),T=pal(q.e);facet(cx0+gs(r)*cw*.06,cy0+gs(r)*ch*.06,Math.max(cw,ch)*(.75+.35*q.I),T[i%T.length],.4+.4*q.I,ANG[(i*3+Math.floor(q.e*2+2))%3]);
+    if(q.dec)guide(q.lab,cx0,cy0-ch*.3)});
+  {const vg=x.createRadialGradient(box.x+box.w/2,box.y+box.h*.42,Z*.2,box.x+box.w/2,box.y+box.h*.42,Z*.85);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(40,30,18,.5)");x.globalAlpha=1;x.fillStyle=vg;x.fillRect(box.x,box.y,box.w,box.h)}
+
+  // ---- 2. géométrie de la tête ----
+  const pos=L.reduce((a,v)=>a+Math.max(0,v.em)*v.im,0),neg=L.reduce((a,v)=>a+Math.max(0,-v.em)*v.im,0),joyShare=pos+neg>0?pos/(pos+neg):.5;
+  const last=DC.length?DC[DC.length-1].e:0,tilt=-.05-last*.07; // la tête se relève si la dernière décennie va bien
+  const hx=box.x+box.w*.5,hy=box.y+box.h*.36,rx=Z*.25,ry=Math.min(Z*.36,box.h*.27),top=hy-ry,bot=hy+ry;
+  const split=hx-rx+2*rx*clamp(joyShare,.22,.78); // à gauche la face éclairée, à droite le profil dans l'ombre
+  const oval=n=>{const o=[];for(let k=0;k<n;k++){const a=k/n*Math.PI*2,c=Math.cos(a),s=Math.sin(a);o.push([hx+c*rx*(s>0?1-.18*s*s:1),hy+s*ry])}return o}; // mâchoire plus étroite
+  const faceY=t=>top+ry*.1+(2*ry*.86)*t; // le temps descend du front au menton
+
+  // ---- 3. le buste : les périodes en drapés ----
+  const nkY=bot-ry*.05,shY=bot+ry*.28,bust=[[hx-rx*.32,nkY],[hx+rx*.3,nkY],[hx+rx*.4,shY],[box.x+box.w*.96,shY+box.h*.06],[box.x+box.w*.98,box.y+box.h],[box.x+box.w*.02,box.y+box.h],[box.x+box.w*.04,shY+box.h*.08],[hx-rx*.45,shY]];
+  x.save();x.translate(hx,hy);x.rotate(tilt*.3);x.translate(-hx,-hy);
+  plane(bust,mix(P.neu,P.bg,.25),.85,1);
+  const PER=L.filter(v=>v.tau2!=null&&v.tau2>v.tau);
+  x.save();x.beginPath();bust.forEach((p,k)=>k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.clip();
+  PER.forEach((v,k)=>{const yA=shY+(box.y+box.h-shY)*v.tau,yB=shY+(box.y+box.h-shY)*v.tau2,ang=(k%2?1:-1)*(.35+.25*v.im),x0=box.x,x1=box.x+box.w,dy=Math.tan(ang)*box.w*.5;
+    const pts=[[x0,yA-dy],[x1,yA+dy],[x1,yB+dy+Z*.02],[x0,yB-dy+Z*.02]];plane(pts,ecol(P,v.em),.55+.3*v.im,k%2?1:-1);
+    x.globalAlpha=.7;x.strokeStyle=P.line;x.lineWidth=1.6*u;x.beginPath();x.moveTo(pts[0][0],pts[0][1]);x.lineTo(pts[1][0],pts[1][1]);x.stroke();guide(v.t,hx+rx*1.2*(k%2?1:-1),(yA+yB)/2)});
+  dabs(box.x,shY,box.w,box.y+box.h-shY,P.neu,.06,-.45);x.restore();
+  x.globalAlpha=.9;x.strokeStyle=P.line;x.lineWidth=2.2*u;x.beginPath();bust.slice(0,4).forEach((p,k)=>k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.moveTo(bust[0][0],bust[0][1]);x.lineTo(bust[7][0],bust[7][1]);x.lineTo(bust[6][0],bust[6][1]);x.stroke();
+  x.restore();
+
+  // ---- 4. le visage en bandes décalées : une bande par décennie ----
+  const O=oval(72),bands=DC.length?DC.map((d,k)=>({d,y0:faceY(d.ys[0].t0),y1:faceY(d.ys[d.ys.length-1].t1),dx:Math.sign(d.e)*rx*(.04+.26*Math.sqrt(Math.abs(d.e)))+(k%2?1:-1)*rx*.03*d.I})):[{d:{e:0,I:0,lab:""},y0:top,y1:bot,dx:0}];
+  bands[0].y0=top-2;bands[bands.length-1].y1=bot+2;
+  x.save();x.translate(hx,hy);x.rotate(tilt);x.translate(-hx,-hy);
+  bands.forEach((b,k)=>{x.save();x.beginPath();x.rect(box.x,b.y0,box.w,b.y1-b.y0+.5);x.clip();x.translate(b.dx,0);
+    x.save();x.beginPath();O.forEach((p,j)=>j?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.clip();
+    const lt=ecol(P,Math.max(.05,b.d.e)),dk=mix(ecol(P,Math.min(-.05,b.d.e)),P.line,.25);
+    plane([[hx-rx,b.y0],[split,b.y0],[split,b.y1],[hx-rx,b.y1]],mix(lt,"#efe3c6",.35),.95,-1);
+    plane([[split,b.y0],[hx+rx,b.y0],[hx+rx,b.y1],[split,b.y1]],dk,.9,1);
+    // chaque année est un plan du visage : côté lumière si elle fut heureuse, côté ombre sinon, coupé en biais à 30°
+    (b.d.ys||[]).forEach((q,j)=>{const y0=faceY(q.t0),y1=faceY(q.t1),h=Math.max(y1-y0,ry*.06)*1.9,ym=(y0+y1)/2,sd=q.e>=0?-1:1,x0=split,x1=split+sd*rx*(.5+1.1*q.I+.3*r()),sk=(j%2?1:-1)*h*.6;
+      const pts=[[x0,ym-h/2],[x1,ym-h/2+sk],[x1,ym+h/2+sk],[x0,ym+h/2]];plane(pts,q.e>=0?mix(ecol(P,q.e),"#f1e6c8",.3):mix(ecol(P,q.e),P.line,.2),.22+.4*q.I,sd);
+      if(q.I>.35){x.globalAlpha=.3+.4*q.I;x.strokeStyle=P.line;x.lineWidth=(1.2+1.4*q.I)*u;x.beginPath();x.moveTo(pts[0][0],pts[0][1]);x.lineTo(pts[1][0],pts[1][1]);x.stroke()}});
+    dabs(hx-rx,b.y0,2*rx,b.y1-b.y0,b.d.e>=0?lt:dk,.1,-.45);x.restore();
+    x.globalAlpha=.9;x.strokeStyle=P.line;x.lineWidth=3.4*u;x.beginPath();O.forEach((p,j)=>j?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.stroke();x.restore();
+    // la ligne de la décennie : prolongée hors du visage, jusque dans le fond (l'échafaudage du cubisme)
+    if(k>0){const sgn=k%2?1:-1,y=b.y0;x.globalAlpha=.55;x.strokeStyle=P.line;x.lineWidth=1.3*u;x.beginPath();x.moveTo(hx-rx*1.6*sgn,y-sgn*Z*.03);x.lineTo(hx+rx*1.9*sgn,y+sgn*Z*.03);x.stroke()}
+    guide(b.d.lab,hx+(k%2?-1:1)*rx*1.45,(b.y0+b.y1)/2)});
+
+  // le profil : la silhouette de côté posée sur la ligne de partage (front, nez, lèvres, menton)
+  const prof=t=>{const y=top+2*ry*t;let dx=0;if(t>.38&&t<.6)dx=rx*.42*Math.sin((t-.38)/.22*Math.PI)*(t<.53?(t-.38)/.15:1);if(t>.64&&t<.72)dx=rx*.1*Math.sin((t-.64)/.08*Math.PI);if(t>.74&&t<.8)dx=rx*.08*Math.sin((t-.74)/.06*Math.PI);return[split+dx-rx*.06*Math.sin(t*Math.PI),y]};
+  {const pp=[];for(let k=0;k<=60;k++){const t=.08+.84*k/60;pp.push(prof(t))}
+    x.save();x.beginPath();O.forEach((p,j)=>j?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.clip();
+    x.globalAlpha=.3;x.fillStyle=P.line;x.beginPath();x.moveTo(pp[0][0],pp[0][1]);pp.forEach(p=>x.lineTo(p[0],p[1]));x.lineTo(split-rx*.02,pp[pp.length-1][1]);x.closePath();x.fill();x.restore();
+    x.globalAlpha=.9;x.strokeStyle=P.line;x.lineWidth=2.6*u;x.beginPath();pp.forEach((p,k)=>k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()}
+
+  // ---- 5. les traits du visage : les plus grands moments, du front au menton dans l'ordre du temps ----
+  const NF=Math.min(6,L.length),big=L.slice().sort((a,b)=>b.im-a.im||Math.abs(b.em)-Math.abs(a.em)).slice(0,NF).sort((a,b)=>a.tau-b.tau);
+  const SL=[{k:"oeil",X:hx-rx*.42,Y:hy-ry*.18},{k:"oeil",X:Math.min(split+rx*.3,hx+rx*.5),Y:hy-ry*.3},{k:"nez",X:split-rx*.04,Y:hy+ry*.12},{k:"oreille",X:hx+rx*1.02,Y:hy+ry*.14},{k:"bouche",X:hx-rx*.12,Y:hy+ry*.5},{k:"main",X:box.x+box.w*.27,Y:box.y+box.h*.86}];
+  const marks=[];x.lineCap="round";x.lineJoin="round";
+  SL.forEach((s,i)=>{const v=big[i],e=v?v.em:0,m=v?v.im:.35,sc=Z*(.05+.055*m),joy=e>.15,sad=e<-.15,lw=(v?2.6:2)*u,dx=s.k==="main"?0:(()=>{const b=bands.find(b=>s.Y>=b.y0&&s.Y<b.y1);return b?b.dx:0})(),X=s.X+dx,Y=s.Y;
+    x.strokeStyle=P.line;x.lineWidth=lw;x.globalAlpha=v?.95:.75;const col=v?ecol(P,e):P.neu;
+    if(s.k==="oeil"){if(!sad){x.fillStyle="#efe6cf";x.beginPath();x.moveTo(X-sc,Y);x.quadraticCurveTo(X,Y-sc*.75,X+sc,Y);x.quadraticCurveTo(X,Y+sc*.75,X-sc,Y);x.closePath();if(v)x.fill();x.stroke();
+        if(v){x.fillStyle=col;x.beginPath();x.arc(X,Y,sc*.34,0,7);x.fill();x.fillStyle=P.line;x.beginPath();x.arc(X,Y,sc*.13,0,7);x.fill()}
+        x.beginPath();x.moveTo(X-sc*1.1,Y-sc*.8);x.quadraticCurveTo(X,Y-sc*(joy?1.25:1),X+sc*1.1,Y-sc*.85);x.stroke()}
+      else{// œil de profil, paupière lourde, une larme
+        x.fillStyle="#d9cdb2";x.beginPath();x.moveTo(X-sc*.8,Y-sc*.45);x.lineTo(X+sc*.7,Y);x.lineTo(X-sc*.8,Y+sc*.4);x.closePath();x.fill();x.stroke();
+        x.fillStyle=col;x.beginPath();x.arc(X+sc*.15,Y,sc*.2,0,7);x.fill();x.lineWidth=lw*1.6;x.beginPath();x.moveTo(X-sc*.9,Y-sc*.55);x.lineTo(X+sc*.8,Y-sc*.05);x.stroke();
+        x.fillStyle=P.sad1;x.beginPath();x.moveTo(X,Y+sc*.55);x.quadraticCurveTo(X+sc*.18,Y+sc*.85,X,Y+sc*.95);x.quadraticCurveTo(X-sc*.18,Y+sc*.85,X,Y+sc*.55);x.fill()}}
+    else if(s.k==="nez"){if(!sad){x.fillStyle=mix(col,"#f1e6c8",.35);x.beginPath();x.moveTo(X,Y-sc*2.2);x.lineTo(X-sc*.55,Y+sc*.35);x.quadraticCurveTo(X+sc*.2,Y+sc*.8,X+sc*.85,Y+sc*.35);x.lineTo(X+sc*.15,Y-sc*2.2);x.closePath();if(v)x.fill();x.stroke();if(v){x.fillStyle=P.line;[-.25,.45].forEach(o=>{x.beginPath();x.ellipse(X+sc*o,Y+sc*.45,sc*.12,sc*.07,0,0,7);x.fill()})}}
+      else{x.fillStyle=mix(col,P.line,.3);x.beginPath();x.moveTo(X,Y-sc*2.2);x.lineTo(X+sc*1.5,Y+sc*.5);x.lineTo(X,Y+sc*.6);x.closePath();x.fill();x.stroke()}}
+    else if(s.k==="oreille"){x.fillStyle=sad?mix(col,P.line,.35):mix(col,"#efe3c6",.3);x.beginPath();x.ellipse(X,Y,sc*.45,sc*.85,.1,0,7);if(v)x.fill();x.stroke();x.beginPath();x.arc(X-sc*.05,Y-sc*.1,sc*.28,-1.2,2.4);x.stroke()}
+    else if(s.k==="bouche"){const cu=joy?-.35:sad?.35:0;x.fillStyle=col;x.beginPath();x.moveTo(X-sc,Y+sc*cu);x.quadraticCurveTo(X-sc*.3,Y-sc*.35,X,Y-sc*.15);x.quadraticCurveTo(X+sc*.3,Y-sc*.35,X+sc,Y+sc*cu);x.quadraticCurveTo(X,Y+sc*(.5+(joy?.1:0)),X-sc,Y+sc*cu);x.closePath();if(v)x.fill();x.stroke();x.beginPath();x.moveTo(X-sc*.95,Y+sc*cu);x.quadraticCurveTo(X,Y+sc*(cu*.2+.05),X+sc*.95,Y+sc*cu);x.stroke()}
+    else if(s.k==="main"){x.save();x.translate(X,Y);x.rotate(-.3);const hw=sc*1.1;x.fillStyle=mix(col,"#efe3c6",.25);if(joy||!v){x.beginPath();x.rect(-hw*.5,-hw*.2,hw,hw*.9);if(v)x.fill();x.stroke();for(let f=0;f<4;f++){const fx=-hw*.4+f*hw*.27;x.beginPath();x.moveTo(fx,-hw*.2);x.lineTo(fx+(f-1.5)*hw*.08,-hw*(.85+.15*(f%2)));x.stroke()}x.beginPath();x.moveTo(-hw*.5,hw*.3);x.lineTo(-hw*.9,-hw*.05);x.stroke()}
+      else{x.beginPath();x.rect(-hw*.55,-hw*.45,hw*1.1,hw);x.fill();x.stroke();for(let f=1;f<4;f++){x.beginPath();x.moveTo(-hw*.55+f*hw*.275,-hw*.45);x.lineTo(-hw*.55+f*hw*.275,-hw*.1);x.stroke()}}x.restore()}
+    if(v){marks.push([v.n,X+sc*1.15,Y-sc*1.05]);guide(v.t,X,Y+sc*1.5)}});
+  x.restore();
+
+  // ---- 6. les autres moments : des éclats sur la bande de leur décennie, côté lumière s'ils furent heureux, côté ombre sinon ----
+  const rest=L.filter(v=>!big.includes(v)&&!(v.tau2!=null&&v.tau2>v.tau));
+  rest.forEach(v=>{const Y=faceY(v.tau),b=bands.find(b=>Y>=b.y0&&Y<b.y1)||bands[0],side=v.em>.15?-1:v.em<-.15?1:0,X=(side<0?hx-rx*(.55+.35*r()):side>0?hx+rx*(.5+.4*r()):split+gs(r)*rx*.15)+b.dx;
+    const T=pal(v.em),R=Z*(.025+.045*v.im);facet(X,Y,R,T[Math.floor(r()*2)],.8,null);marks.push([v.n,X+R*.9,Y-R*.9])});
+
+  // ---- 7. les lettres au pochoir : le premier et le dernier repère du temps ----
+  [[0,yearAt(E,0)],[1,yearAt(E,1)]].forEach(([t,yy],i)=>{const X=box.x+box.w*(i?.8:.2),Y=box.y+box.h*(i?.6:.08);x.save();x.translate(X,Y);x.rotate(i?.08:-.06);x.globalAlpha=.8;x.fillStyle="#2b241a";x.font=`700 ${Z*.045}px "Courier New", monospace`;x.textAlign="center";x.textBaseline="middle";
+    x.fillText(String(yy).split("").join(" "),0,0);x.globalCompositeOperation="destination-out";x.globalAlpha=.5;for(let k=0;k<4;k++)x.fillRect(-Z*.1,-Z*.03+k*Z*.017,Z*.2,Z*.002);x.restore()});
+  // touches courtes partout, la « grille » de pinceau qui unifie la surface
+  for(let k=0;k<box.w*box.h/(26*u)**2;k++){const px=box.x+r()*box.w,py=box.y+r()*box.h;x.save();x.translate(px,py);x.rotate(-.45+gs(r)*.08);x.globalAlpha=.07;x.fillStyle=r()<.5?"#3d3427":"#e8dcc0";x.fillRect(-7*u,-3*u,14*u,6*u);x.restore()}
+  guide("face : les joies",hx-rx*.6,top-Z*.03);guide("profil : les peines",hx+rx*.7,top-Z*.03);
+  x.globalAlpha=1;x.lineCap="butt";drawMarks(x,marks,u,P);
 }
 
 // ================= six mouvements, chacun avec SA mise en page =================
@@ -1207,14 +1285,14 @@ function paintDecoupe(x,E,box,u,P){
 function paint(x,box,u,opt){
   const P=PALX(),E=events(),st=S.style;NOMARKS=!!(opt&&opt.noMarks);
   x.save();
-  const OWN={bauhaus:paintBauhaus,futurisme:paintFutur,pop:paintPop,deco:paintDeco,points:paintPoints,seurat:paintPointil,matisse:paintDecoupe};
+  const OWN={cubisme:paintCub,bauhaus:paintBauhaus,futurisme:paintFutur,pop:paintPop,deco:paintDeco,points:paintPoints,seurat:paintPointil,matisse:paintDecoupe};
   if(st==="cernes")paintRings(x,E,box,u,P);
   else if(st==="kintsugi")paintKintsugi(x,E,box,u,P);
   else if(st==="rothko")paintChamps(x,E,box,u,P);else if(OWN[st])OWN[st](x,E,box,u,P);
   else{const path=makePath(box,E.years,E),Z0=Math.min(box.w,box.h),fb=st==="kandinsky"?{x:box.x+box.w/2-Z0*.33,y:box.y+box.h/2-Z0*.33,w:Z0*.66,h:Z0*.66}:box,F=fitG(geom(E,path,u),fb);
     x.beginPath();x.rect(box.x-box.w*.02,box.y-box.h*.02,box.w*1.04,box.h*1.04);x.clip();
     if(F.birth&&F.birth.c)guide("naissance",F.birth.c[0],F.birth.c[1]);if(F.end)guide("aujourd'hui",F.end[0],F.end[1]);
-    if(st==="huile")paintOil(x,F,u,P,box);else if(st==="kandinsky")paintGeom(x,F,box,u,P);else if(st==="kandinsky2")paintGeoAqua(x,F,box,u,P);else if(st==="miro")paintSurreal(x,F,box,u,P);else if(st==="cubisme")paintCub(x,F,box,u,P);else if(st==="drip")paintDrip(x,F,box,u,P);else if(st==="etoiles")paintStars(x,F,box,u,P);else paintInk(x,F,u,P)}
+    if(st==="huile")paintOil(x,F,u,P,box);else if(st==="kandinsky")paintGeom(x,F,box,u,P);else if(st==="kandinsky2")paintGeoAqua(x,F,box,u,P);else if(st==="miro")paintSurreal(x,F,box,u,P);else if(st==="drip")paintDrip(x,F,box,u,P);else if(st==="etoiles")paintStars(x,F,box,u,P);else paintInk(x,F,u,P)}
   x.restore();
   return E;
 }
@@ -1276,7 +1354,7 @@ const KEYS={
   kandinsky:["Le chemin du temps est inscrit dans le grand cercle noir ; un petit point noir marque chaque année, un cercle de couleur chaque début de décennie (jaune si elle fut heureuse, bleu si elle fut dure).","Les moments sont des cercles transparents, d'autant plus grands qu'ils ont compté ; un triangle sombre pique dans les grandes peines, un œil cerclé marque les grandes joies.","Les bandes diagonales sont les périodes (ou, à défaut, la meilleure et la plus dure décennie).","Des lignes fines relient les moments dans l'ordre ; autour des grands moments, autant de traits qu'ils ont compté, qui montent pour une joie et descendent pour une peine."],
   kandinsky2:["Un voile coloré par décennie, posé où elle passe : rose et jaune si elle fut heureuse, bleu et violet si elle fut dure.","Chaque moment est un triangle à facettes : pointe en haut pour une joie, en bas pour une peine ; plus grand et plus découpé s'il a compté. Ses couleurs restent dans la famille de son émotion.","Les ombres au pochoir donnent la profondeur ; la petite barre à côté signale les moments les plus importants, d'autant plus longue qu'ils ont compté. Les quadrilatères sont les périodes."],
   miro:["Le fond est fait d'une tache par année, posée sur son passage : ocre rosé si elle fut heureuse, gris-bleu si elle fut dure ; plus large si l'année a compté.","Chaque moment est un signe : étoile pour une grande joie, disque de couleur pour une joie, croissant noir pour une grande peine, rond noir pour une peine, œil pour un moment neutre ; la taille dit l'importance.","De petits signes jalonnent les années : point pour une année calme, anneau pour une année heureuse, astérisque pour une année dure, étoile rouge pour chaque début de décennie.","Un fil noir relie les moments dans l'ordre de la vie ; des fils plus fins relient les signes voisins."],
-  cubisme:["Une grappe de facettes par année, posée sur son passage : tons chauds si elle fut heureuse, gris froids si elle fut dure ; plus nette si l'année a compté.","Chaque moment est une grappe plus grande et plus contrastée.","L'échafaudage n'est pas gratuit : chaque trait droit prolonge un pas de la chronologie (plus épais vers un moment important), une croix fine marque chaque décennie, un arc chaque période."],
+  cubisme:["Un portrait, et la tête entière c'est la vie : le temps descend du front (la naissance) jusqu'au menton (aujourd'hui).","Le visage est coupé en bandes, une par décennie ; chaque bande glisse vers la lumière si la décennie fut heureuse, vers l'ombre si elle fut dure : plus la vie a tangué, plus le visage se brise.","Deux points de vue à la fois : la face éclairée et le profil dans l'ombre ; la ligne qui les sépare est la part des joies dans la vie. La tête se relève si la dernière décennie va bien.","Les traits sont les grands moments, dans l'ordre du temps (œil, œil, nez, oreille, bouche, main) : de face pour une joie, de profil pour une peine (œil fermé avec une larme, nez en coin, bouche qui tombe, poing serré) ; leur taille dit l'importance. Un trait laissé au seul dessin n'a pas de moment.","Les autres moments sont des éclats posés sur la bande de leur décennie ; les périodes sont les drapés du buste ; le fond est fait d'une facette par année, à lire comme une page."],
   futurisme:["Toute la toile coule de la naissance (à gauche) à aujourd'hui (à droite) ; la hauteur suit l'émotion.","Chaque moment tord le courant : tourbillon qui monte pour une joie, qui descend pour une peine. La couleur de chaque touche est le climat de l'endroit : noir où la vie fut dure, éclats clairs où elle fut heureuse.","Un faisceau de lignes parallèles part de chaque décennie, plus serré et plus nombreux si elle fut intense ; noir si elle fut dure, clair si elle fut heureuse.","Les grands moments lancent des coins de vitesse ; les deux plus grands sont entourés d'arcs."],
   drip:["Rien n'est lancé au hasard : chaque année projette trois jets depuis son passage, dans la teinte de son climat (ocre si heureuse, gris si dure).","Le noir épais vient des années dures : plus l'année fut difficile, plus elle lance de noir, avec des flaques. Le blanc fin vient des années heureuses.","Chaque moment lance ses fils de couleur et s'entoure d'éclaboussures, d'autant plus nombreuses et lointaines qu'il a compté."],
   rothko:["La vie est découpée en deux ou trois grands chapitres, du haut (le plus récent) vers le bas.","La couleur de chaque rectangle est l'émotion moyenne de son chapitre ; sa hauteur, le poids des moments qu'il contient.","Chaque moment est une lueur dans son chapitre : plus haut s'il était joyeux."],
@@ -1287,7 +1365,7 @@ const KEYS={
   seurat:["Un paysage au bord de l'eau, lu de gauche (naissance) à droite (aujourd'hui) ; l'horizon est placé au nombre d'or. Le ciel, l'eau et la pelouse sont le décor.","Chaque moment est un arbre : plus il a compté, plus il est proche et grand ; lumineux pour une joie, sombre avec une longue ombre pour une peine.","Au premier plan, chaque année pose sa lumière : soleil si elle fut heureuse, ombre si elle fut dure. Les taches sur la pelouse sont les périodes."],
   matisse:["Les papiers tournent en spirale, du premier moment (au centre) au dernier.","Plus un moment a compté, plus son papier est grand.","Orange, rose et jaune pour les joies, vert pour les moments neutres, bleu, violet et noir pour les peines ; les plus grandes joies sont des algues."]
 };
-const PATHSTY=["encre","huile","etoiles","kandinsky","kandinsky2","miro","cubisme","drip"];
+const PATHSTY=["encre","huile","etoiles","kandinsky","kandinsky2","miro","drip"];
 function wrapT(x,t,mw){const w=t.split(" "),out=[];let l="";w.forEach(s=>{const q=l?l+" "+s:s;if(x.measureText(q).width>mw&&l){out.push(l);l=s}else l=q});if(l)out.push(l);return out}
 function drawPlan(x,W,H){
   const u=W/2480,m=150*u,bg="#f6f3ea",ink="#1f2430",soft="#6b6f7a",P=PALX(),E=events(),L=E.list,nameOf=MOUV[S.style]?MOUV[S.style].n:STYLES[S.style]||S.style;
@@ -1378,7 +1456,7 @@ $("add").addEventListener("click",()=>{const t=new Date(),d=`${t.getFullYear()}-
 $("styles").innerHTML=Object.entries(STYLES).map(([k,n])=>`<button type="button" data-s="${k}">${n}</button>`).join("");
 $("mvts").innerHTML=Object.entries(MOUV).map(([k,m])=>`<button type="button" data-s="${k}">${m.n}<small>${m.sub}</small></button>`).join("");
 document.querySelectorAll("#styles button,#mvts button").forEach(b=>b.addEventListener("click",()=>{S.style=b.dataset.s;pressed();redraw()}));
-const pressed=()=>{document.querySelectorAll("#styles button,#mvts button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===S.style));$("fcomp").hidden=["cernes","kintsugi","rothko","bauhaus","futurisme","pop","deco","points","seurat","matisse"].includes(S.style);$("fpal").hidden=!!MOUV[S.style];document.querySelectorAll("#comps button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===S.comp));document.querySelectorAll("#pals button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===S.pal))};
+const pressed=()=>{document.querySelectorAll("#styles button,#mvts button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===S.style));$("fcomp").hidden=["cubisme","cernes","kintsugi","rothko","bauhaus","futurisme","pop","deco","points","seurat","matisse"].includes(S.style);$("fpal").hidden=!!MOUV[S.style];document.querySelectorAll("#comps button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===S.comp));document.querySelectorAll("#pals button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===S.pal))};
 document.querySelectorAll("#comps button").forEach(b=>b.addEventListener("click",()=>{S.comp=b.dataset.c;pressed();redraw()}));
 document.querySelectorAll("#pals button").forEach(b=>b.addEventListener("click",()=>{S.pal=b.dataset.p;pressed();redraw()}));
 const brv=()=>$("brv").textContent=(+S.brush).toFixed(1).replace(".",",");
