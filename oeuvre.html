@@ -792,12 +792,23 @@ function paintFutur(x,E,box,u,P){
   // 2. faisceaux de lignes parallèles qui accompagnent le courant (simultanéité)
   for(let b=0;b<14;b++){let px=box.x-Z*.05,py=box.y+r()*H;const col=r()<.5?P.line:"#f1e9d6",off=(3+4*r())*u,nl=3+Math.floor(r()*4);
     for(let l=0;l<nl;l++){let qx=px,qy=py+l*off;x.strokeStyle=col;x.globalAlpha=.35;x.lineWidth=1.1*u;x.beginPath();x.moveTo(qx,qy);for(let k=0;k<120;k++){const a=field(qx,qy);qx+=Math.cos(a)*6*u;qy+=Math.sin(a)*6*u;x.lineTo(qx,qy);if(qx>box.x+W)break}x.stroke()}}
-  // 3. coins aigus (lignes de vitesse) et arcs interpénétrés aux grands moments
+  // un coin de vitesse peint : fond léger, puis touches allongées dans le sens du mouvement, bords frottés
+  const paintWedge=(tri,col,a,rr,X,Y,len,w)=>{const poly=deform(tri,2,.02,rr);x.save();x.beginPath();poly.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.clip();
+    x.globalAlpha=.35;x.fillStyle=col;x.fill();const ca=Math.cos(a),sa=Math.sin(a),n=Math.min(1400,Math.round(len*w/(7*u*u)));
+    for(let j=0;j<n;j++){const t=rr()*1.1-.12,o=(rr()-.5)*2*w*(1-t),px=X+ca*len*t-sa*o,py=Y+sa*len*t+ca*o,l=(10+22*rr())*u;
+      x.globalAlpha=.35+.45*rr();x.strokeStyle=shade(col,(rr()-.5)*.35);x.lineWidth=(2+3.5*rr())*u;x.beginPath();x.moveTo(px-ca*l/2,py-sa*l/2);x.lineTo(px+ca*l/2,py+sa*l/2);x.stroke()}
+    x.restore();
+    // bord sec : quelques traits fins tremblés au lieu d'un contour net
+    x.strokeStyle=P.line;x.lineCap="round";for(let j=0;j<3;j++){x.globalAlpha=.18+.12*rr();x.lineWidth=(.8+1.4*rr())*u;x.beginPath();const A=poly[0],B=tri[2];for(let i=0;i<=12;i++){const t=i/12;x.lineTo(A[0]+(B[0]-A[0])*t+gs(rr)*1.2*u,A[1]+(B[1]-A[1])*t+gs(rr)*1.2*u)}x.stroke()}};
+  // 3. coins aigus (lignes de vitesse) et arcs interpénétrés aux deux plus grands moments
+  const top2=pts.slice().sort((a,b)=>b.v.im-a.v.im).slice(0,2);
   pts.filter(p=>p.v.im>=.45).sort((a,b)=>a.v.im-b.v.im).forEach(p=>{const rr=rngOf(hash(p.v.d+"|w")),a0=field(p.X,p.Y),n=3+Math.round(5*p.v.im),c=ecol(P,p.v.em);
     for(let k=0;k<n;k++){const a=a0+(rr()-.5)*.55,len=Z*(.12+.4*rr()*p.v.im),w=Z*(.012+.035*rr()),bx=p.X-Math.cos(a)*len*.12,by=p.Y-Math.sin(a)*len*.12,nx=-Math.sin(a)*w,ny=Math.cos(a)*w;
-      const tri=[[bx+nx,by+ny],[bx-nx,by-ny],[p.X+Math.cos(a)*len,p.Y+Math.sin(a)*len]];x.globalAlpha=.62+.3*rr();x.fillStyle=k%3===0?mix(P.bg,"#ffffff",.35):k%3===1?c:shade(c,-.35);fillPoly(x,tri);
-      x.globalAlpha=.7;x.strokeStyle=P.line;x.lineWidth=1*u;x.beginPath();x.moveTo(tri[0][0],tri[0][1]);x.lineTo(tri[2][0],tri[2][1]);x.stroke()}
-    if(p.v.im>=.6){const R0=Z*(.035+.07*p.v.im);for(let k=0;k<4;k++){x.globalAlpha=k%2?.45:.75;x.strokeStyle=k%2?mix(P.bg,"#ffffff",.3):c;x.lineWidth=Z*.011;x.beginPath();x.arc(p.X,p.Y,R0*(1+.38*k),a0+Math.PI*.55,a0+Math.PI*1.45);x.stroke()}}});
+      const tri=[[bx+nx,by+ny],[bx-nx,by-ny],[p.X+Math.cos(a)*len,p.Y+Math.sin(a)*len]],fc=k%3===0?mix(P.bg,"#ffffff",.35):k%3===1?c:shade(c,-.35);paintWedge(tri,fc,a,rr,p.X,p.Y,len,w)}
+    if(top2.includes(p)){const R0=Z*(.035+.07*p.v.im);for(let k=0;k<4;k++){const R=R0*(1+.38*k),col=k%2?mix(P.bg,"#ffffff",.3):c,a1=a0+Math.PI*.55,a2=a0+Math.PI*1.45,n=Math.round((a2-a1)*R/(4*u));
+      // l'arc est peint touche par touche : largeur, teinte et bord qui varient
+      for(let j=0;j<n;j++){const t=a1+(a2-a1)*j/n+gs(rr)*.004,tw=Z*.011*(.6+.5*rr()),rj=R+gs(rr)*tw*.15,l=(8+10*rr())*u;
+        x.globalAlpha=(k%2?.22:.6)*(.6+.4*rr());x.strokeStyle=shade(col,(rr()-.5)*.3);x.lineWidth=tw*(.5+.5*rr());x.beginPath();x.arc(p.X,p.Y,rj,t,t+l/rj);x.stroke()}}}});
   x.restore();x.globalAlpha=1;drawMarks(x,pts.map(p=>[p.v.n,p.X,p.Y-Z*.03]),u,P);
 }
 
