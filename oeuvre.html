@@ -166,7 +166,7 @@ footer a{color:var(--mute)}
 <div><h3>Les périodes en lavis</h3><p>Un moment qui dure (des études, une maladie, une vie dans une ville) devient un large lavis transparent le long du chemin. Là où les couleurs se superposent, elles s'intensifient.</p></div>
 <div><h3>Cinq façons de peindre une vie</h3><p><b>Encre et lavis</b> : pinceau à poils et aquarelle. <b>Huile</b> : pâte épaisse dont chaque poil laisse un sillon, sur une toile tissée. <b>Constellation</b> : chaque moment devient une étoile, d'autant plus brillante qu'il a compté. <b>Cernes</b> : un anneau de bois par année ; les bonnes années poussent large, les années dures serrent le bois, et les moments y forment des nœuds. <b>Kintsugi</b> : un bol dont les peines sont des fêlures réparées à l'or, et les joies des coulures d'émail.</p></div>
 <div><h3>Ou à la manière d'un mouvement d'art</h3><p>Chaque mouvement occupe la toile à sa façon, comme dans les œuvres qui l'inspirent. <b>Abstraction géométrique</b> : les joies deviennent des cercles concentriques, les peines des triangles qui piquent vers le bas. <b>Surréalisme</b> : sur un fond frotté, une constellation de signes reliés par des fils : étoiles pour les grandes joies, croissants noirs pour les peines. <b>Cubisme</b> : une pyramide de facettes presque monochromes, ombrées d'un bord à l'autre. <b>Futurisme</b> : toute la toile coule de la naissance (à gauche) à aujourd'hui (à droite) ; chaque moment tord le courant, et les grands lancent des coins de vitesse. <b>Expressionnisme abstrait</b> : la peinture projetée couvre la toile d'un bord à l'autre ; chaque moment lance ses fils de couleur. <b>Champs colorés</b> : la vie en deux ou trois grands chapitres, chacun teinté par l'émotion moyenne de ses années.</p></div>
-<div><h3>Et sept autres mouvements</h3><p><b>Bauhaus</b> : la vie est une diagonale ; le moment le plus important devient un grand cercle partagé, les autres des plans qui se superposent. <b>Pop art</b> : une planche de BD, une case par grand moment, plus large s'il a compté : explosion pour une joie, larmes pour une peine. <b>Art déco</b> : une tour qui s'élève de la naissance au sommet ; chaque grand moment est un redan, les joies des éventails d'or, les peines des chevrons. <b>Art aborigène</b> : vue d'en haut, chaque moment est un site en cercles de points, relié aux autres par la piste du voyage. <b>Pointillisme</b> : un paysage au bord de l'eau lu de gauche à droite ; chaque moment est un arbre, plus proche s'il a compté, et tout est repeint en touches de couleur pure. <b>Papiers découpés</b> : des papiers peints à la gouache tournent en spirale du premier au dernier moment ; les plus grandes joies deviennent des algues. <b>Abstraction à l'aquarelle</b> : triangles à facettes et ombres d'aérographe sur un fond lavé.</p></div>
+<div><h3>Et sept autres mouvements</h3><p><b>Bauhaus</b> : la vie est une diagonale ; le moment le plus important devient un grand cercle partagé, les autres des plans qui se superposent. <b>Pop art</b> : une planche de BD, une case par grand moment, plus large s'il a compté : explosion pour une joie, larmes pour une peine. <b>Art déco</b> : un vitrail serti de plomb. En bas, un soleil levant dont chaque rayon est un moment du temps : plus la période a été intense, plus il s'allume loin, en ambre pour les joies, en cobalt pour les peines. En haut, les grands moments deviennent des cercles de verre concentriques. <b>Art aborigène</b> : vue d'en haut, chaque moment est un site en cercles de points, relié aux autres par la piste du voyage. <b>Pointillisme</b> : un paysage au bord de l'eau lu de gauche à droite ; chaque moment est un arbre, plus proche s'il a compté, et tout est repeint en touches de couleur pure. <b>Papiers découpés</b> : des papiers peints à la gouache tournent en spirale du premier au dernier moment ; les plus grandes joies deviennent des algues. <b>Abstraction à l'aquarelle</b> : triangles à facettes et ombres d'aérographe sur un fond lavé.</p></div>
 <div><h3>Bauhaus</h3><p>Une grille stricte et trois couleurs primaires, selon la correspondance enseignée au Bauhaus : les joies sont des triangles jaunes, les grandes joies des carrés rouges, les peines des cercles bleus. Le fil de la vie avance à angle droit d'un moment au suivant.</p></div>
 <div><h3>Rien n'est laissé au hasard</h3><p>Chaque coup de pinceau est calculé à partir de sa date et de son titre : la même vie donne toujours le même tableau, et ajouter un moment ne change pas les autres.</p></div>
 </div>
@@ -853,45 +853,72 @@ function paintPop(x,E,box,u,P){
   x.globalAlpha=1;drawMarks(x,marks,u,P);
 }
 
-// --- ART DÉCO (affiches de Cassandre, gratte-ciel des années 1930) : composition frontale et monumentale,
-// une tour vue en contre-plongée qui s'élève par redans (chaque grand moment est un redan), modelé à l'aérographe
-// en deux faces, ornements en éventail, rayons de soleil derrière, sol sombre. ---
+// --- ART DÉCO, VITRAIL (verrières en soleil levant, panneaux géométriques des années 1920-1930) ---
+// tout est découpé en pièces de verre serties de plomb, sans vide ; le verre n'est jamais un aplat (marbré, strié, plus
+// clair au cœur) ; en bas un soleil levant dont chaque rayon est un moment du temps (gauche = naissance, droite = aujourd'hui) :
+// plus la période a été intense, plus le rayon s'allume loin (ambre/rouge pour les joies, cobalt/violet pour les peines),
+// au-delà le verre reste bleu ciel ; en haut, armature verticale, cercles concentriques pour les grands moments,
+// cabochons pour les autres, gradins au sommet, bordure de petits carreaux.
+MOUV.deco={n:"Art déco",sub:"vitrail : soleil levant et plombs",pal:{bg:"#1b1916",line:"#efe3c8",sad2:"#2c2f86",sad1:"#4f62c2",neu:"#8fb39a",joy1:"#f2b63a",joy2:"#d4532a",ink:"#efe3c8",dark:true}};
 function paintDeco(x,E,box,u,P){
-  const L=E.list,r=rngOf(hash(S.birth+"deco")),Z=Math.min(box.w,box.h),cx=box.x+box.w/2,gold=P.line,base=box.y+box.h*.86,top=box.y+box.h*.13,Ht=base-top;
-  // ciel : dégradé aérographe
-  const sk=x.createLinearGradient(0,box.y,0,base);sk.addColorStop(0,shade(P.bg,-.25));sk.addColorStop(.7,mix(P.bg,P.sad1,.35));sk.addColorStop(1,mix(P.bg,gold,.45));x.fillStyle=sk;x.globalAlpha=1;x.fillRect(box.x,box.y,box.w,base-box.y);
-  // rayons de soleil derrière la flèche
-  const sx=cx,sy=top+Ht*.05;for(let k=0;k<40;k++){const a0=k/40*6.283,a1=a0+6.283/80;x.globalAlpha=.07;x.fillStyle=gold;x.beginPath();x.moveTo(sx,sy);x.arc(sx,sy,Z*1.5,a0,a1);x.closePath();x.fill()}
-  // redans : un étage par grand moment
-  const steps=[0].concat(L.filter(v=>v.im>=.55).map(v=>v.tau).filter(t=>t>.05&&t<.92)).concat([1]).sort((a,b)=>a-b);
-  const wAt=k=>box.w*.44*Math.pow(.82,k),yAt=t=>base-t*Ht*.86;
-  for(let k=0;k<steps.length-1;k++){const yb=yAt(steps[k]),yt=yAt(steps[k+1]),wb=wAt(k),wt=wb*.93;
-    const lf=x.createLinearGradient(cx-wb/2,0,cx,0);lf.addColorStop(0,mix(P.joy1,P.bg,.1));lf.addColorStop(1,mix(P.joy2,P.bg,.55));
-    const rf=x.createLinearGradient(cx,0,cx+wb/2,0);rf.addColorStop(0,mix(P.sad1,P.bg,.55));rf.addColorStop(1,shade(P.bg,-.35));
-    x.globalAlpha=1;x.fillStyle=lf;fillPoly(x,[[cx-wb/2,yb],[cx,yb],[cx,yt],[cx-wt/2,yt]]);x.fillStyle=rf;fillPoly(x,[[cx,yb],[cx+wb/2,yb],[cx+wt/2,yt],[cx,yt]]);
-    // cannelures
-    x.strokeStyle=gold;x.lineWidth=1*u;const nf=Math.max(3,Math.round(wb/(Z*.03)));for(let j=1;j<nf;j++){const f=j/nf;x.globalAlpha=f<.5?.18:.32;x.beginPath();x.moveTo(cx-wb/2+wb*f,yb);x.lineTo(cx-wt/2+wt*f,yt);x.stroke()}
-    // corniche dorée
-    x.globalAlpha=.95;x.fillStyle=gold;x.fillRect(cx-wt/2-Z*.008,yt-Z*.004,wt+Z*.016,Z*.007)}
-  // flèche et halo
-  const yTop=yAt(1),wTop=wAt(steps.length-2)*.93;x.globalAlpha=1;x.fillStyle=gold;fillPoly(x,[[cx-wTop*.18,yTop],[cx+wTop*.18,yTop],[cx,top-Ht*.06]]);
-  const halo=x.createRadialGradient(cx,top-Ht*.06,0,cx,top-Ht*.06,Z*.12);halo.addColorStop(0,mix(gold,"#ffffff",.5)+"cc");halo.addColorStop(1,gold+"00");x.fillStyle=halo;x.fillRect(cx-Z*.12,top-Ht*.06-Z*.12,Z*.24,Z*.24);
-  // périodes : bandes verticales de lumière sur la façade
-  L.filter(v=>v.tau2!=null).forEach(v=>{const y0=yAt(v.tau),y1=yAt(v.tau2),k=steps.filter(t=>t<=v.tau).length-1,w=wAt(Math.max(0,k))*.1;x.globalAlpha=.35;x.fillStyle=v.em>=0?gold:P.sad1;x.fillRect(cx-w/2,y1,w,y0-y1)});
-  // moments : éventails dorés de part et d'autre (joies), chevrons sombres sur l'axe (peines)
-  const marks=[];L.forEach(v=>{const yy=yAt(v.tau),k=steps.filter(t=>t<=v.tau).length-1,w=wAt(Math.max(0,k)),R=Z*(.018+.05*v.im);
-    if(v.em>=.1)[-1,1].forEach(sd=>{const X=cx+sd*(w/2+R*.15);x.globalAlpha=1;x.fillStyle=mix(gold,P.joy1,.3*v.em);x.beginPath();x.moveTo(X,yy);x.arc(X,yy,R,Math.PI,2*Math.PI);x.closePath();x.fill();
-      x.strokeStyle=P.bg;x.lineWidth=Math.max(1,R*.05);for(let j=1;j<7;j++){const a=Math.PI+j/7*Math.PI;x.beginPath();x.moveTo(X,yy);x.lineTo(X+Math.cos(a)*R,yy+Math.sin(a)*R);x.stroke()}});
-    else if(v.em<=-.1){for(let j=0;j<2+Math.round(3*v.im);j++){x.globalAlpha=.9;x.strokeStyle=j%2?gold:shade(P.bg,-.4);x.lineWidth=Z*.006;const h=R*.6,yj=yy+j*Z*.012;x.beginPath();x.moveTo(cx-R,yj-h);x.lineTo(cx,yj);x.lineTo(cx+R,yj-h);x.stroke()}}
-    else{x.globalAlpha=.9;x.fillStyle=gold;x.beginPath();x.arc(cx,yy,R*.3,0,6.29);x.fill()}
-    marks.push([v.n,cx+(v.em>=0?1:-1)*(w/2+R*1.3),yy])});
-  // sol sombre et reflets
-  x.globalAlpha=1;x.fillStyle=shade(P.bg,-.3);x.fillRect(box.x,base,box.w,box.y+box.h-base);
-  x.strokeStyle=gold;for(let k=0;k<7;k++){x.globalAlpha=.5-k*.06;x.lineWidth=1*u;const yy=base+(box.y+box.h-base)*(k+1)/8,w=box.w*.44*(1-k*.1);x.beginPath();x.moveTo(cx-w/2,yy);x.lineTo(cx+w/2,yy);x.stroke()}
-  // cadre double à angles en redans
-  x.strokeStyle=gold;x.globalAlpha=.9;x.lineWidth=2*u;const m=Z*.02;x.strokeRect(box.x+m,box.y+m,box.w-2*m,box.h-2*m);x.lineWidth=1*u;x.strokeRect(box.x+m*2,box.y+m*2,box.w-4*m,box.h-4*m);
-  [[0,0],[1,0],[0,1],[1,1]].forEach(([i,j])=>{const px=box.x+m+(box.w-2*m)*i,py=box.y+m+(box.h-2*m)*j,sx=i?-1:1,sy=j?-1:1;for(let k=1;k<=3;k++){x.beginPath();x.moveTo(px+sx*m*k*1.4,py);x.lineTo(px+sx*m*k*1.4,py+sy*m*(4-k)*1.4);x.lineTo(px,py+sy*m*(4-k)*1.4);x.stroke()}});
-  x.globalAlpha=1;drawMarks(x,marks,u,P);
+  const L=E.list,Z=Math.min(box.w,box.h),lead="#25211d",LW=Z*.0055;
+  const amber=["#f6c64a","#eea53a","#e88a2e"],sky=["#7fb0e0","#9cc3ea","#6a9fd6","#b4d3ef","#8ab8e4"],clear=["#f4f1e2","#e8f0dc","#f3e8c8","#e2eee8","#f7f2e2","#eaf0f4"];
+  const glass=(poly,col,seed)=>{const rr=rngOf(seed);let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;poly.forEach(q=>{a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[0]);d=Math.max(d,q[1])});const w=c-a,h=d-b,M=Math.max(w,h);
+    x.save();x.beginPath();poly.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.globalAlpha=1;x.fillStyle=col;x.fill();x.clip();
+    // lumière qui traverse : cœur plus clair, bords plus sourds
+    const g=x.createRadialGradient(a+w*(.35+.3*rr()),b+h*(.35+.3*rr()),0,a+w/2,b+h/2,M*.75);g.addColorStop(0,"rgba(255,255,240,.38)");g.addColorStop(1,"rgba(0,0,0,.13)");x.fillStyle=g;x.fillRect(a,b,w,h);
+    // marbrures
+    for(let k=0;k<4;k++){const px=a+rr()*w,py=b+rr()*h,R=M*(.15+.35*rr()),m=x.createRadialGradient(px,py,0,px,py,R),lt=rr()<.5;m.addColorStop(0,lt?"rgba(255,255,255,.2)":"rgba(0,0,0,.14)");m.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=m;x.fillRect(a,b,w,h)}
+    // stries du verre coulé
+    const an=rr()*3.14;x.lineWidth=(1+2*rr())*u;for(let k=0;k<7;k++){const px=a+rr()*w,py=b+rr()*h;x.globalAlpha=.09;x.strokeStyle=rr()<.5?"#ffffff":"#000000";x.beginPath();x.moveTo(px-Math.cos(an)*M,py-Math.sin(an)*M);x.lineTo(px+Math.cos(an)*M,py+Math.sin(an)*M);x.stroke()}
+    // petites bulles
+    x.fillStyle="#ffffff";for(let k=0;k<Math.min(30,w*h/(400*u*u));k++){x.globalAlpha=.18*rr();x.beginPath();x.arc(a+rr()*w,b+rr()*h,(.6+1.2*rr())*u,0,6.29);x.fill()}
+    x.restore();x.globalAlpha=1;x.strokeStyle=lead;x.lineWidth=LW;x.lineJoin="round";x.beginPath();poly.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.stroke()};
+  const pick=(arr,s)=>arr[Math.abs(s)%arr.length],hs=(...k)=>hash(S.birth+"|"+k.join("|"));
+  // fenêtre, bordure de petits carreaux, coins à cabochon
+  const bw=Z*.045,W0={x:box.x+Z*.01,y:box.y+Z*.01,w:box.w-Z*.02,h:box.h-Z*.02},IN={x:W0.x+bw,y:W0.y+bw,w:W0.w-2*bw,h:W0.h-2*bw};
+  x.globalAlpha=1;x.fillStyle=lead;x.fillRect(W0.x,W0.y,W0.w,W0.h);
+  const run=(x0,y0,x1,y1,id)=>{const len=Math.hypot(x1-x0,y1-y0),n=Math.max(2,Math.round(len/(bw*2.2))),hor=y0===y1;for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n;
+    const p=hor?[[x0+(x1-x0)*t0,y0],[x0+(x1-x0)*t1,y0],[x0+(x1-x0)*t1,y0+bw],[x0+(x1-x0)*t0,y0+bw]]:[[x0,y0+(y1-y0)*t0],[x0+bw,y0+(y1-y0)*t0],[x0+bw,y0+(y1-y0)*t1],[x0,y0+(y1-y0)*t1]];
+    glass(p,i%2?pick(amber,i):"#5f8f6a",hs("b",id,i))}};
+  run(W0.x+bw,W0.y,W0.x+W0.w-bw,W0.y,0);run(W0.x+bw,W0.y+W0.h-bw,W0.x+W0.w-bw,W0.y+W0.h-bw,1);run(W0.x,W0.y+bw,W0.x,W0.y+W0.h-bw,2);run(W0.x+W0.w-bw,W0.y+bw,W0.x+W0.w-bw,W0.y+W0.h-bw,3);
+  [[W0.x,W0.y],[W0.x+W0.w-bw,W0.y],[W0.x,W0.y+W0.h-bw],[W0.x+W0.w-bw,W0.y+W0.h-bw]].forEach(([cx0,cy0],i)=>{glass([[cx0,cy0],[cx0+bw,cy0],[cx0+bw,cy0+bw],[cx0,cy0+bw]],"#2c4f9a",hs("c",i));glass(circ(cx0+bw/2,cy0+bw/2,bw*.28,16),"#c8342a",hs("cj",i))});
+  // climat du temps : intensité et émotion autour de chaque instant
+  const clim=t=>{let I=.08,s=0,w=.02;L.forEach(v=>{const t1=v.tau2!=null?v.tau2:v.tau,dt=t<v.tau?v.tau-t:t>t1?t-t1:0,k=Math.exp(-(dt*dt)/(.035*.035));I=Math.max(I,v.im*k);s+=k*v.im*v.em;w+=k*v.im});return{I,e:s/w}};
+  // soleil levant
+  const R=Math.min(IN.w/2,IN.h*.48),cx=IN.x+IN.w/2,cy=IN.y+IN.h,r0=R*.2,NR=30,NJ=6,rad=j=>r0+(R-r0)*Math.pow(j/NJ,.92);
+  // bas : écoinçons à côté de l'éventail (verre clair en gradins)
+  const hit=a=>{const c=Math.cos(a),sn=Math.sin(a);let t=1e9,ed=0;if(c<-1e-6){const q=(IN.x-cx)/c;if(q<t){t=q;ed=1}}if(c>1e-6){const q=(IN.x+IN.w-cx)/c;if(q<t){t=q;ed=2}}if(sn<-1e-6){const q=-R/sn;if(q<t){t=q;ed=3}}return{p:[cx+c*t,cy+sn*t],ed}};
+  [[Math.PI,Math.PI*1.5],[Math.PI*1.5,Math.PI*2]].forEach(([A0,A1],sd)=>{const m=4;for(let k=0;k<m;k++){const a0=A0+(A1-A0)*k/m,a1=A0+(A1-A0)*(k+1)/m,h0=hit(a0),h1=hit(a1),p=[];
+    for(let i=0;i<=6;i++){const a=a0+(a1-a0)*i/6;p.push([cx+Math.cos(a)*R,cy+Math.sin(a)*R])}p.push(h1.p);if(h0.ed!==h1.ed)p.push([sd?IN.x+IN.w:IN.x,cy-R]);p.push(h0.p);
+    if(Math.abs(h0.p[0]-cx-Math.cos(a0)*R)+Math.abs(h1.p[0]-cx-Math.cos(a1)*R)+Math.abs(h0.p[1]-cy-Math.sin(a0)*R)+Math.abs(h1.p[1]-cy-Math.sin(a1)*R)<1)continue;
+    glass(p,k%2?pick(clear,k+sd):"#5f8f6a",hs("spandrel",sd,k))}});
+  const arcCell=(a0,a1,ra,rb)=>{const p=[];for(let i=0;i<=5;i++){const a=a0+(a1-a0)*i/5;p.push([cx+Math.cos(a)*rb,cy+Math.sin(a)*rb])}for(let i=5;i>=0;i--){const a=a0+(a1-a0)*i/5;p.push([cx+Math.cos(a)*ra,cy+Math.sin(a)*ra])}return p};
+  for(let i=0;i<NR;i++){const t=(i+.5)/NR,a0=Math.PI+Math.PI*i/NR,a1=Math.PI+Math.PI*(i+1)/NR,cl=clim(t),lit=Math.max(1,Math.round(NJ*(.2+.8*cl.I)));
+    for(let j=0;j<NJ;j++){let col;if(j<lit){const f=j/Math.max(1,lit-1);col=cl.e>.1?mix(pick(amber,i+j),cl.e>.5?"#c8342a":"#e8742a",f*.7):cl.e<-.1?mix("#6a4fb0",cl.e<-.5?"#232a7a":"#3f56b8",f):mix(pick(amber,i),"#9fbf7a",f*.6)}else col=pick(sky,i*3+j);
+      glass(arcCell(a0,a1,rad(j),rad(j+1)),col,hs("f",i,j))}}
+  // le soleil (la naissance)
+  for(let i=0;i<8;i++){const a0=Math.PI+Math.PI*i/8,a1=a0+Math.PI/8,p=[[cx,cy]];for(let k=0;k<=4;k++){const a=a0+(a1-a0)*k/4;p.push([cx+Math.cos(a)*r0,cy+Math.sin(a)*r0])}glass(p,i%2?"#f6c64a":"#f0a63a",hs("sun",i))}
+  // haut : armature verticale (étroit, large, étroit… symétrique) et traverses
+  const top=IN.y,bot=cy-R,FH=bot-top,cols=[.08,.17,.25,.17,.25,.17,.08].map(f=>f/1.17),xs=[IN.x];cols.forEach(f=>xs.push(xs[xs.length-1]+f*IN.w));xs[xs.length-1]=IN.x+IN.w;
+  const rows=[0,.22,.55,.8,1].map(f=>top+FH*f);
+  for(let i=0;i<xs.length-1;i++)for(let j=0;j<rows.length-1;j++){const narrow=cols[i]<.1;glass([[xs[i],rows[j]],[xs[i+1],rows[j]],[xs[i+1],rows[j+1]],[xs[i],rows[j+1]]],narrow?(j%2?"#5f8f6a":pick(amber,j)):pick(clear,i*5+j*3),hs("p",i,j))}
+  // gradins au sommet, au centre
+  for(let k=0;k<4;k++){const w=IN.w*(.36-k*.08),h=FH*.055,y0=top+FH*.22-(k+1)*h;glass([[cx-w/2,y0],[cx+w/2,y0],[cx+w/2,y0+h],[cx-w/2,y0+h]],k%2?"#2c4f9a":pick(amber,k),hs("z",k))}
+  // périodes : un vitrage coloré vertical, sous l'armature
+  const fx=t=>IN.x+IN.w*(.08+.84*t),fy=e=>top+FH*(.58-.32*e);
+  L.filter(v=>v.tau2!=null).forEach((v,k)=>{const x0=fx(v.tau),x1=Math.max(fx(v.tau2),x0+Z*.02);glass([[x0,top+FH*.22],[x1,top+FH*.22],[x1,bot],[x0,bot]],v.em>=0?"#e8a33a":"#5a4fb0",hs("per",k))});
+  // grands moments : cercles concentriques ; autres : cabochons
+  const big=L.slice().sort((a,b)=>b.im-a.im).slice(0,Math.min(5,L.length)),marks=[];
+  L.forEach(v=>{if(big.includes(v))return;const X=fx(v.tau),Y=fy(v.em),r=Z*(.009+.016*v.im);glass(circ(X,Y,r*1.7,18),pick(clear,v.n),hs("jb",v.n));glass(circ(X,Y,r,18),ecol(P,v.em),hs("j",v.n));marks.push([v.n,X+r*2.4,Y-r*2])});
+  big.slice().sort((a,b)=>b.im-a.im).forEach(v=>{const X=fx(v.tau),Y=fy(v.em),Rc=Z*(.05+.07*v.im),n=3;const c0=ecol(P,v.em);
+    for(let k=n;k>=1;k--){const rr=Rc*k/n;glass(circ(X,Y,rr,40),k%2?c0:k===2?mix(c0,"#ffffff",.45):shade(c0,-.25),hs("ring",v.n,k))}marks.push([v.n,X+Rc*.9,Y-Rc*.9])});
+  // l'armature repasse par-dessus les cercles, comme une vraie barlotière
+  x.strokeStyle=lead;x.globalAlpha=1;x.lineWidth=LW*1.6;for(let i=1;i<xs.length-1;i++){x.beginPath();x.moveTo(xs[i],top);x.lineTo(xs[i],bot);x.stroke()}
+  x.lineWidth=LW*2;x.beginPath();x.moveTo(IN.x,bot);x.lineTo(IN.x+IN.w,bot);x.stroke();
+  // lumière : le centre du vitrail rayonne un peu plus
+  const lg=x.createRadialGradient(cx,cy-R*.6,0,cx,cy-R*.6,Z*.9);lg.addColorStop(0,"rgba(255,240,200,.10)");lg.addColorStop(1,"rgba(0,0,0,.07)");x.fillStyle=lg;x.fillRect(W0.x,W0.y,W0.w,W0.h);
+  drawMarks(x,marks,u,P);
 }
 
 // --- PEINTURE DE POINTS (désert de l'Ouest, années 1970) : vue d'en haut ; les moments sont des sites en cercles
