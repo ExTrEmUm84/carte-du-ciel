@@ -305,9 +305,9 @@ function brushOil(x,pts,w,col,r,u,al=1){
     const o=(k/(nb-1)-.5)*2,st=r()*.08,en=1-r()*.12-.06*Math.abs(o),bw=w/nb*(1.1+r()),c=shade(col,(r()-.5)*.36),wa=w*.01*r(),wp=r()*6.28;
     const P=[];for(let i=0;i<N;i++){const s=i/(N-1);if(s<st||s>en)continue;const off=o*w/2*(.3+.7*profile(s))+wa*Math.sin(s*12+wp);P.push([pts[i][0]+nr[i][0]*off,pts[i][1]+nr[i][1]*off])}
     if(P.length<2)continue;const d=Math.max(.6*u,bw*.35);
-    x.lineWidth=bw;x.globalAlpha=.28*al;x.strokeStyle="#000";x.save();x.translate(-lx*d,-ly*d);linePath(x,P);x.stroke();x.restore();
+    x.lineWidth=bw;x.globalAlpha=.36*al;x.strokeStyle="#000";x.save();x.translate(-lx*d,-ly*d);linePath(x,P);x.stroke();x.restore();
     x.globalAlpha=.9*al;x.strokeStyle=c;linePath(x,P);x.stroke();
-    x.lineWidth=bw*.45;x.globalAlpha=.36*al;x.strokeStyle="#fff";x.save();x.translate(lx*d*.8,ly*d*.8);linePath(x,P);x.stroke();x.restore()}
+    x.lineWidth=bw*.4;x.globalAlpha=.5*al;x.strokeStyle="#fff";x.save();x.translate(lx*d*.8,ly*d*.8);linePath(x,P);x.stroke();x.restore()}
   x.globalAlpha=1}
 
 // ---------- géométrie : tout est calculé d'abord, puis cadré dans la toile ----------
@@ -378,7 +378,11 @@ function paintInk(x,F,u,P){
   x.globalAlpha=.7;x.fillStyle=P.line;x.beginPath();x.arc(F.end[0],F.end[1],4.5*u*S.brush*F.s,0,6.29);x.fill();x.globalAlpha=1;
   x.globalCompositeOperation="source-over";drawMarks(x,F.strokes.map(t=>t.mark),u,P);
 }
-function paintOil(x,F,u,P){
+function paintOil(x,F,u,P,box){
+  // la toile : trame visible sous une imprimatura brossée à larges gestes
+  if(box){const r0=rngOf(hash(S.birth+"toile"));x.save();x.beginPath();x.rect(box.x,box.y,box.w,box.h);x.clip();x.lineCap="round";
+    for(let k=0;k<120;k++){const px=box.x+r0()*box.w,py=box.y+r0()*box.h,a=-.3+gs(r0)*.25,L2=(120+260*r0())*u;x.globalAlpha=.05;x.strokeStyle=shade(P.bg,(r0()-.5)*.18);x.lineWidth=(40+60*r0())*u;x.beginPath();x.moveTo(px-Math.cos(a)*L2,py-Math.sin(a)*L2);x.lineTo(px+Math.cos(a)*L2,py+Math.sin(a)*L2);x.stroke()}
+    x.globalAlpha=.022;x.strokeStyle="#000";x.lineWidth=1*u;for(let yy=box.y;yy<box.y+box.h;yy+=4*u){x.beginPath();x.moveTo(box.x,yy);x.lineTo(box.x+box.w,yy);x.stroke()}x.globalAlpha=.016;for(let xx=box.x;xx<box.x+box.w;xx+=4*u){x.beginPath();x.moveTo(xx,box.y);x.lineTo(xx,box.y+box.h);x.stroke()}x.restore();x.globalAlpha=1}
   // glacis pour les périodes et les halos, puis la pâte
   F.periods.forEach(p=>{const r=rngOf(p.seed),w=Math.max(...p.mid.map(q=>q[2]))*2;x.fillStyle=mix(p.col,P.bg,.3);for(let l=0;l<5;l++){x.globalAlpha=.1;fillPoly(x,deform(p.poly,2,.12,r))}
     brushOil(x,p.mid.map(q=>[q[0],q[1]]),w*.95,mix(p.col,P.bg,.25),r,u,.55)});
@@ -451,18 +455,29 @@ function paintKintsugi(x,E,box,u,P){
   let gr=x.createRadialGradient(cx-R*.25,cy-R*.3,R*.05,cx,cy,R);gr.addColorStop(0,mix(glaze,"#ffffff",.35));gr.addColorStop(.7,glaze);gr.addColorStop(1,shade(glaze,-.25));
   x.fillStyle=gr;x.beginPath();x.arc(cx,cy,R,0,6.29);x.fill();
   x.save();x.beginPath();x.arc(cx,cy,R,0,6.29);x.clip();
-  // émail : coulures pour les joies et les périodes
-  const sp=makePath({x:cx-R*.82,y:cy-R*.82,w:R*1.64,h:R*1.64},E.years);
-  E.list.forEach(v=>{if(v.em<=0&&v.tau2==null)return;const q=sp.at(v.tau),rr=rngOf(hash(v.d+"e"+v.t)),col=mix(ecol(P,Math.max(v.em,.25)),"#ffffff",P.dark?.25:.15);
-    if(v.tau2!=null){const n=12;for(let i=0;i<=n;i++){const t=v.tau+(v.tau2-v.tau)*i/n,p=sp.at(t);wash(x,circ(p.x,p.y,R*(.04+.05*v.im),12),col,.025,rr,8)}}
-    else{wash(x,circ(q.x,q.y,R*(.05+.13*v.im),16),col,.035*(.4+v.im),rr,22);
-      const g2=x.createRadialGradient(q.x-R*.02,q.y-R*.03,0,q.x,q.y,R*(.03+.08*v.im));g2.addColorStop(0,"rgba(255,255,255,.35)");g2.addColorStop(1,"rgba(255,255,255,0)");x.globalAlpha=1;x.fillStyle=g2;x.beginPath();x.arc(q.x,q.y,R*(.03+.08*v.im),0,6.29);x.fill()}});
+  // l'intérieur du bol : le creux s'assombrit, le fond (le « miroir ») garde une flaque d'émail plus profonde
+  let gw=x.createRadialGradient(cx,cy,R*.2,cx,cy,R);gw.addColorStop(0,shade(glaze,-.12));gw.addColorStop(.45,shade(glaze,.06));gw.addColorStop(.85,glaze);gw.addColorStop(1,shade(glaze,-.3));x.globalAlpha=.8;x.fillStyle=gw;x.fillRect(cx-R,cy-R,2*R,2*R);
+  {const mg=x.createRadialGradient(cx+R*.05,cy+R*.06,0,cx,cy,R*.42);mg.addColorStop(0,shade(glaze,-.2)+"aa");mg.addColorStop(1,shade(glaze,-.2)+"00");x.globalAlpha=1;x.fillStyle=mg;x.fillRect(cx-R,cy-R,2*R,2*R)}
+  // émail « fourrure de lièvre » : fines stries qui rayonnent du fond vers la lèvre, plus des piqûres
+  x.lineCap="round";for(let k=0;k<520;k++){const a=r0()*6.283,r1=R*(.28+.25*r0()),r2=R*(.7+.32*r0());x.globalAlpha=.05+.07*r0();x.strokeStyle=r0()<.5?shade(glaze,-.35):mix(glaze,"#ffffff",.45);x.lineWidth=(1+2.5*r0())*u;
+    x.beginPath();x.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);x.quadraticCurveTo(cx+Math.cos(a+.04)*(r1+r2)/2,cy+Math.sin(a+.04)*(r1+r2)/2,cx+Math.cos(a+gs(r0)*.03)*r2,cy+Math.sin(a+gs(r0)*.03)*r2);x.stroke()}
+  for(let k=0;k<180;k++){const a=r0()*6.283,d=R*Math.sqrt(r0());x.globalAlpha=.35;x.fillStyle=shade(glaze,-.5);x.beginPath();x.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,(.8+1.6*r0())*u,0,6.29);x.fill()}
+  const sp=makePath({x:cx-R*.82,y:cy-R*.82,w:R*1.64,h:R*1.64},E.years),angOf=v=>{const q=sp.at(v.tau);return Math.atan2(q.y-cy,q.x-cx)};
+  // périodes : un voile d'émail clair posé le long de leur passage
+  E.list.forEach(v=>{if(v.tau2==null)return;const rr=rngOf(hash(v.d+"e"+v.t)),col=mix(ecol(P,v.em),"#ffffff",.45);for(let i=0;i<=12;i++){const p=sp.at(v.tau+(v.tau2-v.tau)*i/12);wash(x,circ(p.x,p.y,R*(.04+.05*v.im),12),col,.025,rr,8)}});
+  // joies : de vraies coulures d'émail laiteux, qui partent de la lèvre et descendent vers le fond ; plus longues si le moment a compté
+  const dripEnd={};E.list.forEach(v=>{if(v.em<=0||v.tau2!=null)return;const a=angOf(v),rr=rngOf(hash(v.d+"drip")),L2=R*(.18+.5*v.im*(.5+.5*v.em)),w0=R*(.03+.05*v.im),col=mix("#f4ecd8",ecol(P,v.em),.18);
+    // une langue d'émail effilée, ondulante, brillante sur un bord
+    const C=[],Lf=[],Rt=[];for(let i=0;i<=30;i++){const f=i/30,rad=R*.995-L2*f,aa=a+Math.sin(f*4+rr()*1.5)*.01,ww=w0*(1-.6*f)*(1+.12*Math.sin(f*11+rr()))/R;C.push([cx+Math.cos(aa)*rad,cy+Math.sin(aa)*rad]);Lf.push([cx+Math.cos(aa-ww)*rad,cy+Math.sin(aa-ww)*rad]);Rt.push([cx+Math.cos(aa+ww)*rad,cy+Math.sin(aa+ww)*rad])}
+    const tip=C[C.length-1],poly=Lf.concat(circ(tip[0],tip[1],w0*.55,10).slice(0),Rt.slice().reverse());x.globalAlpha=.25;x.fillStyle=shade(glaze,-.4);x.save();x.translate(w0*.15,w0*.2);fillPoly(x,poly);x.restore();
+    const lg=x.createLinearGradient(C[0][0],C[0][1],tip[0],tip[1]);lg.addColorStop(0,col);lg.addColorStop(1,shade(col,-.08));x.globalAlpha=.85;x.fillStyle=lg;fillPoly(x,poly);x.beginPath();x.arc(tip[0],tip[1],w0*.62,0,6.29);x.fill();
+    x.globalAlpha=.5;x.strokeStyle="#ffffff";x.lineWidth=Math.max(1.2*u,w0*.14);x.lineCap="round";x.beginPath();Lf.forEach((q,i)=>{const m=[(q[0]*2+C[i][0])/3,(q[1]*2+C[i][1])/3];i?x.lineTo(m[0],m[1]):x.moveTo(m[0],m[1])});x.stroke();dripEnd[v.n]=tip});
   x.globalCompositeOperation="source-over";
-  // craquelure fine
-  x.strokeStyle=shade(glaze,-.4);x.globalAlpha=.16;x.lineWidth=.9*u;for(let k=0;k<110;k++){let px=cx+(r0()-.5)*2*R,py=cy+(r0()-.5)*2*R;x.beginPath();x.moveTo(px,py);for(let j=0;j<5;j++){px+=gs(r0)*R*.06;py+=gs(r0)*R*.06;x.lineTo(px,py)}x.stroke()}
+  // craquelure : un réseau continu de fines fissures dans l'émail
+  x.strokeStyle=shade(glaze,-.45);x.lineWidth=.9*u;for(let k=0;k<160;k++){let px=cx+(r0()-.5)*2*R,py=cy+(r0()-.5)*2*R,a=r0()*6.28;x.globalAlpha=.1+.1*r0();x.beginPath();x.moveTo(px,py);for(let j=0;j<7;j++){a+=gs(r0)*.9;px+=Math.cos(a)*R*.035;py+=Math.sin(a)*R*.035;x.lineTo(px,py)}x.stroke()}
   x.globalAlpha=1;
   // fêlures dorées : une par peine, partant du bord, longueur et largeur selon l'importance
-  const marks=[];E.list.forEach(v=>{if(v.em>=0)return;const r=v.r,q=sp.at(v.tau),a0=Math.atan2(q.y-cy,q.x-cx),m=v.im,s=-v.em;
+  const marks=[];E.list.forEach(v=>{if(v.em>=0)return;const r=v.r,q=sp.at(v.tau),a0=angOf(v),m=v.im,s=-v.em;
     const len=R*(.4+.9*m*s),w=(5+22*m*s)*u*S.brush;const segs=[],walk=(px,py,a,L,ww,depth)=>{const pts=[[px,py]];let n=Math.max(4,Math.round(L/(R*.04)));
       for(let i=0;i<n;i++){a+=gs(r)*.45;px+=Math.cos(a)*L/n;py+=Math.sin(a)*L/n;pts.push([px,py]);if(depth<2&&r()<.18)walk(px,py,a+(r()<.5?-1:1)*(.5+r()*.6),L*(.25+.3*r()),ww*.55,depth+1)}segs.push([pts,ww])};
     walk(cx+Math.cos(a0)*R*1.02,cy+Math.sin(a0)*R*1.02,a0+Math.PI+gs(r)*.3,len,w,0);
@@ -470,11 +485,14 @@ function paintKintsugi(x,E,box,u,P){
       const lg=x.createLinearGradient(pts[0][0],pts[0][1],pts[pts.length-1][0],pts[pts.length-1][1]);lg.addColorStop(0,"#b07d2a");lg.addColorStop(.5,"#f1d27c");lg.addColorStop(1,"#c4922f");
       x.globalAlpha=1;x.strokeStyle=lg;x.lineWidth=ww;linePath(x,pts);x.stroke();x.globalAlpha=.55;x.strokeStyle="#fff6d8";x.lineWidth=Math.max(.6*u,ww*.22);x.save();x.translate(-ww*.15,-ww*.15);linePath(x,pts);x.stroke();x.restore()});
     marks.push([v.n,q.x,q.y])});
-  // joies : petites perles d'or là où l'émail a coulé
+  // joies : repère au bout de chaque coulure
+  E.list.forEach(v=>{if(dripEnd[v.n])marks.push([v.n,dripEnd[v.n][0],dripEnd[v.n][1]])});
+  // reflet de la fenêtre sur l'émail
+  {const hx=cx-R*.42,hy=cy-R*.46,hg=x.createRadialGradient(hx,hy,0,hx,hy,R*.32);hg.addColorStop(0,"rgba(255,255,255,.5)");hg.addColorStop(1,"rgba(255,255,255,0)");x.save();x.translate(hx,hy);x.rotate(-.7);x.scale(1,.45);x.translate(-hx,-hy);x.globalAlpha=1;x.fillStyle=hg;x.beginPath();x.arc(hx,hy,R*.32,0,6.29);x.fill();x.restore()}
   E.list.forEach(v=>{if(v.em<=0||v.tau2!=null)return;const q=sp.at(v.tau);x.globalAlpha=.9;x.fillStyle="#e7c062";x.beginPath();x.arc(q.x,q.y,(2+6*v.im)*u,0,6.29);x.fill();marks.push([v.n,q.x+(14+20*v.im)*u,q.y-(14+20*v.im)*u])});
   x.globalAlpha=1;x.restore();
   // lèvre du bol
-  x.strokeStyle=shade(glaze,-.4);x.lineWidth=Math.max(2,R*.018);x.beginPath();x.arc(cx,cy,R,0,6.29);x.stroke();
+  x.strokeStyle=shade(glaze,-.4);x.lineWidth=Math.max(2,R*.022);x.beginPath();x.arc(cx,cy,R,0,6.29);x.stroke();x.strokeStyle=mix(glaze,"#ffffff",.5);x.globalAlpha=.6;x.lineWidth=R*.012;x.beginPath();x.arc(cx,cy,R*.975,Math.PI*.95,Math.PI*1.75);x.stroke();x.globalAlpha=1;
   x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=Math.max(1,R*.006);x.beginPath();x.arc(cx,cy,R*.975,Math.PI*1.05,Math.PI*1.7);x.stroke();
   drawMarks(x,marks,u,P);
 }
@@ -676,6 +694,9 @@ MOUV.miro.pal={bg:"#d6c9ad",line:"#121212",sad2:"#121212",sad1:"#2a4f9c",neu:"#2
 function paintSurreal(x,F,box,u,P){
   const r=rngOf(hash(S.birth+"miro")),Z=Math.min(box.w,box.h),stains=["#b3a283","#c4ad78","#8fa2ad","#c39d90","#9c9a80","#e3d9c2"];
   // 1. fond frotté : taches de lavis qui se chevauchent sur toute la toile
+  // le papier frotté sur toute la feuille (matière, pas une forme) : voiles très légers et grain de frottis
+  {const rg=rngOf(hash(S.birth+"frotte"));for(let k=0;k<16;k++){x.globalAlpha=.05;x.fillStyle=stains[k%6];fillPoly(x,deform([[box.x,box.y],[box.x+box.w,box.y],[box.x+box.w,box.y+box.h],[box.x,box.y+box.h]].map(q=>[q[0]+gs(rg)*box.w*.03,q[1]+gs(rg)*box.h*.03]),3,.06,rg))}
+    x.lineCap="round";for(let k=0;k<box.w*box.h/(18*u)**2;k++){const px=box.x+rg()*box.w,py=box.y+rg()*box.h,a=rg()*6.28,L2=(4+10*rg())*u;x.globalAlpha=.06;x.strokeStyle=rg()<.5?"#8c7a5a":"#f3ead6";x.lineWidth=(2+3*rg())*u;x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(a)*L2,py+Math.sin(a)*L2);x.stroke()}x.globalAlpha=1}
   const E=events(),YR=yearsOf(E),stOf=q=>q.e>.15?stains[q.y%2?1:3]:q.e<-.15?stains[2]:stains[q.y%2?0:4],stAt=q=>{const [X,Y]=lineAt(F,q.tm),rr=rngOf(hash(S.birth+"st"+q.y));return[X+gs(rr)*Z*.14,Y+gs(rr)*Z*.14]};
   const okB=brushLayer(x,hash(S.birth+"mfond"),b=>{b.noStroke();for(let k=0;k<YR.length;k++){const q=YR[k],c=stOf(q),[X,Y]=stAt(q),R=Z*(.07+.16*q.I);
     b.fill(c,40+40*r());b.fillBleed(.35+.3*r(),"out");b.fillTexture(.7,.25,true,.3);b.beginShape(0);circ(X,Y,R,9).forEach(q=>b.vertex(q[0]+gs(r)*R*.25,q[1]+gs(r)*R*.25));b.endShape(true)}b.noFill()});
@@ -721,9 +742,10 @@ function paintDrip(x,F,box,u,P){
   x.save();x.beginPath();x.rect(box.x,box.y,box.w,box.h);x.clip();
   const throwLine=(col,w0,len,rr,pool,sx,sy)=>{let px=sx!=null?sx:box.x-box.w*.1+rr()*box.w*1.2,py=sy!=null?sy:box.y-box.h*.1+rr()*box.h*1.2,a=rr()*6.283,va=0,sp=1;x.strokeStyle=col;x.fillStyle=col;x.lineCap="round";
     const st=4*u,n=Math.round(len/st);for(let i=0;i<n;i++){va=clamp(va*.96+gs(rr)*.006,-.02,.02);if(rr()<.004)va+=(rr()-.5)*.25;a+=va;
-      sp=clamp(sp+gs(rr)*.12,.25,1.6);const w=w0*clamp(1.3/sp,.25,3),nx=px+Math.cos(a)*st*sp,ny=py+Math.sin(a)*st*sp;
+      sp=clamp(sp+gs(rr)*.05,.25,1.6);const w=w0*clamp(1.3/sp,.25,3),nx=px+Math.cos(a)*st*sp,ny=py+Math.sin(a)*st*sp;
+      if(w>2.5*u){x.globalAlpha=.06;x.lineWidth=w*2.6;x.beginPath();x.moveTo(px,py);x.lineTo(nx,ny);x.stroke()}
       x.globalAlpha=.95;x.lineWidth=w;x.beginPath();x.moveTo(px,py);x.lineTo(nx,ny);x.stroke();
-      if(sp<.32&&rr()<pool){x.beginPath();x.ellipse(nx,ny,w*(1.5+2*rr()),w*(1+1.5*rr()),a,0,6.29);x.fill()}
+      if(sp<.3&&rr()<pool*.6){for(let j=0;j<3;j++){x.beginPath();x.ellipse(nx+gs(rr)*w*.8,ny+gs(rr)*w*.8,w*(1+1.4*rr()),w*(.7+rr()),a+gs(rr)*.6,0,6.29);x.fill()}}
       if(rr()<.01){for(let k=0;k<6;k++){x.beginPath();x.arc(nx+gs(rr)*w*6,ny+gs(rr)*w*6,w*.35*rr(),0,6.29);x.fill()}}px=nx;py=ny}};
   // fond : voile gris-ocre
   // fond : trois jets par année, lancés depuis son passage du chemin, dans la teinte de son climat
@@ -756,12 +778,15 @@ function paintChamps(x,E,box,u,P){
   segs.slice().reverse().forEach((g,i)=>{guide(`${yearAt(E,g.a)} – ${yearAt(E,g.b)}`,box.x+box.w*.07+8,y+12,"left");const h=H*(.7+.6*g.w/mw)/tot,col=mix(ecol(P,clamp(g.e*1.6,-1,1)),P.bg,.12-.1*Math.min(1,g.w/mw)),x0=box.x+mx,w=box.w-2*mx,rr=rngOf(hash(S.birth+"band"+i));
     // voiles : rectangles aux bords effrangés, de plus en plus serrés
     for(let l=0;l<44;l++){const k=l/44,ins=(1-k)*Math.min(w,h)*.04-k*Math.min(w,h)*.02;x.globalAlpha=.05+.03*rr();x.fillStyle=shade(col,(rr()-.5)*.22);
-      const p=[];const m=12;for(let j=0;j<=m;j++)p.push([x0+ins+(w-2*ins)*j/m+gs(rr)*3*u,y+ins+gs(rr)*h*.012]);for(let j=0;j<=m;j++)p.push([x0+w-ins+gs(rr)*w*.006,y+ins+(h-2*ins)*j/m]);
-      for(let j=m;j>=0;j--)p.push([x0+ins+(w-2*ins)*j/m+gs(rr)*3*u,y+h-ins+gs(rr)*h*.012]);for(let j=m;j>=0;j--)p.push([x0+ins+gs(rr)*w*.006,y+ins+(h-2*ins)*j/m]);fillPoly(x,p)}
+      const p=[];const m=12;for(let j=0;j<=m;j++)p.push([x0+ins+(w-2*ins)*j/m+gs(rr)*3*u,y+ins+gs(rr)*h*.022]);for(let j=0;j<=m;j++)p.push([x0+w-ins+gs(rr)*w*.012,y+ins+(h-2*ins)*j/m]);
+      for(let j=m;j>=0;j--)p.push([x0+ins+(w-2*ins)*j/m+gs(rr)*3*u,y+h-ins+gs(rr)*h*.022]);for(let j=m;j>=0;j--)p.push([x0+ins+gs(rr)*w*.012,y+ins+(h-2*ins)*j/m]);fillPoly(x,p)}
+    // bords : brossés à sec, la couleur s'effiloche sur le fond
+    x.lineCap="round";for(let k=0;k<260;k++){const side=k%4,t=rr();let px,py,dx,dy;if(side<2){px=x0+t*w;py=side?y+h:y;dx=1;dy=0}else{px=side===2?x0:x0+w;py=y+t*h;dx=0;dy=1}const L2=(20+60*rr())*u;x.globalAlpha=.06+.06*rr();x.strokeStyle=shade(col,(rr()-.5)*.25);x.lineWidth=(3+9*rr())*u;const o=gs(rr)*Math.min(w,h)*.02;x.beginPath();x.moveTo(px-dx*L2+dy*o,py-dy*L2+dx*o);x.lineTo(px+dx*L2+dy*o,py+dy*L2+dx*o);x.stroke()}
     // frottis : touches horizontales sèches
     x.save();x.beginPath();x.rect(x0,y,w,h);x.clip();x.lineCap="round";for(let k=0;k<Math.min(900,w*h/(30*u)**2);k++){const px=x0+rr()*w,py=y+rr()*h,L=(30+120*rr())*u;x.globalAlpha=.05*rr();x.strokeStyle=shade(col,(rr()-.5)*.4);x.lineWidth=(4+14*rr())*u;x.beginPath();x.moveTo(px-L,py+gs(rr)*2*u);x.lineTo(px+L,py+gs(rr)*2*u);x.stroke()}x.restore();
-    L.forEach(v=>{if(v.tau<g.a||v.tau>=g.b)return;const fx=x0+w*.08+w*.84*((v.tau-g.a)/(g.b-g.a)),fy=y+h*(.5-.3*v.em),R=h*(.2+.35*v.im),gr=x.createRadialGradient(fx,fy,0,fx,fy,R);
-      gr.addColorStop(0,mix(ecol(P,v.em),"#ffffff",.15)+"55");gr.addColorStop(1,mix(ecol(P,v.em),"#ffffff",.15)+"00");x.globalAlpha=.5+.5*v.im;x.fillStyle=gr;x.fillRect(fx-R,fy-R,2*R,2*R);marks.push([v.n,fx,fy])});
+    // chaque moment : une lueur frottée à l'horizontale dans la couleur (pas une tache ronde), plus large s'il a compté
+    x.save();x.beginPath();x.rect(x0,y,w,h);x.clip();L.forEach(v=>{if(v.tau<g.a||v.tau>=g.b)return;const fx=x0+w*.08+w*.84*((v.tau-g.a)/(g.b-g.a)),fy=y+h*(.5-.3*v.em),sw=w*(.12+.25*v.im),shh=h*(.18+.25*v.im),c2=mix(mix(ecol(P,v.em),"#ffffff",.25),col,.45),rv=rngOf(hash(v.d+"|rk"));
+      for(let k=0;k<140;k++){const py=fy+gs(rv)*shh*.45,px=fx+gs(rv)*sw*.3,L2=sw*(.3+.5*rv());x.globalAlpha=(.012+.022*rv())*(.5+v.im);x.strokeStyle=c2;x.lineWidth=(6+16*rv())*u;x.beginPath();x.moveTo(px-L2,py);x.lineTo(px+L2,py+gs(rv)*2*u);x.stroke()}marks.push([v.n,fx,fy])});x.restore();
     y+=h+gap;
     if(i<n-1&&r()<.6){const bh=gap*.35;for(let l=0;l<12;l++){x.globalAlpha=.06;x.fillStyle=shade(P.bg,.25);x.fillRect(x0+gs(r)*4*u,y-gap/2-bh/2+gs(r)*2*u,w,bh)}}});
   x.globalAlpha=1;drawMarks(x,marks,u,P);
@@ -773,7 +798,10 @@ MOUV.cubisme.pal={bg:"#cdbb98",line:"#2a2219",sad2:"#4a4c4a",sad1:"#7d8079",neu:
 function paintCub(x,F,box,u,P){
   const r=rngOf(hash(S.birth+"cub")),Z=Math.min(box.w,box.h),cx=box.x+box.w/2,cy=box.y+box.h*.55;
   const tones=[P.neu,P.joy1,P.sad1,P.joy2,P.sad2,"#d9c9a6","#8a7a5c","#5a4a35","#3d3a33","#6b6152"];
-  const facet=(X,Y,R,a,col,al)=>{const n=4+Math.floor(r()*2),pts=[];for(let i=0;i<n;i++){const t=a+i/n*6.283+(r()-.5)*.5,d=R*(.65+.45*r());pts.push([X+Math.cos(t)*d,Y+Math.sin(t)*d])}
+  // plans alignés sur la grille du cubisme analytique (verticales, horizontales, obliques à 30°), parallélogrammes ouverts
+  const ANG=[0,Math.PI/2,Math.PI/6,-Math.PI/6,Math.PI/3];
+  const facet=(X,Y,R,a0,col,al)=>{const a=ANG[Math.floor(r()*ANG.length)]+gs(r)*.04,ww=R*(.8+.7*r()),hh=R*(.45+.6*r()),sk=(r()-.5)*R*.5,c=Math.cos(a),s2=Math.sin(a),n=4;
+    const pts=[[-ww/2,-hh/2],[ww/2,-hh/2],[ww/2+sk,hh/2],[-ww/2+sk,hh/2]].map(([p,q])=>[X+p*c-q*s2,Y+p*s2+q*c]);
     // passage : un bord sombre qui s'éclaircit
     const e0=pts[0],e1=pts[1],mx2=(e0[0]+e1[0])/2,my2=(e0[1]+e1[1])/2,g=x.createLinearGradient(mx2,my2,X+(X-mx2)*.8,Y+(Y-my2)*.8);g.addColorStop(0,shade(col,-.45));g.addColorStop(.5,col);g.addColorStop(1,shade(col,.35));
     x.globalAlpha=al;x.fillStyle=g;fillPoly(x,pts);
@@ -782,7 +810,11 @@ function paintCub(x,F,box,u,P){
     x.globalAlpha=al*.85;x.strokeStyle=P.line;x.lineWidth=(1+1.2*r())*u;const j=Math.floor(r()*n);x.beginPath();x.moveTo(pts[j][0],pts[j][1]);x.lineTo(pts[(j+1)%n][0],pts[(j+1)%n][1]);if(r()<.5)x.lineTo(pts[(j+2)%n][0],pts[(j+2)%n][1]);x.stroke()};
   // une grappe de facettes par année, sur son passage du chemin : tons chauds si elle fut heureuse, gris froids si elle fut dure
   const E=events(),YR=yearsOf(E),warmT=[P.joy1,P.joy2,"#d9c9a6","#8a7a5c"],coolT=[P.sad1,P.sad2,"#3d3a33","#6b6152"],neuT=[P.neu,"#d9c9a6","#5a4a35","#6b6152"];
-  YR.forEach(q=>{const [X0,Y0]=lineAt(F,q.tm),T=q.e>.15?warmT:q.e<-.15?coolT:neuT,n=4+Math.round(4*q.I);for(let k=0;k<n;k++){const a=r()*6.283,d=Z*(.12+.1*q.I)*Math.sqrt(r());facet(X0+Math.cos(a)*d,Y0+Math.sin(a)*d,Z*(.05+.07*q.I+.03*r()),r()*6.28,T[k%T.length],.55+.25*q.I)}});
+  YR.forEach(q=>{const [X0,Y0]=lineAt(F,q.tm),T=q.e>.15?warmT:q.e<-.15?coolT:neuT,n=4+Math.round(4*q.I);for(let k=0;k<n;k++){const a=r()*6.283,d=Z*(.2+.14*q.I)*Math.sqrt(r());facet(X0+Math.cos(a)*d,Y0+Math.sin(a)*d*1.2,Z*(.06+.08*q.I+.03*r()),r()*6.28,T[k%T.length],.55+.25*q.I)}});
+  // lumière au centre, bords sombres (la toile du cubisme analytique s'éteint vers les bords)
+  {const vg=x.createRadialGradient(box.x+box.w/2,box.y+box.h*.48,Z*.15,box.x+box.w/2,box.y+box.h*.48,Z*.8);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(40,30,18,.55)");x.globalAlpha=1;x.fillStyle=vg;x.fillRect(box.x,box.y,box.w,box.h)}
+  // touches courtes partout, la petite « grille » de pinceau qui unifie la surface
+  for(let k=0;k<box.w*box.h/(26*u)**2;k++){const px=box.x+r()*box.w,py=box.y+r()*box.h;x.save();x.translate(px,py);x.rotate(-.45+gs(r)*.08);x.globalAlpha=.08;x.fillStyle=r()<.5?"#3d3427":"#e8dcc0";x.fillRect(-7*u,-3*u,14*u,6*u);x.restore()}
   // les moments : grappes de facettes plus nettes ; tons chauds pour les joies, gris froids pour les peines
   F.strokes.forEach(t=>{const [X,Y]=t.A,R=Z*(.03+.1*t.m),n=3+Math.round(5*t.m),col=t.e>.15?[P.joy1,P.joy2,"#d9c9a6"][Math.floor(r()*3)]:t.e<-.15?[P.sad1,P.sad2][Math.floor(r()*2)]:P.neu;
     for(let k=0;k<n;k++)facet(X+gs(r)*R*.4,Y+gs(r)*R*.4,R*(1-k*.1),r()*6.28,k%2?col:mix(col,P.bg,.3),.85)});
@@ -790,6 +822,9 @@ function paintCub(x,F,box,u,P){
   x.strokeStyle=P.line;const chr=F.strokes.slice().sort((a,b)=>a.v.ts-b.v.ts);
   for(let i=0;i+1<chr.length;i++){const a=chr[i].A,b=chr[i+1].A,dx=b[0]-a[0],dy=b[1]-a[1];x.globalAlpha=.7;x.lineWidth=(1.2+1.6*chr[i+1].m)*u;x.beginPath();x.moveTo(a[0]-dx*.25,a[1]-dy*.25);x.lineTo(b[0]+dx*.25,b[1]+dy*.25);x.stroke()}
   YR.filter(q=>q.dec).forEach(q=>{const [X,Y]=lineAt(F,q.tm),L2=Z*.1;x.globalAlpha=.6;x.lineWidth=1.2*u;x.beginPath();x.moveTo(X-L2,Y);x.lineTo(X+L2,Y);x.moveTo(X,Y-L2);x.lineTo(X,Y+L2);x.stroke();guide(String(q.y),X+L2*.5,Y-L2*.35)});
+  // les années de naissance et d'aujourd'hui, au pochoir, comme les lettres des toiles de 1911-1912
+  [[0,yearAt(E,0)],[1,yearAt(E,1)]].forEach(([t,yy],i)=>{const X=box.x+box.w*(i?.78:.22),Y=box.y+box.h*(i?.86:.12);x.save();x.translate(X,Y);x.rotate(i?.08:-.06);x.globalAlpha=.8;x.fillStyle="#2b241a";x.font=`700 ${Z*.045}px "Courier New", monospace`;x.textAlign="center";x.textBaseline="middle";
+    const str=String(yy).split("").join(" ");x.fillText(str,0,0);x.globalCompositeOperation="destination-out";x.globalAlpha=.5;for(let k=0;k<4;k++){x.fillRect(-Z*.1,-Z*.03+k*Z*.017,Z*.2,Z*.002)}x.restore()});
   F.periods.forEach(p=>{const a=p.mid[0],b=p.mid[p.mid.length-1],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,R2=Math.max(Z*.04,Math.hypot(b[0]-a[0],b[1]-a[1])/2),a0=Math.atan2(a[1]-my,a[0]-mx);x.globalAlpha=.65;x.lineWidth=1.8*u;x.beginPath();x.arc(mx,my,R2,a0,a0+Math.PI);x.stroke()});
   x.globalAlpha=1;drawMarks(x,F.strokes.map(t=>markAt(t,.4)),u,P);
 }
@@ -972,19 +1007,23 @@ function paintPoints(x,E,box,u,P){
   const sites=L.map(v=>{const p=pos(v.tau),rr=rngOf(hash(v.d+"|s"));return{v,X:p[0]+gs(rr)*Z*.015,Y:p[1]-v.em*Z*.05,R:Z*(.02+.055*v.im)}});
   const track=[];for(let i=0;i<=240;i++)track.push(pos(i/240));guide("naissance",track[0][0],track[0][1]+Z*.03);guide("aujourd'hui",track[240][0],track[240][1]+Z*.03);
   const warm=[P.joy1,P.line,P.joy2],cool=[P.sad2,P.line,P.sad1],earth=[[P.joy2,P.neu],[P.joy1,P.joy2],[P.line,P.neu],[P.sad1,P.joy2]];
-  // 1. remplissage : bandes de points parallèles aux formes (distance au site ou à la piste le plus proche)
-  for(let j=0,yy=box.y+s/2;yy<box.y+box.h;yy+=s*.95,j++)for(let xx=box.x+s/2+(j%2)*s/2;xx<box.x+box.w;xx+=s){
-    let d=1e9,id=0;sites.forEach((q,i)=>{const dd=Math.hypot(xx-q.X,yy-q.Y)-q.R-s;if(dd<d){d=dd;id=i}});
-    for(let i=0;i<track.length;i+=2){const dd=Math.hypot(xx-track[i][0],yy-track[i][1])-s*1.4;if(dd<d){d=dd;id=1000+Math.floor(i/30)}}
-    if(d<0)continue;const band=Math.floor(d/(s*1.05)),em=id<1000?sites[id].v.em:climAt(E,(id-1000)*30/240).e,pal=em>.15?earth[1]:em<-.15?[P.sad1,P.neu]:earth[2];dot(xx,yy,s*.32,band%3===2?shade(pal[0],-.4):pal[band%2])}
-  // 2. la piste : une bande d'ocre rouge bordée de points blancs
-  x.strokeStyle=P.joy2;x.lineWidth=s*1.6;x.lineCap="round";x.lineJoin="round";x.beginPath();track.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
-  let acc=0;for(let i=1;i<track.length;i++){const a=track[i-1],b=track[i],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;acc+=l;if(acc<s*.9)continue;acc=0;const nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l;dot(b[0]+nx*s*1.2,b[1]+ny*s*1.2,s*.3,P.line);dot(b[0]-nx*s*1.2,b[1]-ny*s*1.2,s*.3,P.line)}
+  const rp=rngOf(hash(S.birth+"points")),hd=(px,py,rad,c)=>{x.fillStyle=shade(c,(rp()-.5)*.12);x.beginPath();x.ellipse(px,py,rad*(.88+.24*rp()),rad*(.82+.2*rp()),rp()*3.14,0,6.29);x.fill()};
+  // 1. remplissage : des rangées de points posés à la main, qui suivent les contours des sites et de la piste
+  // (lignes de niveau de la distance au plus proche) ; chaque onde prend la couleur de son site ou de l'époque traversée
+  const bw=s*1.05,cell=s*.82,grid=new Map(),key=(i,j)=>i*100003+j,free=(px,py)=>{const i=Math.floor(px/cell),j=Math.floor(py/cell);for(let a2=-1;a2<=1;a2++)for(let b2=-1;b2<=1;b2++){const q=grid.get(key(i+a2,j+b2));if(q&&Math.hypot(q[0]-px,q[1]-py)<cell)return false}return true};
+  const st=s*.3;for(let yy=box.y;yy<box.y+box.h;yy+=st)for(let xx=box.x;xx<box.x+box.w;xx+=st){const px=xx+(rp()-.5)*st,py=yy+(rp()-.5)*st;
+    let d=1e9,id=0;sites.forEach((q,i)=>{const dd=Math.hypot(px-q.X,py-q.Y)-q.R-s;if(dd<d){d=dd;id=i}});
+    for(let i=0;i<track.length;i+=2){const dd=Math.hypot(px-track[i][0],py-track[i][1])-s*1.6;if(dd<d){d=dd;id=1000+Math.floor(i/30)}}
+    if(d<0)continue;const f=d/bw-Math.floor(d/bw);if(Math.abs(f-.5)>.16||!free(px,py))continue;grid.set(key(Math.floor(px/cell),Math.floor(py/cell)),[px,py]);
+    const band=Math.floor(d/bw),em=id<1000?sites[id].v.em:climAt(E,(id-1000)*30/240).e,pal=em>.15?earth[1]:em<-.15?[P.sad1,P.neu]:earth[2];hd(px,py,s*.31,band%3===2?shade(pal[0],-.4):pal[band%2])}
+  // 2. la piste : une bande d'ocre rouge peinte à la main (bords irréguliers), bordée de points blancs
+  x.fillStyle=P.joy2;for(let i=0;i<track.length;i++){const p2=track[i],p0=track[Math.max(0,i-1)],n2=Math.max(1,Math.ceil(Math.hypot(p2[0]-p0[0],p2[1]-p0[1])/(s*.4)));for(let j=1;j<=n2;j++){const f=j/n2;x.beginPath();x.arc(p0[0]+(p2[0]-p0[0])*f+(rp()-.5)*s*.15,p0[1]+(p2[1]-p0[1])*f+(rp()-.5)*s*.15,s*(.72+.12*rp()),0,6.29);x.fill()}}
+  let acc=0;const tk=[];for(let i=1;i<track.length;i++){const a=track[i-1],b=track[i],n2=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(s*.3)));for(let j=1;j<=n2;j++)tk.push([a[0]+(b[0]-a[0])*j/n2,a[1]+(b[1]-a[1])*j/n2])}for(let i=1;i<tk.length;i++){const a=tk[i-1],b=tk[i],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;acc+=l;if(acc<s*.9)continue;acc=0;const nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l;hd(b[0]+nx*s*1.25,b[1]+ny*s*1.25,s*.3,P.line);hd(b[0]-nx*s*1.25,b[1]-ny*s*1.25,s*.3,P.line)}
   // périodes : la piste s'épaissit en double ligne jaune
   L.filter(v=>v.tau2!=null).forEach(v=>{for(let t=v.tau;t<=v.tau2;t+=.004){const p=pos(t);dot(p[0],p[1],s*.38,P.joy1)}});
   // 3. les sites : cercles concentriques de points
   sites.forEach(q=>{const cs=q.v.em>=0?warm:cool,rings=Math.max(2,Math.round(q.R/(s*1.05)));dot(q.X,q.Y,s*.8,q.v.em>=0?P.joy2:P.sad2);
-    for(let k=1;k<=rings;k++){const R=k*s*1.05,n=Math.max(6,Math.round(6.283*R/(s*.95)));for(let j=0;j<n;j++){const a=j/n*6.283+k*.3;dot(q.X+Math.cos(a)*R,q.Y+Math.sin(a)*R,s*.33,cs[k%3])}}});
+    for(let k=1;k<=rings;k++){const R=k*s*1.05,n=Math.max(6,Math.round(6.283*R/(s*.95)));for(let j=0;j<n;j++){const a=j/n*6.283+k*.3+(rp()-.5)*.08;hd(q.X+Math.cos(a)*R,q.Y+Math.sin(a)*R,s*.33,cs[k%3])}}});
   drawMarks(x,sites.map(q=>[q.v.n,q.X+q.R+Z*.02,q.Y-q.R-Z*.01]),u,P);
 }
 
@@ -993,36 +1032,50 @@ function paintPoints(x,E,box,u,P){
 // lumineux pour une joie, avec une longue ombre pour une peine. Puis tout est repeint en petites touches de couleur pure. ---
 MOUV.seurat.pal={bg:"#efe8d8",line:"#33405a",sad2:"#2e3f7c",sad1:"#5b7fb8",neu:"#7fa354",joy1:"#f1c24a",joy2:"#e2733a",ink:"#2f2e3a",dark:false};
 function paintPointil(x,E,box,u,P){
-  const L=E.list,k=.2,W=Math.ceil(box.w*k),H=Math.ceil(box.h*k),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
-  const hz=1-PHI,wa=.5;// horizon au nombre d'or, bord de l'eau
-  const sky=g.createLinearGradient(0,0,0,H*hz);sky.addColorStop(0,"#8fb2d8");sky.addColorStop(1,"#e9dcc0");g.fillStyle=sky;g.fillRect(0,0,W,H*hz);
-  g.fillStyle="#6f9a5a";g.fillRect(0,H*(hz-.035),W,H*.04);// rive lointaine
-  g.fillStyle="#5d86b8";g.beginPath();g.moveTo(0,H*hz);g.lineTo(W,H*hz);g.lineTo(W,H*(hz+.03));g.lineTo(W*.55,H*wa);g.lineTo(0,H*(wa+.06));g.closePath();g.fill();// l'eau
-  const lawn=g.createLinearGradient(0,H*hz,0,H);lawn.addColorStop(0,"#9fbf3a");lawn.addColorStop(1,"#3f7a2e");g.fillStyle=lawn;g.beginPath();g.moveTo(W,H*(hz+.03));g.lineTo(W,H);g.lineTo(0,H);g.lineTo(0,H*(wa+.06));g.lineTo(W*.55,H*wa);g.closePath();g.fill();
-  // au premier plan, la lumière de chaque année : soleil si elle fut heureuse, ombre si elle fut dure
-  yearsOf(E).forEach(q=>{if(Math.abs(q.e)<.12)return;const x0=W*(.06+.88*q.t0),x1=W*(.06+.88*q.t1);g.fillStyle=q.e>0?"#f3e27a":"#24503a";g.globalAlpha=.25+.45*Math.min(1,Math.abs(q.e))*(.4+q.I);g.fillRect(x0,H*.86,x1-x0+1,H*.14)});g.globalAlpha=1;
-  // périodes : bandes d'ombre sur la pelouse
-  L.filter(v=>v.tau2!=null).forEach(v=>{const x0=W*(.06+.88*v.tau),x1=W*(.06+.88*v.tau2),yy=H*(.62+.15*(1-v.im));g.fillStyle=v.em>=0?"#e6d36a":"#355f45";g.globalAlpha=.7;g.beginPath();g.ellipse((x0+x1)/2,yy,(x1-x0)/2+W*.02,H*.03,0,0,6.29);g.fill();g.globalAlpha=1});
-  // les moments : des arbres ; les plus importants plus proches donc plus grands ; le soleil vient de gauche
-  const trees=L.map((v,i)=>({v,X:W*(.06+.88*v.tau),Y:H*(.55+.3*v.im+(i%2)*.04),h:H*(.09+.22*v.im)})).sort((a,b)=>a.Y-b.Y);
-  trees.forEach(t=>{const e=t.v.em,cw=t.h*.3;
-    g.fillStyle="#2c4a5e";g.globalAlpha=e<0?.8:.45;g.beginPath();g.ellipse(t.X+t.h*(e<0?.7:.3),t.Y,t.h*(e<0?.8:.35),t.h*.06,0,0,6.29);g.fill();g.globalAlpha=1;// ombre portée
-    g.fillStyle="#5a4632";g.fillRect(t.X-t.h*.025,t.Y-t.h*.55,t.h*.05,t.h*.55);
-    const cc=e>.15?"#7fae2e":e<-.15?"#1f4a3a":"#3f7a34";g.fillStyle=cc;g.beginPath();g.ellipse(t.X,t.Y-t.h*.85,cw,t.h*.42,0,0,6.29);g.fill();
-    if(e>=-.15){g.fillStyle=e>.15?"#d8d04a":"#5f9040";g.beginPath();g.ellipse(t.X-cw*.45,t.Y-t.h*.95,cw*.45,t.h*.2,0,0,6.29);g.fill()}
-    if(e>.5){g.fillStyle="#f08a3a";g.beginPath();g.ellipse(t.X-cw*.4,t.Y-t.h*.9,cw*.22,t.h*.1,0,0,6.29);g.fill()}});
+  const L=E.list,k=.2,W=Math.ceil(box.w*k),H=Math.ceil(box.h*k),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d"),Z=Math.min(box.w,box.h);
+  const hz=1-PHI,wa=hz+.1;// horizon au nombre d'or, bord de l'eau
+  // 1. la scène cachée : ciel, rive lointaine boisée, eau, pelouse (lumière de gauche)
+  const sky=g.createLinearGradient(0,0,0,H*hz);sky.addColorStop(0,"#9bbbe0");sky.addColorStop(.7,"#dfe2d6");sky.addColorStop(1,"#f1e4c4");g.fillStyle=sky;g.fillRect(0,0,W,H*hz+1);
+  g.fillStyle="#5f8a5a";g.beginPath();g.moveTo(0,H*hz);for(let i=0;i<=40;i++){const xx=W*i/40;g.lineTo(xx,H*(hz-.02-.025*Math.abs(Math.sin(i*1.7)+.5*Math.sin(i*.6))))}g.lineTo(W,H*hz);g.closePath();g.fill();// rive boisée
+  const wat=g.createLinearGradient(0,H*hz,0,H*wa);wat.addColorStop(0,"#7fa8d6");wat.addColorStop(1,"#4f7fb8");g.fillStyle=wat;g.beginPath();g.moveTo(0,H*hz);g.lineTo(W,H*hz);g.lineTo(W,H*(hz+.02));g.bezierCurveTo(W*.7,H*(wa-.03),W*.35,H*(wa+.02),0,H*(wa+.05));g.closePath();g.fill();
+  g.fillStyle="#cfe0ea";g.globalAlpha=.6;for(let i=0;i<14;i++){const yy=H*(hz+.01+(wa-hz)*.8*i/14);g.fillRect(W*(.1+.6*((i*.37)%1)),yy,W*(.05+.08*((i*.53)%1)),1)}g.globalAlpha=1;// reflets
+  const lawn=g.createLinearGradient(0,H*wa,0,H);lawn.addColorStop(0,"#b6cf4a");lawn.addColorStop(.5,"#8fbb3c");lawn.addColorStop(1,"#4f8a34");g.fillStyle=lawn;g.beginPath();g.moveTo(W,H*(hz+.02));g.bezierCurveTo(W*.7,H*(wa-.03),W*.35,H*(wa+.02),0,H*(wa+.05));g.lineTo(0,H);g.lineTo(W,H);g.closePath();g.fill();
+  // 2. la lumière de chaque année sur la pelouse : nappe de soleil si elle fut heureuse, nappe d'ombre si elle fut dure
+  g.filter="blur(3px)";yearsOf(E).forEach(q=>{if(Math.abs(q.e)<.1)return;const X=W*(.06+.88*q.tm),w=W*(.88*(q.t1-q.t0))*.9+W*.01;g.fillStyle=q.e>0?"#f0e070":"#2f5d3a";g.globalAlpha=Math.min(.75,.2+.5*Math.abs(q.e)*(.5+q.I));g.beginPath();g.ellipse(X,H*.86,w,H*.07,0,0,6.29);g.fill()});
+  // périodes : grandes nappes d'ombre ou de soleil, plus loin sur la pelouse
+  L.filter(v=>v.tau2!=null).forEach(v=>{const x0=W*(.06+.88*v.tau),x1=W*(.06+.88*v.tau2),yy=H*(.66+.1*(1-v.im));g.fillStyle=v.em>=0?"#e8dc6a":"#33603f";g.globalAlpha=.75;g.beginPath();g.ellipse((x0+x1)/2,yy,(x1-x0)/2+W*.02,H*.035,0,0,6.29);g.fill()});
+  g.filter="none";g.globalAlpha=1;
+  // 3. les moments : des arbres à haut fût et grande frondaison ; les plus importants plus proches donc plus grands
+  // l'ordre du temps est gardé, mais les arbres trop serrés s'écartent (sinon ils se fondent en une seule masse)
+  const tx=L.map(v=>.06+.88*v.tau),gap=Math.min(.07,.88/Math.max(1,L.length-1)*.9);for(let it=0;it<30;it++){for(let i=1;i<tx.length;i++){const d=tx[i]-tx[i-1];if(d<gap){const m=(gap-d)/2;tx[i-1]-=m;tx[i]+=m}}for(let i=0;i<tx.length;i++)tx[i]=clamp(tx[i],.05,.95)}
+  const trees=L.map((v,i)=>({v,X:W*tx[i],Y:H*(wa+.1+(.93-wa-.1)*v.im+(i%2)*.03),h:H*(.1+.32*v.im)})).sort((a,b)=>a.Y-b.Y);
+  trees.forEach(t=>{const e=t.v.em,cw=t.h*.26,rr=rngOf(hash(t.v.d+"|tree"));
+    g.filter="blur(1.5px)";g.fillStyle="#24433a";g.globalAlpha=e<-.15?.6:.35;g.beginPath();g.ellipse(t.X+t.h*(e<-.15?.5:.25),t.Y+t.h*.02,t.h*(e<-.15?.6:.3),t.h*.07,-.08,0,6.29);g.fill();g.filter="none";g.globalAlpha=1;// ombre portée vers la droite
+    g.fillStyle="#4a3a2c";g.beginPath();g.moveTo(t.X-t.h*.03,t.Y);g.lineTo(t.X-t.h*.015,t.Y-t.h*.6);g.lineTo(t.X+t.h*.015,t.Y-t.h*.6);g.lineTo(t.X+t.h*.03,t.Y);g.fill();
+    g.fillStyle="#c9a070";g.fillRect(t.X-t.h*.022,t.Y-t.h*.6,t.h*.012,t.h*.58);// fût éclairé à gauche
+    const base=e>.15?"#3f7a2a":e<-.15?"#163a30":"#2b5a30",lit=e>.15?"#b9cf3a":e<-.15?"#2f5a40":"#6f9a3a",cy=t.Y-t.h*.72;
+    for(let j=0;j<7;j++){const a=j/7*6.283+rr(),dx=Math.cos(a)*cw*.55,dy=Math.sin(a)*t.h*.18;g.fillStyle=base;g.beginPath();g.ellipse(t.X+dx,cy+dy,cw*.66,t.h*.26,0,0,6.29);g.fill()}
+    for(let j=0;j<4;j++){g.fillStyle=lit;g.globalAlpha=e<-.15?.5:.9;g.beginPath();g.ellipse(t.X-cw*(.35+.12*j*rr()),cy-t.h*(.12+.05*j)+rr()*t.h*.06,cw*.38,t.h*.13,0,0,6.29);g.fill()}
+    if(e>.5){g.fillStyle="#f2d65a";g.globalAlpha=.85;g.beginPath();g.ellipse(t.X-cw*.5,cy-t.h*.2,cw*.22,t.h*.08,0,0,6.29);g.fill()}g.globalAlpha=1});
   for(let q=0;q<=4;q++)guide(String(yearAt(E,q/4)),box.x+box.w*(.06+.88*q/4),box.y+box.h*.975);
-  // repeint en touches : couleur locale, + touches de lumière (orangé) au soleil, + touches bleu-violet dans l'ombre
-  const im=g.getImageData(0,0,W,H).data,r=rngOf(hash(S.birth+"seurat")),d=6*u,hex=(R,G,B)=>"#"+[R,G,B].map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,"0")).join("");
-  const light=["#f6c24a","#f39a3a","#fbe9a8"],dark=["#3b4fa0","#6a4f9a","#2f6f8a"];
-  for(let yy=box.y;yy<box.y+box.h;yy+=d*.8)for(let xx=box.x;xx<box.x+box.w;xx+=d*.8){const px=xx+gs(r)*d*.3,py=yy+gs(r)*d*.3,ix=clamp(Math.floor((px-box.x)*k),0,W-1),iy=clamp(Math.floor((py-box.y)*k),0,H-1),o=(iy*W+ix)*4;
-    let R=im[o],G=im[o+1],B=im[o+2];const lum=(R*.3+G*.59+B*.11)/255,q=r();let col;
-    if(q<.12*lum)col=light[Math.floor(r()*3)];else if(q>1-.28*(1-lum))col=dark[Math.floor(r()*3)];else{const v=(r()-.5)*36;col=hex(R+v+(r()-.5)*26,G+v+(r()-.5)*26,B+v+(r()-.5)*26)}
-    x.fillStyle=col;x.globalAlpha=.95;x.beginPath();x.ellipse(px,py,d*.46,d*.3,(r()-.5)*.9,0,6.29);x.fill()}
-  // bordure peinte en points, comme Seurat encadrait ses toiles
-  const bw=Math.min(box.w,box.h)*.025;for(let i=0;i<(box.w+box.h)*2/(d*.5);i++){const t=r(),side=Math.floor(r()*4);let px,py;if(side<2){px=box.x+t*box.w;py=side?box.y+box.h-r()*bw:box.y+r()*bw}else{py=box.y+t*box.h;px=side===2?box.x+r()*bw:box.x+box.w-r()*bw}
-    x.fillStyle=r()<.5?"#2e3f7c":"#e2733a";x.beginPath();x.arc(px,py,d*.3,0,6.29);x.fill()}
-  x.globalAlpha=1;drawMarks(x,trees.map(t=>[t.v.n,box.x+t.X/k,box.y+(t.Y-t.h*1.25)/k]),u,P);
+  // 4. repeint en touches de couleur pure : on décompose chaque couleur (ton local, lumière orangée au soleil,
+  // bleu-violet dans l'ombre, complémentaire en petites touches) ; le papier respire entre les touches
+  const im=g.getImageData(0,0,W,H).data,r=rngOf(hash(S.birth+"seurat")),d=Math.max(7*u,Z*.0062),hex=(R,G,B)=>"#"+[R,G,B].map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,"0")).join("");
+  const sat=(R,G,B,f)=>{const m=(R+G+B)/3;return[m+(R-m)*f,m+(G-m)*f,m+(B-m)*f]};
+  x.globalAlpha=1;x.fillStyle="#f2ead8";x.fillRect(box.x,box.y,box.w,box.h);
+  const light=["#f7c64a","#f49a3c","#fde9a0","#f6d77a"],shadow=["#3b4fa0","#6a4f9a","#2f6f8a","#2c3f7a"];
+  const pass=(step,rad,alpha)=>{for(let yy=box.y;yy<box.y+box.h;yy+=step)for(let xx=box.x+((yy/step)%2)*step*.5;xx<box.x+box.w;xx+=step){const px=xx+gs(r)*step*.35,py=yy+gs(r)*step*.35,ix=clamp(Math.floor((px-box.x)*k),0,W-1),iy=clamp(Math.floor((py-box.y)*k),0,H-1),o=(iy*W+ix)*4;
+    let [R,G,B]=sat(im[o],im[o+1],im[o+2],1.35);const lum=(R*.3+G*.59+B*.11)/255,q=r();let col;
+    if(q<.16*lum*lum)col=light[Math.floor(r()*4)];else if(q>1-.32*(1-lum))col=shadow[Math.floor(r()*4)];
+    else if(q<.16*lum*lum+.04)col=G>R&&G>B?"#e86a3a":B>R?"#f0a030":"#4f8fd0";// complémentaire
+    else{const v=(r()-.5)*30;col=hex(R+v+(r()-.5)*30,G+v+(r()-.5)*30,B+v+(r()-.5)*30)}
+    x.fillStyle=col;x.globalAlpha=alpha;x.beginPath();x.ellipse(px,py,rad*(.85+.3*r()),rad*(.7+.25*r()),r()*3.14,0,6.29);x.fill()}};
+  pass(d*.95,d*.5,.95);pass(d*1.4,d*.38,.9);
+  // 5. bordure peinte en points, dans la complémentaire de ce qu'elle touche (Seurat encadrait ainsi ses toiles)
+  const bw=Z*.022;for(let i=0;i<(box.w+box.h)*2*bw/(d*d*.35);i++){const t=r(),side=Math.floor(r()*4);let px,py;if(side<2){px=box.x+t*box.w;py=side?box.y+box.h-r()*bw:box.y+r()*bw}else{py=box.y+t*box.h;px=side===2?box.x+r()*bw:box.x+box.w-r()*bw}
+    const ix=clamp(Math.floor((px-box.x)*k),0,W-1),iy=clamp(Math.floor((py-box.y)*k),0,H-1),o=(iy*W+ix)*4,warm=im[o]>im[o+2];
+    x.fillStyle=r()<.75?(warm?"#2e3f8c":"#e2733a"):(warm?"#5a4f9a":"#f2b23a");x.globalAlpha=1;x.beginPath();x.arc(px,py,d*.36,0,6.29);x.fill()}
+  x.globalAlpha=1;drawMarks(x,trees.map(t=>[t.v.n,box.x+t.X/k,box.y+(t.Y-t.h*1.3)/k]),u,P);
 }
 
 // --- PAPIERS DÉCOUPÉS (Matisse, « L'Escargot », « La Gerbe ») : grands morceaux de papier peints à la gouache,
@@ -1037,7 +1090,7 @@ function paintDecoupe(x,E,box,u,P){
   let th=0,rad=0;const raw=L.map((v,i)=>{const s=.08+.13*v.im,p=[Math.cos(th)*rad,Math.sin(th)*rad],a=th;th+=(s*.8)/Math.max(rad,.09);rad=.04+.045*th;return{v,p,s,a}});
   let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;raw.forEach(q=>{a=Math.min(a,q.p[0]-q.s*.6);b=Math.min(b,q.p[1]-q.s*.6);c=Math.max(c,q.p[0]+q.s*.6);d=Math.max(d,q.p[1]+q.s*.6)});
   const sc=Math.min(ib.w/(c-a),ib.h/(d-b)),ox=ib.x+(ib.w-(c-a)*sc)/2-a*sc,oy=ib.y+(ib.h-(d-b)*sc)/2-b*sc;
-  const cut=(poly,col,seed)=>{x.globalAlpha=.12;x.fillStyle="#000";x.save();x.translate(2.5*u,3.5*u);fillPoly(x,poly);x.restore();x.globalAlpha=1;matiere(x,poly,col,{u,seed,mode:"gouache"})};
+  const cut=(poly0,col,seed)=>{const rc=rngOf(seed+5),poly=[];poly0.forEach((q,i)=>{const n2=poly0[(i+1)%poly0.length],L2=Math.hypot(n2[0]-q[0],n2[1]-q[1]),k2=Math.max(1,Math.round(L2/(Math.min(box.w,box.h)*.03)));for(let j=0;j<k2;j++){const f=j/k2;poly.push([q[0]+(n2[0]-q[0])*f+gs(rc)*1.6*u,q[1]+(n2[1]-q[1])*f+gs(rc)*1.6*u])}});x.globalAlpha=.12;x.fillStyle="#000";x.save();x.translate(2.5*u,3.5*u);fillPoly(x,poly);x.restore();x.globalAlpha=1;matiere(x,poly,col,{u,seed,mode:"gouache"})};
   // le cadre : quatre bandes orangées découpées
   const fc="#ec7a2c",strip=(x0,y0,x1,y1,seed)=>{const rr=rngOf(seed);return[[x0+gs(rr)*fr*.08,y0+gs(rr)*fr*.08],[x1+gs(rr)*fr*.08,y0+gs(rr)*fr*.08],[x1+gs(rr)*fr*.08,y1+gs(rr)*fr*.08],[x0+gs(rr)*fr*.08,y1+gs(rr)*fr*.08]]};
   [[box.x+fr*.4,box.y+fr*.4,box.x+box.w-fr*.4,box.y+fr*1.3],[box.x+fr*.4,box.y+box.h-fr*1.3,box.x+box.w-fr*.4,box.y+box.h-fr*.4],[box.x+fr*.4,box.y+fr*.4,box.x+fr*1.3,box.y+box.h-fr*.4],[box.x+box.w-fr*1.3,box.y+fr*.4,box.x+box.w-fr*.4,box.y+box.h-fr*.4]]
@@ -1066,7 +1119,7 @@ function paint(x,box,u,opt){
   else{const path=makePath(box,E.years,E),Z0=Math.min(box.w,box.h),fb=st==="kandinsky"?{x:box.x+box.w/2-Z0*.33,y:box.y+box.h/2-Z0*.33,w:Z0*.66,h:Z0*.66}:box,F=fitG(geom(E,path,u),fb);
     x.beginPath();x.rect(box.x-box.w*.02,box.y-box.h*.02,box.w*1.04,box.h*1.04);x.clip();
     if(F.birth&&F.birth.c)guide("naissance",F.birth.c[0],F.birth.c[1]);if(F.end)guide("aujourd'hui",F.end[0],F.end[1]);
-    if(st==="huile")paintOil(x,F,u,P);else if(st==="kandinsky")paintGeom(x,F,box,u,P);else if(st==="kandinsky2")paintGeoAqua(x,F,box,u,P);else if(st==="miro")paintSurreal(x,F,box,u,P);else if(st==="cubisme")paintCub(x,F,box,u,P);else if(st==="drip")paintDrip(x,F,box,u,P);else if(st==="etoiles")paintStars(x,F,box,u,P);else paintInk(x,F,u,P)}
+    if(st==="huile")paintOil(x,F,u,P,box);else if(st==="kandinsky")paintGeom(x,F,box,u,P);else if(st==="kandinsky2")paintGeoAqua(x,F,box,u,P);else if(st==="miro")paintSurreal(x,F,box,u,P);else if(st==="cubisme")paintCub(x,F,box,u,P);else if(st==="drip")paintDrip(x,F,box,u,P);else if(st==="etoiles")paintStars(x,F,box,u,P);else paintInk(x,F,u,P)}
   x.restore();
   return E;
 }
