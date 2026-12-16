@@ -165,8 +165,8 @@ footer a{color:var(--mute)}
 <div><h3>L'importance donne la force</h3><p>Plus un moment a compté, plus le coup de pinceau est long, large et chargé d'encre, et plus il est peint tard, par-dessus les autres. Les plus grands moments rayonnent d'un halo d'aquarelle.</p></div>
 <div><h3>Les périodes en lavis</h3><p>Un moment qui dure (des études, une maladie, une vie dans une ville) devient un large lavis transparent le long du chemin. Là où les couleurs se superposent, elles s'intensifient.</p></div>
 <div><h3>Cinq façons de peindre une vie</h3><p><b>Encre et lavis</b> : pinceau à poils et aquarelle. <b>Huile</b> : pâte épaisse dont chaque poil laisse un sillon, sur une toile tissée. <b>Constellation</b> : chaque moment devient une étoile, d'autant plus brillante qu'il a compté. <b>Cernes</b> : un anneau de bois par année ; les bonnes années poussent large, les années dures serrent le bois, et les moments y forment des nœuds. <b>Kintsugi</b> : un bol dont les peines sont des fêlures réparées à l'or, et les joies des coulures d'émail.</p></div>
-<div><h3>Ou à la manière d'un mouvement d'art</h3><p><b>Abstraction géométrique</b> (à la Kandinsky) : les joies deviennent des cercles concentriques, les peines des triangles qui piquent vers le bas. <b>Surréalisme</b> (à la Miró) : formes pleines cernées de noir, étoiles pour les grandes joies, croissants noirs pour les peines. <b>Cubisme</b> : chaque moment éclate en facettes, plus nombreuses s'il a compté. <b>Futurisme</b> : les moments se répètent dans leur élan et rayonnent de lignes de force. <b>Expressionnisme abstrait</b> (à la Pollock) : chaque moment lance des coulures de peinture, d'autant plus longues qu'il a compté. <b>Champs colorés</b> (à la Rothko) : la vie en grands chapitres, chacun teinté par l'émotion moyenne de ses années.</p></div>
-<div><h3>Et cinq autres mouvements</h3><p><b>Pop art</b> : trames de points et bulles de BD, les joies éclatent en « WOW! », les peines tombent en larmes bleues. <b>Art déco</b> : éventails dorés en miroir, ouverts vers le haut pour les joies et vers le bas pour les peines. <b>Art aborigène</b> : la vie est un chemin de points, chaque moment un cercle de points, d'autant plus large qu'il a compté. <b>Pointillisme</b> (à la Seurat) : la scène est repeinte uniquement en points de couleur pure. <b>Papiers découpés</b> (à la Matisse) : les joies sont des algues découpées, les peines des spirales.</p></div>
+<div><h3>Ou à la manière d'un mouvement d'art</h3><p><b>Abstraction géométrique</b> : les joies deviennent des cercles concentriques, les peines des triangles qui piquent vers le bas. <b>Surréalisme</b> : formes pleines cernées de noir, étoiles pour les grandes joies, croissants noirs pour les peines. <b>Cubisme</b> : chaque moment éclate en facettes, plus nombreuses s'il a compté. <b>Futurisme</b> : les moments se répètent dans leur élan et rayonnent de lignes de force. <b>Expressionnisme abstrait</b> : chaque moment lance des coulures de peinture, d'autant plus longues qu'il a compté. <b>Champs colorés</b> : la vie en grands chapitres, chacun teinté par l'émotion moyenne de ses années.</p></div>
+<div><h3>Et cinq autres mouvements</h3><p><b>Pop art</b> : trames de points et bulles de BD, les joies éclatent en « WOW! », les peines tombent en larmes bleues. <b>Art déco</b> : éventails dorés en miroir, ouverts vers le haut pour les joies et vers le bas pour les peines. <b>Art aborigène</b> : la vie est un chemin de points, chaque moment un cercle de points, d'autant plus large qu'il a compté. <b>Pointillisme</b> : la scène est repeinte uniquement en points de couleur pure. <b>Papiers découpés</b> : les joies sont des algues découpées, les peines des spirales.</p></div>
 <div><h3>Bauhaus</h3><p>Une grille stricte et trois couleurs primaires, selon la correspondance enseignée au Bauhaus : les joies sont des triangles jaunes, les grandes joies des carrés rouges, les peines des cercles bleus. Le fil de la vie avance à angle droit d'un moment au suivant.</p></div>
 <div><h3>Rien n'est laissé au hasard</h3><p>Chaque coup de pinceau est calculé à partir de sa date et de son titre : la même vie donne toujours le même tableau, et ajouter un moment ne change pas les autres.</p></div>
 </div>
@@ -471,14 +471,14 @@ function paintKintsugi(x,E,box,u,P){
 
 // ---------- mouvements d'art : chacun a sa propre palette, ses formes et sa façon de lire les émotions ----------
 const MOUV={
-  kandinsky:{n:"Abstraction géométrique",sub:"à la Kandinsky",pal:{bg:"#ece3cf",line:"#1a1a1a",sad2:"#1d2f6f",sad1:"#3f7cb5",neu:"#8a8f7a",joy1:"#f0b323",joy2:"#d8342a",ink:"#1a1a1a",dark:false}},
-  miro:{n:"Surréalisme",sub:"à la Miró",pal:{bg:"#f1e6cb",line:"#141414",sad2:"#141414",sad1:"#2f5fa8",neu:"#3f7d4e",joy1:"#f2c12e",joy2:"#d9301f",ink:"#141414",dark:false}},
-  cubisme:{n:"Cubisme",sub:"Picasso, Braque",pal:{bg:"#d8c9a8",line:"#2b241b",sad2:"#3c4a52",sad1:"#6f7f80",neu:"#9c8b6e",joy1:"#c79a4b",joy2:"#a5532f",ink:"#2b241b",dark:false}},
-  futurisme:{n:"Futurisme",sub:"Balla, Boccioni",pal:{bg:"#ebe4d6",line:"#151515",sad2:"#1d2440",sad1:"#2f6db3",neu:"#7d8a8c",joy1:"#f2a71b",joy2:"#e2401c",ink:"#151515",dark:false}},
-  drip:{n:"Expressionnisme abstrait",sub:"à la Pollock",pal:{bg:"#e6dccb",line:"#151313",sad2:"#22324a",sad1:"#5d7f9a",neu:"#8c8577",joy1:"#e3b23c",joy2:"#c23b22",ink:"#151313",dark:false}},
-  rothko:{n:"Champs colorés",sub:"à la Rothko",pal:{bg:"#3b1714",line:"#efe0c8",sad2:"#1e2236",sad1:"#4d5f7a",neu:"#6e4a3a",joy1:"#e89a3c",joy2:"#d2452b",ink:"#efe0c8",dark:true}}
+  kandinsky:{n:"Abstraction géométrique",sub:"cercles, bandes et lignes",pal:{bg:"#ece3cf",line:"#1a1a1a",sad2:"#1d2f6f",sad1:"#3f7cb5",neu:"#8a8f7a",joy1:"#f0b323",joy2:"#d8342a",ink:"#1a1a1a",dark:false}},
+  miro:{n:"Surréalisme",sub:"constellations de signes",pal:{bg:"#f1e6cb",line:"#141414",sad2:"#141414",sad1:"#2f5fa8",neu:"#3f7d4e",joy1:"#f2c12e",joy2:"#d9301f",ink:"#141414",dark:false}},
+  cubisme:{n:"Cubisme",sub:"facettes et passages",pal:{bg:"#d8c9a8",line:"#2b241b",sad2:"#3c4a52",sad1:"#6f7f80",neu:"#9c8b6e",joy1:"#c79a4b",joy2:"#a5532f",ink:"#2b241b",dark:false}},
+  futurisme:{n:"Futurisme",sub:"vitesse et lignes de force",pal:{bg:"#ebe4d6",line:"#151515",sad2:"#1d2440",sad1:"#2f6db3",neu:"#7d8a8c",joy1:"#f2a71b",joy2:"#e2401c",ink:"#151515",dark:false}},
+  drip:{n:"Expressionnisme abstrait",sub:"peinture projetée",pal:{bg:"#e6dccb",line:"#151313",sad2:"#22324a",sad1:"#5d7f9a",neu:"#8c8577",joy1:"#e3b23c",joy2:"#c23b22",ink:"#151313",dark:false}},
+  rothko:{n:"Champs colorés",sub:"grands voiles de couleur",pal:{bg:"#3b1714",line:"#efe0c8",sad2:"#1e2236",sad1:"#4d5f7a",neu:"#6e4a3a",joy1:"#e89a3c",joy2:"#d2452b",ink:"#efe0c8",dark:true}}
 };
-const PALX=()=>S.style==="rothko"?rothkoPal():MOUV[S.style]?MOUV[S.style].pal:PAL[S.pal];
+const PALX=()=>S.style==="rothko"?champsPal():MOUV[S.style]?MOUV[S.style].pal:PAL[S.pal];
 const markAt=(t,k=1)=>[t.v.n,t.A[0]+t.w*.5*k+14,t.A[1]-t.w*.5*k-14];
 
 function paintFutur(x,F,box,u,P){
@@ -500,8 +500,8 @@ Object.assign(MOUV,{
   pop:{n:"Pop art",sub:"trames et bulles de BD",pal:{bg:"#fff3d1",line:"#111111",sad2:"#1a2a6c",sad1:"#2a7bd6",neu:"#f29bb4",joy1:"#ffd400",joy2:"#e62a2a",ink:"#111111",dark:false}},
   deco:{n:"Art déco",sub:"éventails et rayons d'or",pal:{bg:"#10211f",line:"#d4af6a",sad2:"#2b4a4c",sad1:"#5d8c8a",neu:"#9a8f7a",joy1:"#f1d9a0",joy2:"#e0b25a",ink:"#ecdcb4",dark:true}},
   points:{n:"Art aborigène",sub:"peinture de points",pal:{bg:"#2a1a12",line:"#f1e9dc",sad2:"#5e6b6a",sad1:"#9aa7a0",neu:"#b89b7a",joy1:"#e3b04b",joy2:"#c8502f",ink:"#f1e9dc",dark:true}},
-  seurat:{n:"Pointillisme",sub:"à la Seurat",pal:{bg:"#efe8d8",line:"#3b3a4a",sad2:"#2c3f7a",sad1:"#5f8fc0",neu:"#9fae7e",joy1:"#f0b544",joy2:"#e0603a",ink:"#2f2e3a",dark:false}},
-  matisse:{n:"Papiers découpés",sub:"à la Matisse",pal:{bg:"#f4efe4",line:"#1d3f8f",sad2:"#183a8a",sad1:"#2f62c4",neu:"#3e8a5a",joy1:"#f2b81d",joy2:"#e0452b",ink:"#1d2b4f",dark:false}}
+  seurat:{n:"Pointillisme",sub:"points de couleur pure",pal:{bg:"#efe8d8",line:"#3b3a4a",sad2:"#2c3f7a",sad1:"#5f8fc0",neu:"#9fae7e",joy1:"#f0b544",joy2:"#e0603a",ink:"#2f2e3a",dark:false}},
+  matisse:{n:"Papiers découpés",sub:"gouache et ciseaux",pal:{bg:"#f4efe4",line:"#1d3f8f",sad2:"#183a8a",sad1:"#2f62c4",neu:"#3e8a5a",joy1:"#f2b81d",joy2:"#e0452b",ink:"#1d2b4f",dark:false}}
 });
 function halftone(x,poly,col,step,rmax,ang=.6){x.save();x.beginPath();poly.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.clip();
   let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;poly.forEach(q=>{a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[0]);d=Math.max(d,q[1])});
@@ -567,7 +567,7 @@ function paintPoints(x,F,box,u,P){
   drawMarks(x,F.strokes.map(t=>markAt(t,.7)),u,P);
 }
 
-function paintSeurat(x,F,box,u,P){
+function paintPointil(x,F,box,u,P){
   // 1. on peint la scène à plat, en petit, sur une toile cachée…
   const k=.2,W=Math.ceil(box.w*k),H=Math.ceil(box.h*k),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
   const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,mix(P.bg,P.sad1,.45));sky.addColorStop(.55,mix(P.bg,P.joy1,.25));sky.addColorStop(1,mix(P.bg,P.neu,.5));g.fillStyle=sky;g.fillRect(0,0,W,H);
@@ -587,7 +587,7 @@ function paintSeurat(x,F,box,u,P){
   drawMarks(x,F.strokes.map(t=>markAt(t,.6)),u,P);
 }
 
-function paintMatisse(x,F,box,u,P){
+function paintDecoupe(x,F,box,u,P){
   const r=rngOf(hash(S.birth+"matisse")),Z=Math.min(box.w,box.h),panels=[mix(P.bg,P.sad1,.25),mix(P.bg,P.joy1,.3),mix(P.bg,P.neu,.25),mix(P.bg,P.joy2,.2)];
   for(let k=0;k<5;k++){x.save();x.translate(box.x+r()*box.w,box.y+r()*box.h);x.rotate((r()-.5)*.15);x.fillStyle=panels[k%4];x.globalAlpha=.9;const w=Z*(.25+.35*r()),h=Z*(.2+.4*r());fillPoly(x,deform([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]],1,.02,r));x.restore()}
   const cut=(poly,col)=>{x.globalAlpha=.18;x.fillStyle="#000";x.save();x.translate(3*u,4*u);fillPoly(x,poly);x.restore();x.globalAlpha=1;x.fillStyle=col;fillPoly(x,poly)};
@@ -630,12 +630,12 @@ function stencil(x,poly,col,u,r,al=.35){const [a,b,w,h]=bbox(poly);x.save();x.be
   x.globalAlpha=al*.35;x.fillStyle=col;x.fill();x.fillStyle=col;const n=Math.min(9000,w*h/(5*u*u));for(let i=0;i<n;i++){const t=Math.pow(r(),.6);x.globalAlpha=al*(.2+.6*r());x.fillRect(a+r()*w,b+t*h,1.3*u,1.3*u)}x.restore();x.globalAlpha=1}
 const lineInk=(x,a,b,w,col,u,r)=>{x.strokeStyle=col;x.lineCap="butt";x.globalAlpha=.92;x.lineWidth=w;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.globalAlpha=.25;x.lineWidth=w*.5;x.beginPath();x.moveTo(a[0]+gs(r)*.6*u,a[1]+gs(r)*.6*u);x.lineTo(b[0]+gs(r)*.6*u,b[1]+gs(r)*.6*u);x.stroke();x.globalAlpha=1};
 
-// ---------- Kandinsky, « Cercles dans un cercle » : anneau noir, bandes diagonales, cercles transparents, faisceaux de lignes ----------
-Object.assign(MOUV.kandinsky,{n:"Kandinsky — cercles",sub:"cercles, bandes et lignes",pal:{bg:"#ebe3d2",line:"#161412",sad2:"#3e1f48",sad1:"#1f6b74",neu:"#6c7440",joy1:"#f0cd3c",joy2:"#c8202f",ink:"#161412",dark:false}});
-MOUV.kandinsky2={n:"Kandinsky — aquarelle",sub:"triangles et aérographe",pal:{bg:"#f2efe6",line:"#1a1716",sad2:"#4a2a6e",sad1:"#2b6fb0",neu:"#5d6b45",joy1:"#f3c53a",joy2:"#e2264f",ink:"#1a1716",dark:false}};
+// ---------- Abstraction géométrique : anneau noir, bandes diagonales, cercles transparents, faisceaux de lignes ----------
+Object.assign(MOUV.kandinsky,{n:"Abstraction géométrique",sub:"cercles, bandes et lignes",pal:{bg:"#ebe3d2",line:"#161412",sad2:"#3e1f48",sad1:"#1f6b74",neu:"#6c7440",joy1:"#f0cd3c",joy2:"#c8202f",ink:"#161412",dark:false}});
+MOUV.kandinsky2={n:"Abstraction à l'aquarelle",sub:"triangles et aérographe",pal:{bg:"#f2efe6",line:"#1a1716",sad2:"#4a2a6e",sad1:"#2b6fb0",neu:"#5d6b45",joy1:"#f3c53a",joy2:"#e2264f",ink:"#1a1716",dark:false}};
 const KC={joy:["#c8202f","#e2402e","#f0cd3c","#e9a3b4","#ef6a3a","#b0223d"],neu:["#6c7440","#2f8f7a","#9aa07a","#d9b77a"],sad:["#7a3a7a","#2f8f8a","#1c5d8f","#5b6b3a","#8a4a8a"]};
 const kpick=(e,r)=>{const s=e>.15?KC.joy:e<-.15?KC.sad:KC.neu;return s[Math.floor(r()*s.length)]};
-function paintKand(x,F,box,u,P){
+function paintGeom(x,F,box,u,P){
   const r=rngOf(hash(S.birth+"kand")),cx=box.x+box.w/2,cy=box.y+box.h/2,Z=Math.min(box.w,box.h),RR=Z*.47;
   // bandes diagonales qui traversent toute la toile (une par période, deux au moins)
   const bands=F.periods.length?F.periods.map(p=>({col:p.v.em>=0?"#d9b77a":"#3f9e8c",w:Z*(.07+.07*p.v.im),c:p.mid[Math.floor(p.mid.length/2)]})):[];
@@ -666,8 +666,8 @@ function paintKand(x,F,box,u,P){
     if(r()<.5){const a=a0+1.4;for(let k=0;k<2;k++){const o=(k-.5)*Z*.015,c=Math.cos(a),s=Math.sin(a),X=t.A[0]-s*o,Y=t.A[1]+c*o;lineInk(x,[X-c*L*.6,Y-s*L*.6],[X+c*L*.6,Y+s*L*.6],1*u,P.line,u,r)}}});
   drawMarks(x,F.strokes.map(t=>markAt(t,.3)),u,P);
 }
-// ---------- Kandinsky aquarelle (Bauhaus) : fond vaporisé, ombres au pochoir, triangles en facettes d'aquarelle ----------
-function paintKand2(x,F,box,u,P){
+// ---------- Abstraction à l'aquarelle : fond vaporisé, ombres au pochoir, triangles en facettes d'aquarelle ----------
+function paintGeoAqua(x,F,box,u,P){
   const r=rngOf(hash(S.birth+"kand2")),Z=Math.min(box.w,box.h),haze=["#b9c7e6","#e8b9c8","#c9b6e0","#f1e0a8","#bfe0d6"];
   for(let k=0;k<7;k++){const X=box.x+r()*box.w,Y=box.y+r()*box.h,R=Z*(.2+.3*r()),g=x.createRadialGradient(X,Y,0,X,Y,R),c=haze[k%5];g.addColorStop(0,c+"aa");g.addColorStop(1,c+"00");x.fillStyle=g;x.globalAlpha=.6;x.fillRect(box.x,box.y,box.w,box.h)}
   for(let k=0;k<10;k++)spray(x,box.x+r()*box.w,box.y+r()*box.h,Z*(.1+.25*r()),haze[k%5],2500,u,r,.35);
@@ -727,10 +727,10 @@ function brushLayer(x,seed,fn){
   x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.drawImage(BRC,0,0);x.restore();return true}
 
 // ================= refonte d'après les œuvres =================
-// Miró, « Constellations » : fond frotté et taché, toile de fils noirs fins sur toute la surface,
+// Surréalisme, constellations : fond frotté et taché, toile de fils noirs fins sur toute la surface,
 // petites formes cernées, points, étoiles, croissants, yeux ; là où deux formes se recoupent, la zone change de couleur.
 MOUV.miro.pal={bg:"#d6c9ad",line:"#121212",sad2:"#121212",sad1:"#2a4f9c",neu:"#2f7a4a",joy1:"#f0c22a",joy2:"#d42a1c",ink:"#121212",dark:false};
-function paintMiro(x,F,box,u,P){
+function paintSurreal(x,F,box,u,P){
   const r=rngOf(hash(S.birth+"miro")),Z=Math.min(box.w,box.h),stains=["#b3a283","#c4ad78","#8fa2ad","#c39d90","#9c9a80","#e3d9c2"];
   // 1. fond frotté : taches de lavis qui se chevauchent sur toute la toile
   const okB=brushLayer(x,hash(S.birth+"mfond"),b=>{b.noStroke();for(let k=0;k<26;k++){const c=stains[k%6],X=box.x+r()*box.w,Y=box.y+r()*box.h,R=Z*(.08+.2*r());
@@ -768,7 +768,7 @@ function paintMiro(x,F,box,u,P){
   drawMarks(x,F.strokes.map(t=>markAt(t,.3)),u,P);
 }
 
-// Pollock : bord à bord, longs fils rapides presque droits ; flaques quand le geste ralentit ; couches gris-ocre, puis noir, puis blanc.
+// Peinture projetée : bord à bord, longs fils rapides presque droits ; flaques quand le geste ralentit ; couches gris-ocre, puis noir, puis blanc.
 MOUV.drip.pal={bg:"#cdb993",line:"#141210",sad2:"#26313f",sad1:"#4d6a86",neu:"#9a958a",joy1:"#d2a73e",joy2:"#a93428",ink:"#141210",dark:false};
 function paintDrip(x,F,box,u,P){
   const r=rngOf(hash(S.birth+"drip")),Z=Math.min(box.w,box.h);
@@ -792,10 +792,10 @@ function paintDrip(x,F,box,u,P){
   x.restore();x.globalAlpha=1;drawMarks(x,F.strokes.map(t=>markAt(t,.2)),u,P);
 }
 
-// Rothko : un fond vif qui remplit tout, deux ou trois rectangles presque pleine largeur, bords flous et frottés, voiles superposés.
-function rothkoPal(){const E=events(),L=E.list;let s=0,w=.001;L.forEach(v=>{s+=v.em*v.im;w+=v.im});const m=s/w;
+// Champs colorés : un fond vif qui remplit tout, deux ou trois rectangles presque pleine largeur, bords flous et frottés, voiles superposés.
+function champsPal(){const E=events(),L=E.list;let s=0,w=.001;L.forEach(v=>{s+=v.em*v.im;w+=v.im});const m=s/w;
   const bg=m>.25?"#c8501f":m>.05?"#b8402a":m>-.15?"#6e2a2a":"#2a2238";return{bg,line:"#f2e6d0",sad2:"#1e2238",sad1:"#3f5a86",neu:"#7a3b30",joy1:"#f0a640",joy2:"#e0482a",ink:"#f6ead6",dark:true}}
-function paintRothko(x,E,box,u,P){
+function paintChamps(x,E,box,u,P){
   const L=E.list,n=clamp(Math.round(E.years/14),2,3),segs=[];
   for(let k=0;k<n;k++){const a=k/n,b=(k+1)/n;let s=0,w=0;L.forEach(v=>{const t0=v.tau,t1=v.tau2!=null?v.tau2:v.tau;if(t1>=a&&t0<b){s+=v.em*v.im;w+=v.im}});segs.push({a,b,e:w?s/w:0,w})}
   const mw=Math.max(...segs.map(s=>s.w),.001),mx=box.w*.07,gap=box.h*.05,top=box.h*.06,tot=segs.reduce((s,g)=>s+.7+.6*g.w/mw,0),H=box.h-2*top-(n-1)*gap;
@@ -849,10 +849,10 @@ function paint(x,box,u,opt){
   x.save();
   if(st==="cernes")paintRings(x,E,box,u,P);
   else if(st==="kintsugi")paintKintsugi(x,E,box,u,P);
-  else if(st==="rothko")paintRothko(x,E,box,u,P);
+  else if(st==="rothko")paintChamps(x,E,box,u,P);
   else{const path=makePath(box,E.years,E),Z0=Math.min(box.w,box.h),fb=st==="kandinsky"?{x:box.x+box.w/2-Z0*.33,y:box.y+box.h/2-Z0*.33,w:Z0*.66,h:Z0*.66}:box,F=fitG(geom(E,path,u),fb);
     x.beginPath();x.rect(box.x-box.w*.02,box.y-box.h*.02,box.w*1.04,box.h*1.04);x.clip();
-    if(st==="huile")paintOil(x,F,u,P);else if(st==="kandinsky")paintKand(x,F,box,u,P);else if(st==="kandinsky2")paintKand2(x,F,box,u,P);else if(st==="bauhaus")paintBauhaus(x,F,box,u,P);else if(st==="miro")paintMiro(x,F,box,u,P);else if(st==="cubisme")paintCub(x,F,box,u,P);else if(st==="futurisme")paintFutur(x,F,box,u,P);else if(st==="drip")paintDrip(x,F,box,u,P);else if(st==="pop")paintPop(x,F,box,u,P);else if(st==="deco")paintDeco(x,F,box,u,P);else if(st==="points")paintPoints(x,F,box,u,P);else if(st==="seurat")paintSeurat(x,F,box,u,P);else if(st==="matisse")paintMatisse(x,F,box,u,P);else if(st==="etoiles")paintStars(x,F,box,u,P);else paintInk(x,F,u,P)}
+    if(st==="huile")paintOil(x,F,u,P);else if(st==="kandinsky")paintGeom(x,F,box,u,P);else if(st==="kandinsky2")paintGeoAqua(x,F,box,u,P);else if(st==="bauhaus")paintBauhaus(x,F,box,u,P);else if(st==="miro")paintSurreal(x,F,box,u,P);else if(st==="cubisme")paintCub(x,F,box,u,P);else if(st==="futurisme")paintFutur(x,F,box,u,P);else if(st==="drip")paintDrip(x,F,box,u,P);else if(st==="pop")paintPop(x,F,box,u,P);else if(st==="deco")paintDeco(x,F,box,u,P);else if(st==="points")paintPoints(x,F,box,u,P);else if(st==="seurat")paintPointil(x,F,box,u,P);else if(st==="matisse")paintDecoupe(x,F,box,u,P);else if(st==="etoiles")paintStars(x,F,box,u,P);else paintInk(x,F,u,P)}
   x.restore();
   return E;
 }
