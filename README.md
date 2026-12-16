@@ -9,3 +9,7 @@ Calculs et catalogues : [d3-celestial](https://github.com/ofrohn/d3-celestial) d
 On choisit les pays d'origine d'une personne : leurs vrais contours sont assemblés en un continent imaginaire, fusionné (côte commune, frontières en pointillés) ou en puzzle (une couleur par pays), avec des tailles réelles, égalisées ou entre les deux. Chaque pays se déplace à la souris ou au doigt. Mêmes formats d'impression, citation et signature que la carte du ciel.
 
 Contours : [Natural Earth](https://www.naturalearthdata.com/) 1:50m, et 1:10m pour les petits pays et l'outre-mer (domaine public), simplifiés dans `data/pays/`. Rendu : [d3](https://d3js.org) v7 (licence ISC, `lib/LICENSE-d3v7`).
+
+## L'œuvre d'une vie (`oeuvre.html`)
+
+On saisit les moments d'une vie (date, éventuellement date de fin pour une période, émotion de très triste à très joyeux, importance de 1 à 5). Un algorithme déterministe les peint : le temps devient une spirale ou une rivière, un fil de fusain monte avec les joies et descend avec les peines, chaque moment devient un coup de pinceau (couleur et direction selon l'émotion, longueur, largeur et charge d'encre selon l'importance), les périodes deviennent des lavis. Larmes qui coulent pour les grandes peines, éclaboussures pour les grandes joies. Tout est calculé dans le navigateur.

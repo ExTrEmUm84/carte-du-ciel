@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'œuvre d'une vie</title>
+<meta name="claude:search" content="Générateur de tableau abstrait à partir des moments d'une vie : on saisit les dates clés avec leur émotion (triste ou joyeuse) et leur importance, et un algorithme déterministe les peint en coups de pinceau, lavis d'aquarelle et fil de fusain, en spirale ou en rivière. Affiche exportable en PDF aux formats des cadres photo, A5 à A1 ou carré.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070b16;--panel:#0e1526;--line:#24304a;--ink:#e9edf6;--mute:#9aa6bf;--acc:#f4c95d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{padding:28px max(5vw,16px) 8px}
+.nav{font-size:14px;margin:0 0 10px}.nav a{color:var(--acc);text-decoration:none;margin-right:16px}.nav a:hover{text-decoration:underline}
+h1{font:400 clamp(32px,5vw,48px)/1.05 Marcellus,Georgia,serif;margin:0 0 6px}
+header p{margin:0;color:var(--mute);max-width:68ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:28px;padding:20px max(5vw,16px) 40px;max-width:1280px;margin:0 auto;align-items:start}
+#poster{position:relative;aspect-ratio:var(--ar,.7071);border-radius:6px;box-shadow:0 30px 80px #0008;overflow:hidden;background:#f3ecdf}
+#pv{display:block;width:100%;height:100%}
+#status{min-height:1.4em;color:var(--mute);font-size:14px;margin-top:10px;text-align:center}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 20px 20px;display:grid;gap:4px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;align-items:center;justify-content:space-between;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s}
+details[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.grp{display:grid;gap:14px;padding:2px 0 18px}
+#exp{padding-top:14px}
+@media(prefers-reduced-motion:reduce){summary::after{transition:none}}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.inl{display:flex!important;align-items:center;gap:8px;color:var(--ink)!important;min-height:36px}
+aside .inl input[type=checkbox]{width:20px;height:20px;padding:0;min-height:20px;accent-color:var(--acc);flex:none}
+input[type=range]{width:100%;padding:0;min-height:40px;background:none;border:0;accent-color:var(--acc)}
+output,.val{color:var(--ink)}
+input:not([type=range]),select,button,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0a1020;border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.checks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 10px}
+.checks label{display:flex;align-items:center;gap:8px;color:var(--ink);min-height:36px}
+.checks input{width:20px;min-height:20px;accent-color:var(--acc)}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+legend{font-size:14px;color:var(--mute);margin-bottom:4px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1 1 40%;padding:10px 6px;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+#dl{background:var(--acc);color:#1a1405;border:0;font-weight:600;cursor:pointer}
+.ghost{background:none;cursor:pointer}
+.note{font-size:13px;color:var(--mute)}
+button:disabled{opacity:.5;cursor:wait}
+#evs{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ev{background:#0a1020;border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px}
+.ev .top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
+.ev .num{font:500 13px Inter;color:var(--mute);width:22px;text-align:center}
+.ev input:not([type=range]):not([type=checkbox]){background:#0e1526}
+.ev .lbl{display:flex;justify-content:space-between;gap:8px}
+.ev .per{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
+.ev .per .inl{min-height:44px}
+.ev .per input[type=date][disabled]{opacity:.35}
+.ev .del{width:auto;justify-self:end;background:none;border:0;color:var(--mute);min-height:36px;padding:4px 8px;cursor:pointer;font-size:14px}
+.ev .del:hover{color:var(--ink)}
+input.e{background:linear-gradient(90deg,#3b5b8f,#7d8597 50%,#e0763a) center/100% 4px no-repeat;accent-color:var(--ink)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:-6px}
+#add{background:none;border:1px dashed var(--acc);color:var(--acc);cursor:pointer;font-weight:600}
+.how{max-width:1280px;margin:0 auto 40px;padding:0 max(5vw,16px)}
+.how h2{font:400 clamp(24px,3vw,32px)/1.1 Marcellus,Georgia,serif;margin:0 0 10px}
+.how .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.how .cards div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.how h3{font:600 16px Inter;margin:0 0 6px;color:var(--acc)}
+.how p{margin:0;color:var(--mute);font-size:15px}
+footer{color:var(--mute);font-size:13px;padding:0 max(5vw,16px) 32px;max-width:1280px;margin:0 auto}
+footer a{color:var(--mute)}
+@media(max-width:860px){
+ main{grid-template-columns:minmax(0,1fr)}
+ header{padding:18px 16px 4px}
+ h1{font-size:28px}
+ header p{font-size:15px}
+ main{gap:14px;padding:10px 16px 0}
+ main>section{position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0 10px;margin:0 -16px;box-shadow:0 10px 18px -12px #000}
+ #poster{height:min(44vh,400px);width:auto;margin:0 auto;box-shadow:0 12px 30px #0008}
+ #status{margin-top:4px;min-height:0;font-size:13px}
+ aside{border-radius:10px;padding-bottom:12px;margin-bottom:40px}
+ #exp{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:0}
+ #exp legend{display:none}
+ #exp .fmtl span{display:none}
+ #exp #dlpng,#exp #dlvis{width:auto;padding:10px 10px}
+ #exp #dl{grid-column:1/-1;order:5;white-space:nowrap;padding:10px 8px}
+ #dlnote{grid-column:1/-1;order:-1}
+ #dlnote:empty{display:none}
+ .lg{display:none}
+ footer{padding-bottom:170px}
+}
+</style>
+</head>
+<body>
+<header>
+<p class="nav"><a href="./">← La carte du ciel</a><a href="origines.html">La carte des origines</a></p>
+<h1>L'œuvre d'une vie</h1>
+<p>Notez les moments qui ont compté, joyeux ou douloureux, petits ou immenses. L'algorithme les peint : le fil de la vie au fusain, chaque moment en coup de pinceau, les périodes en lavis. La même vie donne toujours le même tableau.</p>
+</header>
+<main>
+<section>
+<div id="poster"><canvas id="pv" aria-label="Aperçu du tableau"></canvas></div>
+<div id="status"></div>
+</section>
+<aside>
+<details open><summary>Votre vie</summary><div class="grp">
+<label>Titre du tableau<input id="title" maxlength="60"></label>
+<label>Prénom ou nom<input id="who" maxlength="60" placeholder="Prénom"></label>
+<div class="row">
+<label>Naissance<input id="birth" type="date" min="1900-01-01" max="2100-12-31"></label>
+<label>Jusqu'au<input id="until" type="date" min="1900-01-01" max="2100-12-31"></label>
+</div>
+<div class="note">Laissez « Jusqu'au » vide pour aller jusqu'à aujourd'hui.</div>
+</div></details>
+<details open><summary>Les moments</summary><div class="grp">
+<ol id="evs"></ol>
+<button type="button" id="add">+ Ajouter un moment</button>
+</div></details>
+<details open><summary>La toile</summary><div class="grp">
+<fieldset><legend>Composition</legend>
+<div class="seg" id="comps">
+<button type="button" data-c="spiral">Spirale</button>
+<button type="button" data-c="river">Rivière</button>
+</div></fieldset>
+<fieldset><legend>Palette</legend>
+<div class="seg" id="pals"></div></fieldset>
+<label>Pinceau <output id="brv">1,0</output>
+<input id="brush" type="range" min="0.6" max="1.6" step="0.1" value="1"></label>
+<fieldset><legend>Afficher</legend>
+<div class="checks">
+<label><input type="checkbox" id="o-paper" checked>Grain du papier</label>
+<label><input type="checkbox" id="o-marks">Repères numérotés</label>
+<label><input type="checkbox" id="o-ttitle" checked>Titre</label>
+<label><input type="checkbox" id="o-twho" checked>Nom et années</label>
+<label><input type="checkbox" id="o-legend">Légende des dates</label>
+</div></fieldset>
+</div></details>
+<fieldset id="exp"><legend>Impression</legend>
+<label class="fmtl"><span>Format</span><select id="fmt"></select></label>
+<button id="dl" type="button">Télécharger <span class="lg">en </span>PDF</button>
+<button id="dlpng" type="button" class="ghost">PNG</button>
+<button id="dlvis" type="button" class="ghost">Visuel seul</button>
+<div id="dlnote" class="note"></div>
+</fieldset>
+</aside>
+</main>
+<section class="how">
+<h2>Comment la toile se peint</h2>
+<div class="cards">
+<div><h3>Le temps devient un chemin</h3><p>De la naissance à aujourd'hui, la vie suit une spirale qui s'élargit comme les cernes d'un arbre, ou une rivière de gauche à droite. Chaque date trouve sa place sur ce chemin.</p></div>
+<div><h3>Le fil de la vie</h3><p>Un trait de fusain parcourt tout le chemin. Il monte avec les joies et s'enfonce avec les peines, comme un sismographe du cœur.</p></div>
+<div><h3>L'émotion donne la couleur et le geste</h3><p>Les moments heureux sont peints dans les tons chauds, d'un geste qui s'élève et éclabousse. Les moments tristes prennent les tons froids, le trait retombe et laisse couler des gouttes.</p></div>
+<div><h3>L'importance donne la force</h3><p>Plus un moment a compté, plus le coup de pinceau est long, large et chargé d'encre, et plus il est peint tard, par-dessus les autres. Les plus grands moments rayonnent d'un halo d'aquarelle.</p></div>
+<div><h3>Les périodes en lavis</h3><p>Un moment qui dure (des études, une maladie, une vie dans une ville) devient un large lavis transparent le long du chemin. Là où les couleurs se superposent, elles s'intensifient.</p></div>
+<div><h3>Rien n'est laissé au hasard</h3><p>Chaque coup de pinceau est calculé à partir de sa date et de son titre : la même vie donne toujours le même tableau, et ajouter un moment ne change pas les autres.</p></div>
+</div>
+</section>
+<footer>Tout est calculé dans votre navigateur : vos moments ne quittent pas votre appareil. Une remarque ? <a href="./#contact">Laissez-moi un message</a>.</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const pv=$("pv"),poster=$("poster"),status=$("status");
+
+// ---------- palettes (fond, fusain, triste fort, triste, neutre, joyeux, joyeux fort, texte) ----------
+const PAL={
+ washi:{n:"Washi",bg:"#f3ecdf",line:"#2b2622",sad2:"#1f3a68",sad1:"#5b7896",neu:"#8a7a66",joy1:"#d9892f",joy2:"#c4301c",ink:"#2b2622",dark:false},
+ aube:{n:"Aube",bg:"#f6e6e1",line:"#3c2a33",sad2:"#3a3f7a",sad1:"#6f8fa6",neu:"#a38a8f",joy1:"#f0a04b",joy2:"#e0525a",ink:"#3c2a33",dark:false},
+ sauge:{n:"Sauge",bg:"#e6e8dc",line:"#28302a",sad2:"#1d4a4f",sad1:"#5c8279",neu:"#8b8670",joy1:"#d1a033",joy2:"#b5502a",ink:"#28302a",dark:false},
+ nuit:{n:"Nuit d'encre",bg:"#0f1626",line:"#d9d2c3",sad2:"#5a86d6",sad1:"#8fb0cf",neu:"#a8a092",joy1:"#f2c46b",joy2:"#ff8a5c",ink:"#ece6da",dark:true}};
+$("pals").innerHTML=Object.entries(PAL).map(([k,p])=>`<button type="button" data-p="${k}">${p.n}</button>`).join("");
+
+// ---------- état ----------
+const DEMO=[
+ {d:"1996-09-02",t:"Entrée à l'école",e:30,m:2},
+ {d:"2001-06-15",t:"Déménagement",e:-25,m:3},
+ {d:"2003-03-10",t:"Départ de grand-père",e:-90,m:5},
+ {d:"2005-07-01",t:"Premier grand voyage",e:70,m:3},
+ {d:"2008-09-01",d2:"2013-06-30",t:"Les années d'études",e:35,m:3},
+ {d:"2012-11-20",t:"La rencontre",e:95,m:5},
+ {d:"2015-02-01",t:"Perte d'emploi",e:-60,m:3},
+ {d:"2016-05-20",t:"Premier vrai poste",e:50,m:3},
+ {d:"2018-08-25",t:"Mariage",e:100,m:5},
+ {d:"2020-03-17",d2:"2020-05-11",t:"Confinement",e:-40,m:2},
+ {d:"2021-01-08",t:"Naissance de Sam",e:100,m:5},
+ {d:"2023-10-05",t:"Maladie de maman",e:-70,m:4},
+ {d:"2025-06-14",t:"Notre maison",e:60,m:3}];
+const S={title:"Une vie",who:"",birth:"1990-04-12",until:"",comp:"spiral",pal:"washi",brush:1,ev:DEMO,o:{paper:true,marks:false,ttitle:true,twho:true,legend:false}};
+try{const s=JSON.parse(localStorage.getItem("cdv")||"null");if(s){for(const k in S)if(s[k]!=null&&k!=="o")S[k]=s[k];Object.assign(S.o,s.o||{})}}catch(e){}
+if(!Array.isArray(S.ev))S.ev=[];if(!PAL[S.pal])S.pal="washi";
+const save=()=>{try{localStorage.setItem("cdv",JSON.stringify(S))}catch(e){}};
+
+// ---------- outils ----------
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const rngOf=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gs=r=>(r()+r()+r()+r()-2)*.87;
+const rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
+const mix=(a,b,t)=>{const A=rgb(a),B=rgb(b);return"#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function ecol(P,e){if(e<0){const t=-e;return t<.5?mix(P.neu,P.sad1,t*2):mix(P.sad1,P.sad2,(t-.5)*2)}return e<.5?mix(P.neu,P.joy1,e*2):mix(P.joy1,P.joy2,(e-.5)*2)}
+const tsOf=d=>{const v=Date.parse(d);return isFinite(v)?v:NaN};
+function events(){
+  const t0=tsOf(S.birth),now=Date.now(),t1=S.until?tsOf(S.until):now;
+  const list=S.ev.map((v,i)=>({...v,i,ts:tsOf(v.d),ts2:v.d2?tsOf(v.d2):NaN})).filter(v=>isFinite(v.ts)).sort((a,b)=>a.ts-b.ts);
+  let a=isFinite(t0)?t0:(list.length?list[0].ts:now-30*31557600000),b=isFinite(t1)?t1:now;
+  list.forEach(v=>{a=Math.min(a,v.ts);b=Math.max(b,v.ts,isFinite(v.ts2)?v.ts2:v.ts)});if(b<=a)b=a+31557600000;
+  list.forEach((v,k)=>{v.n=k+1;v.tau=(v.ts-a)/(b-a);v.tau2=isFinite(v.ts2)&&v.ts2>v.ts?(v.ts2-a)/(b-a):null;v.em=clamp((+v.e||0)/100,-1,1);v.im=clamp(((+v.m||3)-1)/4,0,1)*.8+.2;v.r=rngOf(hash((v.d||"")+"|"+(v.t||"")))});
+  return{list,a,b,years:(b-a)/31557600000};
+}
+
+// ---------- chemin du temps ----------
+function makePath(box,years){
+  const cx=box.x+box.w/2,cy=box.y+box.h/2,Z=Math.min(box.w,box.h);
+  if(S.comp==="spiral"){const turns=clamp(years/7,1.6,5.2),r0=Z*.055,r1=Z*.43,th0=-Math.PI/2+.3;
+    const base=t=>{const r=r0+(r1-r0)*t,a=th0+turns*2*Math.PI*t;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+    return{Z,amp:(r1-r0)/turns*.5,base,at(t){const p=base(t),q=base(Math.min(1,t+1e-3)),o=base(Math.max(0,t-1e-3)),tl=Math.hypot(q[0]-o[0],q[1]-o[1])||1,rl=Math.hypot(p[0]-cx,p[1]-cy)||1;
+      return{x:p[0],y:p[1],tx:(q[0]-o[0])/tl,ty:(q[1]-o[1])/tl,nx:(p[0]-cx)/rl,ny:(p[1]-cy)/rl}}}}
+  const H=Math.min(box.h,box.w*1.3),base=t=>[box.x+box.w*(.06+.88*t),cy+H*.27*Math.sin(t*Math.PI*2*1.1+.5)];
+  return{Z:Math.min(box.w*.75,box.h),amp:H*.17,base,at(t){const p=base(t),q=base(Math.min(1,t+1e-3)),o=base(Math.max(0,t-1e-3)),tl=Math.hypot(q[0]-o[0],q[1]-o[1])||1,tx=(q[0]-o[0])/tl,ty=(q[1]-o[1])/tl;
+    return{x:p[0],y:p[1],tx,ty,nx:ty,ny:-tx}}}};
+
+// ---------- gestes ----------
+// lavis : polygone déformé, superposé en couches très transparentes
+function deform(poly,depth,v,r){let p=poly;for(let d=0;d<depth;d++){const o=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;
+  o.push(a,[(a[0]+b[0])/2-dy/l*gs(r)*v*l,(a[1]+b[1])/2+dx/l*gs(r)*v*l])}p=o;v*=.6}return p}
+function wash(x,poly,col,alpha,r,layers=34){
+  // aquarelle : un fond déformé, puis des couches très légères de tailles différentes ; les bords restent doux
+  const base=deform(poly,2,.22,r);let cx=0,cy=0;base.forEach(q=>{cx+=q[0];cy+=q[1]});cx/=base.length;cy/=base.length;x.fillStyle=col;
+  for(let l=0;l<layers;l++){const k=.78+.3*r(),p=deform(base.map(q=>[cx+(q[0]-cx)*k,cy+(q[1]-cy)*k]),2,.3,r);
+    x.globalAlpha=alpha*(.4+1.2*r());x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.fill()}
+  // liseré plus foncé là où le pigment sèche
+  x.globalAlpha=alpha*1.4;x.strokeStyle=col;x.lineWidth=Math.max(1,Math.hypot(base[0][0]-cx,base[0][1]-cy)*.012);x.beginPath();base.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.stroke();
+  x.globalAlpha=1}
+const circ=(cx,cy,R,n=14)=>Array.from({length:n},(_,i)=>[cx+R*Math.cos(i/n*Math.PI*2),cy+R*Math.sin(i/n*Math.PI*2)]);
+// pinceau : des dizaines de poils, chacun avec sa propre ondulation ; l'encre s'épuise le long du trait et le geste se morcelle
+function brush(x,pts,w,col,alpha,r,u,dry=.6){
+  const N=pts.length,nb=clamp(Math.round(w/(1.6*u)),8,70),nr=pts.map((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(N-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[-(b[1]-a[1])/l,(b[0]-a[0])/l]});
+  x.strokeStyle=col;x.lineCap="round";x.lineJoin="round";
+  for(let k=0;k<nb;k++){
+    const o=(k/(nb-1)-.5)*2+gs(r)*.04,ink=.7+.55*r(),st=r()*.06,en=1-r()*.2*Math.abs(o)-r()*.05,wa=w*(.006+.012*r()),wf=2+r()*5,wp=r()*6.28;
+    x.lineWidth=Math.max(.7*u,w/nb*(2+1.6*r()));let run=[],ra=0;
+    const flush=()=>{if(run.length>1){x.globalAlpha=ra;x.beginPath();run.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke()}run=[]};
+    for(let i=0;i<N;i++){const s=i/(N-1);if(s<st||s>en){flush();continue}
+      const prof=Math.pow(Math.min(1,s/.1),.6)*Math.pow(Math.min(1,(1-s)/.3),.8),off=o*w/2*(.35+.65*prof)+wa*Math.sin(s*wf*6.28+wp);
+      const p=[pts[i][0]+nr[i][0]*off,pts[i][1]+nr[i][1]*off],left=ink*(1-s*dry*(.5+.6*Math.abs(o)));
+      if(left>.3||r()<left*2){const a=alpha*clamp(left,.1,1);if(run.length>6){const last=run[run.length-1];flush();run.push(last)}run.push(p);ra=a}else{run.push(p);flush()}}
+    flush()}
+  x.globalAlpha=1}
+function quad(p0,c,p2,n=64){return Array.from({length:n},(_,i)=>{const t=i/(n-1),a=(1-t)*(1-t),b=2*(1-t)*t,d=t*t;return[a*p0[0]+b*c[0]+d*p2[0],a*p0[1]+b*c[1]+d*p2[1]]})}
+
+// ---------- le tableau ----------
+function paint(x,box,u,opt){
+  const P=PAL[S.pal],E=events(),path=makePath(box,E.years),Z=path.Z,amp=path.amp,BR=S.brush,blend=P.dark?"screen":"multiply";
+  x.save();x.beginPath();x.rect(box.x-box.w*.04,box.y-box.h*.04,box.w*1.08,box.h*1.08);x.clip();
+  const L=E.list,f=t=>L.reduce((s,v)=>s+v.em*v.im*amp*.5*Math.exp(-(((t-v.tau)/(.012+.022*v.im))**2)),0);
+  x.globalCompositeOperation=blend;
+  // 1. lavis : périodes et halos des grands moments
+  L.forEach(v=>{const r=rngOf(hash(v.d+"w"+v.t)),col=ecol(P,v.em);
+    if(v.tau2!=null){const hw=Z*(.012+.035*v.im),off=v.em*amp*.45,n=Math.max(8,Math.ceil((v.tau2-v.tau)*260)),A=[],B=[];
+      for(let i=0;i<=n;i++){const t=v.tau+(v.tau2-v.tau)*i/n,q=path.at(t),tp=Math.pow(Math.sin(Math.PI*i/n),.35),o=off+f(t)*.5;A.push([q.x+q.nx*(o+hw*tp),q.y+q.ny*(o+hw*tp)]);B.push([q.x+q.nx*(o-hw*tp),q.y+q.ny*(o-hw*tp)])}
+      wash(x,A.concat(B.reverse()),col,P.dark?.03:.036,r,24)}
+    if(v.im>=.5){const q=path.at(v.tau),o=f(v.tau)+v.em*amp*.35;wash(x,circ(q.x+q.nx*o,q.y+q.ny*o,Z*(.02+.065*v.im),18),mix(col,P.bg,.35),(P.dark?.016:.02)*(.5+v.im),r,28)}});
+  // 2. le fil de la vie, au fusain
+  {const r=rngOf(hash(S.birth+"fil")),n=1400;x.strokeStyle=P.line;x.lineCap="round";
+   for(let pass=0;pass<6;pass++){const dz=Array.from({length:40},()=>(1+r()*(pass<2?40:9))*u);x.lineWidth=(.8+r()*1.6)*u*BR;x.globalAlpha=(P.dark?.2:.16)*(pass<2?1:.8);x.setLineDash(dz);x.beginPath();
+     const ph=r()*6.28,sh=(r()-.5)*2.2*u;for(let i=0;i<=n;i++){const t=i/n,q=path.at(t),o=f(t)+sh+Math.sin(t*90+ph)*.5*u;i?x.lineTo(q.x+q.nx*o,q.y+q.ny*o):x.moveTo(q.x+q.nx*o,q.y+q.ny*o)}x.stroke()}
+   x.setLineDash([]);x.globalAlpha=1}
+  // naissance : un cercle tracé d'un geste
+  {const q=path.at(0),r=rngOf(hash(S.birth+"enso")),R=Z*.03,a0=r()*6.28,pts=Array.from({length:70},(_,i)=>{const a=a0+i/69*Math.PI*1.75,rr=R*(1+.06*Math.sin(i*.3));return[q.x+rr*Math.cos(a),q.y+rr*Math.sin(a)]});
+   brush(x,pts,10*u*BR,P.line,P.dark?.55:.6,r,u,.7)}
+  // 3. les moments, du plus discret au plus fort
+  const marks=[];
+  L.slice().sort((a,b)=>a.im-b.im).forEach(v=>{
+    const r=v.r,q=path.at(v.tau),o=f(v.tau)+v.em*amp*.35,A=[q.x+q.nx*o,q.y+q.ny*o],col=ecol(P,v.em),m=v.im,e=v.em;
+    const phi=e*.95+gs(r)*.18,dx=Math.cos(phi)*q.tx+Math.sin(phi)*q.nx,dy=Math.cos(phi)*q.ty+Math.sin(phi)*q.ny;
+    const len=Z*(.05+.27*m),sg=e>=0?1:-1,bend=len*(.1+.2*Math.abs(e))*sg,px=-dy,py=dx,sn=(px*q.nx+py*q.ny)>=0?1:-1;
+    const p0=[A[0]-dx*len*.45,A[1]-dy*len*.45],p2=[A[0]+dx*len*.55,A[1]+dy*len*.55],c=[A[0]+px*sn*bend,A[1]+py*sn*bend];
+    const w=u*(10+88*Math.pow(m,1.4))*BR,pts=quad(p0,c,p2,Math.round(40+50*m));
+    if(m<.35){brush(x,pts,w*.7,mix(col,P.line,.35),.55,r,u,.9)}
+    else brush(x,pts,w,col,(P.dark?.65:.8)*(.75+.25*m),r,u,.5+.25*(1-m));
+    // larmes : les peines importantes coulent
+    if(e<-.5&&m>=.4){const k=Math.round(2+5*m*-e);x.strokeStyle=col;x.lineCap="round";
+      for(let j=0;j<k;j++){const s=.15+.7*r(),b=pts[Math.floor(s*(pts.length-1))],lg=Z*(.015+.07*r()*m),ww=w*(.05+.08*r());
+        x.globalAlpha=.55;x.lineWidth=ww;x.beginPath();x.moveTo(b[0],b[1]);x.lineTo(b[0]+gs(r)*u,b[1]+lg);x.stroke();x.beginPath();x.arc(b[0],b[1]+lg,ww*.9,0,6.29);x.fillStyle=col;x.fill()}x.globalAlpha=1}
+    // éclaboussures : les grandes joies débordent
+    if(e>.5&&m>=.4){const k=Math.round(8+34*m*e);x.fillStyle=col;
+      for(let j=0;j<k;j++){const a=r()*6.283,d=len*(.15+.55*Math.pow(r(),.7)),rr=u*(1+7*Math.pow(r(),3))*BR*(.5+m);
+        x.globalAlpha=.45+.4*r();x.beginPath();x.arc(p2[0]+Math.cos(a)*d*.8,p2[1]+Math.sin(a)*d*.8,rr,0,6.29);x.fill()}x.globalAlpha=1}
+    marks.push([v.n,p2[0]+dx*w*.6,p2[1]+dy*w*.6])});
+  // aujourd'hui : le trait s'arrête sur un point
+  {const q=path.at(1),o=f(1);x.fillStyle=P.line;x.globalAlpha=.7;x.beginPath();x.arc(q.x+q.nx*o,q.y+q.ny*o,4.5*u*BR,0,6.29);x.fill();x.globalAlpha=1}
+  x.globalCompositeOperation="source-over";
+  if(S.o.marks&&!opt.noMarks){x.font=`600 ${30*u}px Inter, sans-serif`;x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";
+    marks.forEach(([n,mx,my])=>{x.strokeStyle=P.bg;x.lineWidth=8*u;x.globalAlpha=.9;x.strokeText(n,mx,my);x.globalAlpha=1;x.fillStyle=P.ink;x.fillText(n,mx,my)})}
+  x.restore();
+  return E;
+}
+let grain=null;
+function paper(x,W,H,u){
+  const P=PAL[S.pal];
+  if(!grain){const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d"),im=g.createImageData(256,256),r=rngOf(99);
+    for(let i=0;i<256*256;i++){const v=Math.floor(r()*255);im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=Math.floor(r()*r()*70)}g.putImageData(im,0,0);grain=c}
+  const pat=x.createPattern(grain,"repeat");pat.setTransform(new DOMMatrix().scale(Math.max(1,u*1.6)));
+  x.save();x.globalCompositeOperation=P.dark?"soft-light":"multiply";x.globalAlpha=P.dark?.35:.22;x.fillStyle=pat;x.fillRect(0,0,W,H);
+  x.globalCompositeOperation="source-over";x.globalAlpha=1;const g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.hypot(W,H)*.6);
+  g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,P.dark?"rgba(0,0,0,.35)":"rgba(80,50,20,.10)");x.fillStyle=g;x.fillRect(0,0,W,H);x.restore();
+}
+
+// ---------- affiche ----------
+const MOIS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const fd=d=>{const [y,m,j]=(d||"").split("-").map(Number);return y?`${j} ${MOIS[(m||1)-1]} ${y}`:""};
+function texts(E){
+  const yA=new Date(E.a).getFullYear(),yB=new Date(E.b).getFullYear();
+  const who=S.o.twho?[S.who.trim(),`${yA} – ${yB}`].filter(Boolean).join("  ·  "):"";
+  const leg=S.o.legend?E.list.map(v=>`${v.n}  ${fd(v.d)}${v.tau2!=null?" → "+fd(v.d2):""}  ${v.t||""}`):[];
+  return{t:S.o.ttitle?S.title.trim():"",who,leg};
+}
+function layout(W,H,X){
+  const u=W/2480,m=170*u;let c=0,ty=0,wy=0,ly=0;const rows=X.leg.length>6?Math.ceil(X.leg.length/2):X.leg.length;
+  if(X.t){c+=140*u;ty=c}
+  if(X.who){c+=X.t?105*u:60*u;wy=c}
+  if(rows){c+=c?110*u:60*u;ly=c;c+=(rows-1)*58*u}
+  const th=c?c+40*u:0,box={x:m,y:m,w:W-2*m,h:H-2*m-th};
+  return{u,box,rows,base:box.y+box.h+20*u,ty,wy,ly};
+}
+function drawPoster(x,W,H,opt={}){
+  const P=PAL[S.pal];x.fillStyle=P.bg;x.fillRect(0,0,W,H);
+  const E0=events(),X=texts(E0),Lo=layout(W,H,X),u=Lo.u;
+  paint(x,Lo.box,u,opt);
+  if(S.o.paper)paper(x,W,H,u);
+  x.fillStyle=P.ink;x.textAlign="center";x.textBaseline="alphabetic";
+  if(X.t){let ts=120*u;x.font=`400 ${ts}px Marcellus, Georgia, serif`;while(x.measureText(X.t).width>W*.8&&ts>40*u){ts-=4*u;x.font=`400 ${ts}px Marcellus, Georgia, serif`}x.fillText(X.t,W/2,Lo.base+Lo.ty)}
+  if(X.who){x.save();x.font=`500 ${44*u}px Inter, sans-serif`;if("letterSpacing"in x)x.letterSpacing=(4*u).toFixed(2)+"px";x.globalAlpha=.85;x.fillText(X.who,W/2,Lo.base+Lo.wy);x.restore()}
+  if(Lo.rows){x.save();x.font=`400 ${34*u}px Inter, sans-serif`;x.globalAlpha=.85;const two=X.leg.length>6,cw=two?(W-2*Lo.box.x)/2:0;
+    X.leg.forEach((l,i)=>{const col=two&&i>=Lo.rows?1:0,row=col?i-Lo.rows:i;let t=l;const mw=two?cw-60*u:W*.8;while(x.measureText(t).width>mw&&t.length>4)t=t.slice(0,-2);if(t!==l)t=t.trimEnd()+"…";
+      if(two){x.textAlign="left";x.fillText(t,Lo.box.x+col*cw+30*u,Lo.base+Lo.ly+row*58*u)}else x.fillText(t,W/2,Lo.base+Lo.ly+row*58*u)});x.restore()}
+}
+
+// ---------- aperçu ----------
+function draw(){const r=pv.getBoundingClientRect();if(!r.width)return;const d=Math.min(window.devicePixelRatio||1,2),W=Math.round(r.width*d),H=Math.round(r.height*d);
+  if(pv.width!==W||pv.height!==H){pv.width=W;pv.height=H}drawPoster(pv.getContext("2d"),W,H);poster.style.background=PAL[S.pal].bg}
+let dT;const redraw=()=>{save();clearTimeout(dT);dT=setTimeout(()=>requestAnimationFrame(draw),90)};
+
+// ---------- saisie des moments ----------
+const EL=e=>e<=-60?"Très triste":e<=-20?"Triste":e<20?"Neutre":e<60?"Joyeux":"Très joyeux";
+const IL=["","Petit moment","Compte un peu","Important","Très important","Immense"];
+function evRow(v,i){
+  const li=document.createElement("li");li.className="ev";li.dataset.i=i;
+  li.innerHTML=`<div class="top"><span class="num"></span><input class="t" maxlength="60" placeholder="Ce qui s'est passé" aria-label="Titre du moment"></div>
+<div class="row"><label>Date<input class="d" type="date" min="1900-01-01" max="2100-12-31"></label>
+<div class="per"><label class="inl"><input type="checkbox" class="p">Période</label><input class="d2" type="date" aria-label="Fin de la période" min="1900-01-01" max="2100-12-31"></div></div>
+<label><span class="lbl"><span>Émotion</span><span class="val ev-e"></span></span><input class="e" type="range" min="-100" max="100" step="5"></label>
+<div class="ends"><span>Triste</span><span>Joyeux</span></div>
+<label><span class="lbl"><span>Importance</span><span class="val ev-m"></span></span><input class="m" type="range" min="1" max="5" step="1"></label>
+<button type="button" class="del">Retirer ce moment</button>`;
+  const q=s=>li.querySelector(s);q(".t").value=v.t||"";q(".d").value=v.d||"";q(".e").value=v.e??0;q(".m").value=v.m??3;
+  q(".p").checked=!!v.d2;q(".d2").value=v.d2||"";q(".d2").disabled=!v.d2;q(".ev-e").textContent=EL(+q(".e").value);q(".ev-m").textContent=IL[+q(".m").value];
+  return li;
+}
+function renderEvs(){const ol=$("evs");ol.innerHTML="";S.ev.forEach((v,i)=>ol.appendChild(evRow(v,i)));numbers()}
+function numbers(){const E=events(),byI=Object.fromEntries(E.list.map(v=>[v.i,v.n]));document.querySelectorAll("#evs .ev").forEach(li=>{li.querySelector(".num").textContent=byI[li.dataset.i]||"–"})}
+$("evs").addEventListener("input",e=>{const li=e.target.closest(".ev");if(!li)return;const v=S.ev[+li.dataset.i],c=e.target.classList;
+  if(c.contains("t"))v.t=e.target.value;else if(c.contains("d")){v.d=e.target.value;numbers()}else if(c.contains("d2"))v.d2=e.target.value;
+  else if(c.contains("e")){v.e=+e.target.value;li.querySelector(".ev-e").textContent=EL(v.e)}else if(c.contains("m")){v.m=+e.target.value;li.querySelector(".ev-m").textContent=IL[v.m]}
+  else if(c.contains("p")){const d2=li.querySelector(".d2");d2.disabled=!e.target.checked;if(e.target.checked){if(!d2.value&&v.d){const y=+v.d.slice(0,4)+1;d2.value=y+v.d.slice(4)}v.d2=d2.value}else delete v.d2}
+  redraw()});
+$("evs").addEventListener("change",e=>{if(e.target.classList.contains("d")||e.target.classList.contains("d2"))redraw()});
+$("evs").addEventListener("click",e=>{if(!e.target.classList.contains("del"))return;const i=+e.target.closest(".ev").dataset.i;S.ev.splice(i,1);renderEvs();redraw()});
+$("add").addEventListener("click",()=>{const t=new Date(),d=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;
+  S.ev.push({d,t:"",e:0,m:3});renderEvs();redraw();const last=$("evs").lastElementChild;last.scrollIntoView({block:"nearest"});last.querySelector(".t").focus()});
+
+// ---------- réglages ----------
+["title","who","birth","until"].forEach(k=>{$(k).value=S[k]||"";$(k).addEventListener("input",()=>{S[k]=$(k).value;if(k==="birth"||k==="until")numbers();redraw()})});
+const pressed=()=>{document.querySelectorAll("#comps button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===S.comp));document.querySelectorAll("#pals button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===S.pal))};
+document.querySelectorAll("#comps button").forEach(b=>b.addEventListener("click",()=>{S.comp=b.dataset.c;pressed();redraw()}));
+document.querySelectorAll("#pals button").forEach(b=>b.addEventListener("click",()=>{S.pal=b.dataset.p;pressed();redraw()}));
+const brv=()=>$("brv").textContent=(+S.brush).toFixed(1).replace(".",",");
+$("brush").value=S.brush;$("brush").addEventListener("input",()=>{S.brush=+$("brush").value;brv();redraw()});
+["paper","marks","ttitle","twho","legend"].forEach(k=>{const el=$("o-"+k);el.checked=!!S.o[k];el.addEventListener("change",()=>{S.o[k]=el.checked;redraw()})});
+{const DS=[...document.querySelectorAll("aside details")];let st=null;try{st=JSON.parse(localStorage.getItem("cdv-open")||"null")}catch(e){}
+ if(Array.isArray(st)&&st.length===DS.length)DS.forEach((d,i)=>d.open=!!st[i]);else if(matchMedia("(max-width:860px)").matches)DS.forEach((d,i)=>{if(i!==1)d.open=false});
+ DS.forEach(d=>d.addEventListener("toggle",()=>{try{localStorage.setItem("cdv-open",JSON.stringify(DS.map(x=>x.open)))}catch(e){}}))}
+
+// ---------- formats ----------
+const GROUPS=[
+ ["Cadres photo",[[10,15],[13,18],[15,20],[18,24],[20,25],[20,30],[24,30],[30,40],[30,45],[40,50],[40,60],[50,70],[60,80],[70,100]]],
+ ["Formats papier",[["A5",14.8,21],["A4",21,29.7],["A3",29.7,42],["A2",42,59.4],["A1",59.4,84.1]]],
+ ["Carrés",[[20,20],[30,30],[40,40],[50,50]]]];
+const FMT={},cmTxt=v=>String(v).replace(".",",");
+GROUPS.forEach(([,l])=>l.forEach(f=>{const [n,w,h]=f.length===3?f:[cmTxt(f[0])+"×"+cmTxt(f[1])+" cm",f[0],f[1]];
+  const dpi=Math.min(300,Math.sqrt(15.5e6/((w/2.54)*(h/2.54))));
+  FMT[n]={name:n,cm:[w,h],pt:[w/2.54*72,h/2.54*72],px:[Math.round(w/2.54*dpi),Math.round(h/2.54*dpi)],dpi:Math.round(dpi)}}));
+$("fmt").innerHTML=GROUPS.map(([g,l])=>`<optgroup label="${g}">`+l.map(f=>{const n=f.length===3?f[0]:cmTxt(f[0])+"×"+cmTxt(f[1])+" cm",F=FMT[n];
+  return `<option value="${n}">${f.length===3?n+" ("+cmTxt(F.cm[0])+"×"+cmTxt(F.cm[1])+" cm)":n}</option>`}).join("")+"</optgroup>").join("");
+let fmt="A4";try{const v=localStorage.getItem("cdv-fmt");if(v&&FMT[v])fmt=v}catch(e){}
+$("fmt").value=fmt;
+const aspect=()=>{const [w,h]=FMT[fmt].px;poster.style.setProperty("--ar",(w/h).toFixed(5))};
+$("fmt").addEventListener("change",()=>{fmt=$("fmt").value;try{localStorage.setItem("cdv-fmt",fmt)}catch(e){}aspect();requestAnimationFrame(draw)});
+aspect();new ResizeObserver(()=>draw()).observe(pv);
+
+// ---------- export ----------
+function pdfFromJpeg(jpg,w,h,pw,ph){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const add=p=>{const b=typeof p==="string"?enc.encode(p):p;parts.push(b);len+=b.length};
+  const obj=(n,body)=>{offs[n]=len;add(`${n} 0 obj\n`);body();add("\nendobj\n")};
+  add("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  const content=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+  obj(1,()=>add("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2,()=>add("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+  obj(3,()=>add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`));
+  obj(4,()=>{add(`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);add(jpg);add("\nendstream")});
+  obj(5,()=>add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
+  const xref=len;
+  add(`xref\n0 6\n0000000000 65535 f \n`+[1,2,3,4,5].map(n=>String(offs[n]).padStart(10,"0")+" 00000 n \n").join(""));
+  add(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts,{type:"application/pdf"});
+}
+async function build(kind){
+  await new Promise(r=>setTimeout(r,30));
+  if(kind==="vis"){const Wv=3000,c=document.createElement("canvas");c.width=Wv;c.height=S.comp==="spiral"?Wv:Math.round(Wv*.62);const x=c.getContext("2d"),u=Wv/2480*1.05;
+    x.fillStyle=PAL[S.pal].bg;x.fillRect(0,0,c.width,c.height);const m=Wv*.06;paint(x,{x:m,y:m,w:c.width-2*m,h:c.height-2*m},u,{});if(S.o.paper)paper(x,c.width,c.height,u);
+    return new Promise(r=>c.toBlob(r,"image/png"))}
+  const [W,H]=FMT[fmt].px,cv=document.createElement("canvas");cv.width=W;cv.height=H;drawPoster(cv.getContext("2d"),W,H);
+  if(kind==="png")return new Promise(r=>cv.toBlob(r,"image/png"));
+  const jb=await new Promise(r=>cv.toBlob(r,"image/jpeg",.95));
+  return pdfFromJpeg(new Uint8Array(await jb.arrayBuffer()),W,H,FMT[fmt].pt[0],FMT[fmt].pt[1]);
+}
+let dl=null;
+async function doExport(kind){
+  const btns=[$("dl"),$("dlpng"),$("dlvis")];btns.forEach(b=>b.disabled=true);
+  $("dlnote").textContent=kind==="vis"?"Préparation du tableau seul (3000 px de large)…":`Préparation de l'affiche ${fmt} (${FMT[fmt].px[0]}×${FMT[fmt].px[1]} px, ${FMT[fmt].dpi} dpi)…`;
+  try{
+    const blob=await build(kind),slug=(S.title||"oeuvre").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"oeuvre";
+    const name=kind==="vis"?`oeuvre-${slug}-tableau.png`:`oeuvre-${slug}-${fmt.replace(/[ ×,]+/g,"x").replace(/x?cm$/,"cm")}.${kind}`;
+    if(dl)await dl.save({filename:name,data:blob});
+    else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+    $("dlnote").textContent=`Fichier enregistré (${(blob.size/1048576).toFixed(1)} Mo).`;
+  }catch(e){$("dlnote").textContent=e&&e.code==="declined"?"Téléchargement annulé.":"Le téléchargement n'a pas abouti"+(e&&e.message?" : "+e.message:".")}
+  btns.forEach(b=>b.disabled=false);
+}
+$("dl").addEventListener("click",()=>doExport("pdf"));
+$("dlpng").addEventListener("click",()=>doExport("png"));
+$("dlvis").addEventListener("click",()=>doExport("vis"));
+if(window.claude&&window.claude.use){window.claude.use("downloads").then(d=>{dl=d}).catch(()=>{})}
+window.cdvBuild=build;
+
+// ---------- démarrage ----------
+pressed();brv();renderEvs();
+Promise.all(["400 40px Marcellus","500 40px Inter","600 40px Inter"].map(f=>document.fonts?document.fonts.load(f).catch(()=>{}):0)).then(draw);
+}
+</script>
+</body>
+</html>
