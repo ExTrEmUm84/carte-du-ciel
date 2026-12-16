@@ -57,16 +57,17 @@ legend{font-size:14px;color:var(--mute);margin-bottom:4px}
 button:disabled{opacity:.5;cursor:wait}
 .search{position:relative;display:grid;gap:4px}
 .search label{display:block}
-#sugg{position:absolute;left:0;right:0;top:100%;z-index:5;background:#0a1020;border:1px solid var(--line);border-radius:8px;margin:4px 0 0;padding:4px;list-style:none;max-height:340px;overflow:auto;box-shadow:0 12px 30px #0009}
-#sugg li{padding:9px 12px;border-radius:6px;cursor:pointer;min-height:44px;display:flex;justify-content:space-between;gap:10px;align-items:center}
-#sugg li[aria-selected=true],#sugg li:hover{background:#18233d}
-#sugg small{color:var(--mute);white-space:nowrap}
-#sugg .none{cursor:default;color:var(--mute)}
-#chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
-#chips li{display:flex;align-items:center;gap:4px;background:#18233d;border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 14px;font-size:15px}
-#chips button{width:36px;min-height:36px;height:36px;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;color:var(--mute);font-size:20px;line-height:1}
-#chips button:hover{color:var(--ink);background:#24304a}
+.sugg{position:absolute;left:0;right:0;top:100%;z-index:5;background:#0a1020;border:1px solid var(--line);border-radius:8px;margin:4px 0 0;padding:4px;list-style:none;max-height:340px;overflow:auto;box-shadow:0 12px 30px #0009}
+.sugg li{padding:9px 12px;border-radius:6px;cursor:pointer;min-height:44px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.sugg li[aria-selected=true],.sugg li:hover{background:#18233d}
+.sugg small{color:var(--mute);white-space:nowrap}
+.sugg .none{cursor:default;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.chips li{display:flex;align-items:center;gap:4px;background:#18233d;border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 14px;font-size:15px}
+.chips button{width:36px;min-height:36px;height:36px;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;color:var(--mute);font-size:20px;line-height:1}
+.chips button:hover{color:var(--ink);background:#24304a}
 #chips:empty::before{content:"Aucun pays pour l'instant.";color:var(--mute);font-size:14px}
+#vchips:empty{display:none}
 footer{color:var(--mute);font-size:13px;padding:0 max(5vw,16px) 32px;max-width:1240px;margin:0 auto}
 footer a{color:var(--mute)}
 @media(max-width:820px){
@@ -107,8 +108,12 @@ footer a{color:var(--mute)}
 <details open><summary>Pays d'origine</summary><div class="grp">
 <div class="search"><label for="q">Ajouter un pays</label>
 <input id="q" type="search" placeholder="Ex. Maroc, Portugal, Martinique" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg">
-<ul id="sugg" role="listbox" hidden></ul></div>
-<ul id="chips" aria-label="Pays choisis"></ul>
+<ul id="sugg" class="sugg" role="listbox" hidden></ul></div>
+<ul id="chips" class="chips" aria-label="Pays choisis"></ul>
+<div class="search"><label for="vq">Ajouter une ville</label>
+<input id="vq" type="search" placeholder="Une ville des pays choisis" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="vsugg">
+<ul id="vsugg" class="sugg" role="listbox" hidden></ul></div>
+<ul id="vchips" class="chips" aria-label="Villes affichées"></ul>
 <fieldset><legend>Assemblage</legend>
 <div class="seg" id="modes">
 <button type="button" data-m="fuse" aria-pressed="true">Continent fusionné</button>
@@ -141,6 +146,9 @@ footer a{color:var(--mute)}
 <label><input type="checkbox" id="o-borders" checked>Frontières</label>
 <label><input type="checkbox" id="o-ripples" checked>Lignes d'eau</label>
 <label><input type="checkbox" id="o-compass" checked>Rose des vents</label>
+<label><input type="checkbox" id="o-fine">Côtes détaillées</label>
+<label><input type="checkbox" id="o-admin">Découpage (régions, provinces)</label>
+<label><input type="checkbox" id="o-caps">Capitales</label>
 </div></fieldset>
 <fieldset><legend>Texte sous la carte</legend>
 <div class="checks">
@@ -166,7 +174,7 @@ footer a{color:var(--mute)}
 </fieldset>
 </aside>
 </main>
-<footer>Contours des pays : <a href="https://www.naturalearthdata.com/">Natural Earth</a> (domaine public). Les frontières sont celles de Natural Earth et peuvent différer des positions officielles. Une remarque ? <a href="./#contact">Laissez-moi un message</a>.</footer>
+<footer>Contours et découpages : <a href="https://www.naturalearthdata.com/">Natural Earth</a> (domaine public). Villes : <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0) et <a href="https://geo.api.gouv.fr">geo.api.gouv.fr</a>. Les frontières sont celles de Natural Earth et peuvent différer des positions officielles. Une remarque ? <a href="./#contact">Laissez-moi un message</a>.</footer>
 
 <script src="lib/d3v7.min.js"></script>
 <script>
@@ -182,11 +190,11 @@ const PAL={
  ocean:{sea:"#dce9ed",land:"#f7f3e8",coast:"#24485c",border:"#5f7f90",name:"#24485c",ink:"#24485c",frame:"#24485c"},
  encre:{sea:"#ffffff",land:"#ffffff",coast:"#141821",border:"#141821",name:"#141821",ink:"#141821",frame:"#141821"}};
 const COLS=[["sea","Mer et fond"],["land","Terre"],["coast","Côtes"],["border","Frontières"],["name","Noms des pays"],["ink","Texte"],["frame","Cadre"]];
-const OPTS=["names","borders","ripples","compass","ttitle","tlist","quote","sig"];
-const S={sel:["FR","MA","IT"],mode:"fuse",t:85,seed:0,moves:{},style:"parchemin",cols:{...PAL.parchemin},title:"Nos origines",lw:1.6,bw:6,quote:"",signame:"",
-  o:{names:true,borders:true,ripples:true,compass:true,ttitle:true,tlist:true,quote:false,sig:false}};
+const OPTS=["names","borders","ripples","compass","fine","admin","caps","ttitle","tlist","quote","sig"];
+const S={cities:[],sel:["FR","MA","IT"],mode:"fuse",t:85,seed:0,moves:{},style:"parchemin",cols:{...PAL.parchemin},title:"Nos origines",lw:1.6,bw:6,quote:"",signame:"",
+  o:{names:true,borders:true,ripples:true,compass:true,fine:false,admin:false,caps:false,ttitle:true,tlist:true,quote:false,sig:false}};
 try{const s=JSON.parse(localStorage.getItem("cdo")||"null");if(s){for(const k in S)if(s[k]!=null&&k!=="o"&&k!=="cols")S[k]=s[k];Object.assign(S.o,s.o||{});Object.assign(S.cols,s.cols||{})}}catch(e){}
-if(!Array.isArray(S.sel))S.sel=[];
+if(!Array.isArray(S.sel))S.sel=[];if(!Array.isArray(S.cities))S.cities=[];
 const save=()=>{try{localStorage.setItem("cdo",JSON.stringify(S))}catch(e){}};
 let SIG=[];try{SIG=JSON.parse(localStorage.getItem("cdc-sig")||"[]")}catch(e){}
 
@@ -194,14 +202,14 @@ let SIG=[];try{SIG=JSON.parse(localStorage.getItem("cdc-sig")||"[]")}catch(e){}
 let IDX=[],BY={};const CACHE={};
 function ringAC(r){let a=0,x=0,y=0;for(let i=0,n=r.length;i<n;i++){const p=r[i],q=r[(i+1)%n],f=p[0]*q[1]-q[0]*p[1];a+=f;x+=(p[0]+q[0])*f;y+=(p[1]+q[1])*f}a/=2;return a?[a,x/(6*a),y/(6*a)]:[0,r[0][0],r[0][1]]}
 async function getC(code){
-  if(CACHE[code])return CACHE[code];
-  const r=await fetch("data/pays/"+code+".json");if(!r.ok)throw new Error("pays introuvable : "+code);
+  const key=(S.o.fine?"pays-fin/":"pays/")+code;if(CACHE[key])return CACHE[key];
+  const r=await fetch("data/"+key+".json");if(!r.ok)throw new Error("pays introuvable : "+code);
   const coords=await r.json(),c=d3.geoCentroid({type:"MultiPolygon",coordinates:coords});
   const pr=d3.geoAzimuthalEqualArea().rotate([-c[0],-c[1]]).scale(1).translate([0,0]);
   let polys=coords.map(p=>p.map(r=>r.map(pt=>pr(pt))));
   let A=0,cx=0,cy=0;polys.forEach(p=>p.forEach((r,j)=>{const [a,x,y]=ringAC(r),w=Math.abs(a)*(j?-1:1);A+=w;cx+=w*x;cy+=w*y}));
   cx/=A;cy/=A;polys=polys.map(p=>p.map(r=>r.map(q=>[q[0]-cx,q[1]-cy])));
-  return CACHE[code]={code,polys,A};
+  return CACHE[key]={code,polys,A,proj:ll=>{const q=pr(ll);return[q[0]-cx,q[1]-cy]}};
 }
 function rng(seed){let s=(seed*2654435761)>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
 function pathOf(polys,dx,dy,P){P=P||new Path2D();polys.forEach(p=>p.forEach(r=>{r.forEach((q,i)=>i?P.lineTo(q[0]+dx,q[1]+dy):P.moveTo(q[0]+dx,q[1]+dy));P.closePath()}));return P}
@@ -218,7 +226,7 @@ function maskOf(polys,cs,gap){
 // placement : chaque pays vient se coller au plus près du groupe déjà posé
 function placeAll(items,t,seed,mode){
   const lg=items.reduce((s,c)=>s+Math.log(c.A),0)/items.length,Ag=Math.exp(lg);
-  const sh=items.map(c=>{const s=Math.pow(Ag/c.A,t/2)*100/Math.sqrt(Ag);return{code:c.code,polys:c.polys.map(p=>p.map(r=>r.map(q=>[q[0]*s,q[1]*s]))),A:c.A*s*s}});
+  const sh=items.map(c=>{const s=Math.pow(Ag/c.A,t/2)*100/Math.sqrt(Ag);return{code:c.code,polys:c.polys.map(p=>p.map(r=>r.map(q=>[q[0]*s,q[1]*s]))),A:c.A*s*s,s,base:c}});
   const order=sh.map((_,i)=>i);
   if(seed){const R=rng(seed);for(let i=order.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}
   const As=sh.map(s=>s.A),cs=Math.max(Math.sqrt(Math.min(...As))/9,Math.sqrt(Math.max(...As))/110,.4);
@@ -236,7 +244,7 @@ function placeAll(items,t,seed,mode){
         for(let r=0;r<G;r++){if(best&&r>=best[2])break;const px=Math.round(cx+ux*r),py=Math.round(cy+uy*r);if(!hit(m,px,py)){best=[px,py,r];break}}}
       if(!best)best=[G>>1,G>>1,0]}
     stamp(m,best[0],best[1],1);pos[i]=best;ws+=m.n;mx+=best[0]*m.n;my+=best[1]*m.n});
-  return sh.map((s,i)=>({code:s.code,polys:s.polys,A:s.A,x:(pos[i][0]-G/2)*cs,y:(pos[i][1]-G/2)*cs}));
+  return sh.map((s,i)=>({code:s.code,polys:s.polys,A:s.A,s:s.s,base:s.base,x:(pos[i][0]-G/2)*cs,y:(pos[i][1]-G/2)*cs}));
 }
 // distance euclidienne exacte (Felzenszwalb) : distance de chaque cellule à la plus proche cellule « vraie »
 function edt(feat,w,h){
@@ -249,7 +257,13 @@ function edt(feat,w,h){
   for(let y=0;y<h;y++){for(let x=0;x<w;x++)f[x]=d[y*w+x];pass(w);for(let x=0;x<w;x++)d[y*w+x]=Math.sqrt(o[x])}
   return d;
 }
-const RIP=4.2,NRIP=4,WELD=6.5;
+const RIP=4.2,NRIP=4,WELD=6.5,ADM={},VIL={},VILK={};
+const getJ=(m,dir,c)=>m[c]?Promise.resolve(m[c]):fetch("data/"+dir+"/"+c+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>m[c]=a).catch(()=>[]);
+function extrasNeeded(){const P=[];S.sel.forEach(c=>{if(S.o.admin)P.push(getJ(ADM,"decoupage",c));if(S.o.caps||S.cities.some(v=>v.c===c))P.push(getJ(VIL,"villes",c))});return Promise.all(P)}
+function admOf(it){if(it._adm)return it._adm;const Lr=ADM[it.code];if(!Lr)return null;const pj=it.base.proj,s=it.s;return it._adm=Lr.map(l=>l.map(ll=>{const q=pj(ll);return[q[0]*s,q[1]*s]}))}
+function cityList(){const out=[],seen=new Set();
+  S.sel.forEach(c=>{if(S.o.caps&&VIL[c]){const e=VIL[c].find(v=>v[3]);if(e){out.push({c,n:e[0],lo:e[1],la:e[2],cap:1});seen.add(c+"|"+e[0])}}});
+  S.cities.forEach(v=>{if(S.sel.includes(v.c)&&!seen.has(v.c+"|"+v.n)){seen.add(v.c+"|"+v.n);out.push(v)}});return out}
 function mv(it){const m=S.moves[it.code];return m?[it.x+m[0],it.y+m[1]]:[it.x,it.y]}
 function fields(L,res,mode){
   let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;
@@ -313,17 +327,42 @@ function drawMap(x,box,L,G,u,opt){
   const cols=S.mode==="puzzle"?tints(L.length,C.land):null;
   if(G.coast){x.fillStyle=C.land;x.fill(ringsPath(G.coast),"evenodd")}
   L.forEach((it,i)=>{const [dx,dy]=mv(it);x.fillStyle=cols?cols[i]:C.land;x.fill(pathOf(it.polys,dx,dy),"evenodd")});
+  if(S.o.admin){x.strokeStyle=C.border;x.lineCap="round";L.forEach(it=>{const a=admOf(it);if(!a||!a.length)return;const [dx,dy]=mv(it);
+    x.save();x.clip(pathOf(it.polys,dx,dy),"evenodd");x.globalAlpha=.8;x.lineWidth=lwp*.42/k;x.setLineDash([.001,lwp*.75/k]);
+    const P=new Path2D();a.forEach(l=>l.forEach((q,i)=>i?P.lineTo(q[0]+dx,q[1]+dy):P.moveTo(q[0]+dx,q[1]+dy)));x.stroke(P);x.restore()});x.setLineDash([])}
   if(G.inner&&S.o.borders){x.strokeStyle=C.border;x.lineWidth=lwp*.55/k;x.setLineDash([lwp*1.9/k,lwp*1.5/k]);
     const P=new Path2D();G.inner.forEach(run=>run.forEach((q,i)=>i?P.lineTo(q[0],q[1]):P.moveTo(q[0],q[1])));x.stroke(P);x.setLineDash([])}
   x.strokeStyle=C.coast;
   if(G.coast){x.lineWidth=lwp/k;x.stroke(ringsPath(G.coast))}
   else{x.lineWidth=lwp*.8/k;L.forEach(it=>{const [dx,dy]=mv(it);x.stroke(pathOf(it.polys,dx,dy))})}
   x.restore();
+  // villes d'abord (positions imposées), puis noms des pays placés là où ils gênent le moins
+  const rects=[],ov=r=>rects.reduce((t,o)=>t+Math.max(0,Math.min(r[2],o[2])-Math.max(r[0],o[0]))*Math.max(0,Math.min(r[3],o[3])-Math.max(r[1],o[1])),0);
+  const cl=cityList(),byC=Object.fromEntries(L.map((it,i)=>[it.code,[it,i]])),cfs=34*u,cr=Math.max(lwp*1.15,5*u);
+  x.save();x.font=`500 ${cfs}px Inter, sans-serif`;
+  const pts=cl.map(v=>{const [it,i]=byC[v.c],q=it.base.proj([v.lo,v.la]),[dx,dy]=mv(it);return{v,i,px:V.ox+(q[0]*it.s+dx)*k,py:V.oy+(q[1]*it.s+dy)*k}});
+  pts.forEach(p=>rects.push([p.px-cr*1.6,p.py-cr*1.6,p.px+cr*1.6,p.py+cr*1.6]));
+  pts.forEach(p=>{const tw=x.measureText(p.v.n).width,g=cr*2.1,h=cfs*.62;
+    const cand=[[p.px+g,p.py,"left"],[p.px-g,p.py,"right"],[p.px,p.py-g-h*.4,"center"],[p.px,p.py+g+h*.4,"center"]];
+    const rc=([cx,cy,al])=>{const x0=al==="left"?cx:al==="right"?cx-tw:cx-tw/2;return[x0,cy-h,x0+tw,cy+h]};
+    let best=cand[0],bo=Infinity;cand.forEach(c=>{const o=ov(rc(c));if(o<bo-.5){bo=o;best=c}});p.lab=best;rects.push(rc(best))});
+  x.restore();
   if(S.o.names){x.save();x.fillStyle=C.name;x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";
-    L.forEach((it,i)=>{const lb=it.lb||(it.lb=labelOf(it)),[dx,dy]=mv(it),px=V.ox+(lb.lx+dx)*k,py=V.oy+(lb.ly+dy)*k,f=fitName(x,opt.names[it.code]||it.code,lb.r*k,u);
+    L.forEach((it,i)=>{const lb=it.lb||(it.lb=labelOf(it)),[dx,dy]=mv(it),px0=V.ox+(lb.lx+dx)*k,py0=V.oy+(lb.ly+dy)*k,rp=lb.r*k,f=fitName(x,opt.names[it.code]||it.code,rp,u);
       x.font=`400 ${f.fs}px Marcellus, Georgia, serif`;if("letterSpacing"in x)x.letterSpacing=(f.fs*.1).toFixed(1)+"px";
+      const ws=f.lines.map(l=>x.measureText(l).width),hh=f.lines.length*f.fs*1.15;
+      const box=(px,py)=>{const w=Math.max(...ws);return[px-w/2,py-hh/2,px+w/2,py+hh/2]};
+      let bp=[px0,py0],bo=ov(box(px0,py0));
+      if(bo>0)[[0,-.55],[0,.55],[-.45,0],[.45,0],[0,-.9],[0,.9]].forEach(([ax,ay])=>{const q=[px0+ax*rp*1.4,py0+ay*rp];const o=ov(box(...q));if(o<bo){bo=o;bp=q}});
+      rects.push(box(...bp));
       x.strokeStyle=cols?cols[i]:C.land;x.lineWidth=f.fs*.22;
-      f.lines.forEach((l,j)=>{const yy=py+(j-(f.lines.length-1)/2)*f.fs*1.15;x.strokeText(l,px,yy);x.fillText(l,px,yy)})});
+      f.lines.forEach((l,j)=>{const yy=bp[1]+(j-(f.lines.length-1)/2)*f.fs*1.15;x.strokeText(l,bp[0],yy);x.fillText(l,bp[0],yy)})});
+    x.restore()}
+  if(pts.length){x.save();x.font=`500 ${cfs}px Inter, sans-serif`;x.textBaseline="middle";x.lineJoin="round";const r=cr;
+    pts.forEach(p=>{x.fillStyle=C.coast;x.strokeStyle=cols?cols[p.i]:C.land;x.lineWidth=r*.7;
+      if(p.v.cap){x.beginPath();x.arc(p.px,p.py,r*1.55,0,Math.PI*2);x.fill();x.beginPath();x.arc(p.px,p.py,r*.95,0,Math.PI*2);x.fillStyle=cols?cols[p.i]:C.land;x.fill();x.beginPath();x.arc(p.px,p.py,r*.55,0,Math.PI*2);x.fillStyle=C.coast;x.fill()}
+      else{x.beginPath();x.arc(p.px,p.py,r,0,Math.PI*2);x.stroke();x.fill()}});
+    pts.forEach(p=>{const c=p.lab;x.textAlign=c[2];x.strokeStyle=cols?cols[p.i]:C.land;x.lineWidth=cfs*.28;x.strokeText(p.v.n,c[0],c[1]);x.fillStyle=C.name;x.fillText(p.v.n,c[0],c[1])});
     x.restore()}
   if(S.o.compass&&!opt.noCompass)compass(x,box,u,lwp);
   return V;
@@ -382,14 +421,15 @@ function drawPoster(x,W,H,L,G,opt){
 let LAY=null,GEO=null,lkey="",VIEW=null,drag=null;
 const NAMES=()=>Object.fromEntries(S.sel.map(c=>[c,BY[c]?BY[c].n:c]));
 async function relayout(){
-  const key=JSON.stringify([S.sel,S.t,S.seed,S.mode]);
+  const key=JSON.stringify([S.sel,S.t,S.seed,S.mode,S.o.fine]);
   if(key!==lkey){
     if(!S.sel.length){LAY=[];GEO=null;lkey=key;draw();return}
     status.textContent="Assemblage…";
     let items;try{items=await Promise.all(S.sel.map(getC))}catch(e){status.textContent="Un pays n'a pas pu se charger.";return}
-    if(key!==JSON.stringify([S.sel,S.t,S.seed,S.mode]))return;
+    if(key!==JSON.stringify([S.sel,S.t,S.seed,S.mode,S.o.fine]))return;
     LAY=placeAll(items,S.t/100,S.seed,S.mode);lkey=key;
   }
+  await extrasNeeded();
   GEO=LAY.length?fields(LAY,700,S.mode):null;draw();status.textContent=LAY.length?"":"Ajoutez au moins un pays.";
 }
 function draw(){
@@ -432,12 +472,40 @@ function mark(i){const li=[...sug.querySelectorAll("[role=option]")];if(!li.leng
 function add(c){if(S.sel.length>=12){status.textContent="Douze pays au maximum.";return}if(!S.sel.includes(c))S.sel.push(c);q.value="";sug.hidden=true;q.setAttribute("aria-expanded","false");chips();redo()}
 function chips(){const ul=$("chips");ul.innerHTML="";S.sel.forEach(c=>{const li=document.createElement("li"),s=document.createElement("span"),b=document.createElement("button");
   s.textContent=BY[c]?BY[c].n:c;b.type="button";b.textContent="×";b.setAttribute("aria-label","Retirer "+s.textContent);
-  b.addEventListener("click",()=>{S.sel=S.sel.filter(x=>x!==c);delete S.moves[c];chips();redo()});li.append(s,b);ul.appendChild(li)})}
+  b.addEventListener("click",()=>{S.sel=S.sel.filter(x=>x!==c);S.cities=S.cities.filter(v=>v.c!==c);delete S.moves[c];chips();vchips();redo()});li.append(s,b);ul.appendChild(li)})}
 q.addEventListener("input",()=>{hits=find(q.value);showSug()});
 q.addEventListener("keydown",e=>{if(sug.hidden)return;
   if(e.key==="ArrowDown"){e.preventDefault();mark(sel+1)}else if(e.key==="ArrowUp"){e.preventDefault();mark(sel-1)}
   else if(e.key==="Enter"){e.preventDefault();const c=hits[sel<0?0:sel];if(c)add(c.c)}else if(e.key==="Escape"){sug.hidden=true;q.setAttribute("aria-expanded","false")}});
 q.addEventListener("blur",()=>setTimeout(()=>{sug.hidden=true;q.setAttribute("aria-expanded","false")},150));
+
+// ---------- choix des villes ----------
+const vq=$("vq"),vsug=$("vsugg");let vhits=[],vsel=-1;
+const loadV=()=>Promise.all(S.sel.map(c=>getJ(VIL,"villes",c).then(a=>{if(!VILK[c])VILK[c]=a.map(e=>norm(e[0]))})));
+function vfind(v){const t=norm(v);if(!t)return[];const e0=[],a=[],b=[];
+  for(const c of S.sel){const A=VIL[c],K=VILK[c];if(!A||!K)continue;let na=0,nb=0,ne=0;
+    for(let i=0;i<A.length;i++){const k=K[i];if(k===t){if(ne++<6)e0.push([c,A[i]])}else if(k.startsWith(t)){if(na++<8)a.push([c,A[i]])}else if(nb<4&&k.includes(" "+t)){nb++;b.push([c,A[i]])}}}
+  return e0.concat(a,b).filter(([c,e])=>!S.cities.some(v=>v.c===c&&v.n===e[0]&&v.lo===e[1])).slice(0,8)}
+function vshow(){vsug.innerHTML="";vsel=-1;
+  if(!vq.value.trim()){vsug.hidden=true;vq.setAttribute("aria-expanded","false");return}
+  if(!vhits.length){const li=document.createElement("li");li.className="none";li.textContent=S.sel.length?"Aucune ville trouvée dans les pays choisis":"Choisissez d'abord un pays";vsug.appendChild(li)}
+  vhits.forEach(([c,e],i)=>{const li=document.createElement("li");li.setAttribute("role","option");li.id="v"+i;const n=document.createElement("span");n.textContent=e[0];
+    const m=document.createElement("small");m.textContent=(e[4]?e[4]+" · ":"")+(BY[c]?BY[c].n:c);li.append(n,m);
+    li.addEventListener("mousedown",ev=>{ev.preventDefault();vadd(c,e)});vsug.appendChild(li)});
+  vsug.hidden=false;vq.setAttribute("aria-expanded","true")}
+function vmark(i){const li=[...vsug.querySelectorAll("[role=option]")];if(!li.length)return;vsel=(i+li.length)%li.length;
+  li.forEach((x,j)=>x.setAttribute("aria-selected",j===vsel));li[vsel].scrollIntoView({block:"nearest"});vq.setAttribute("aria-activedescendant",li[vsel].id)}
+function vadd(c,e){if(S.cities.length>=40){status.textContent="Quarante villes au maximum.";return}
+  S.cities.push({c,n:e[0],lo:e[1],la:e[2],cap:e[3]?1:0});vq.value="";vsug.hidden=true;vq.setAttribute("aria-expanded","false");vchips();redo()}
+function vchips(){const ul=$("vchips");ul.innerHTML="";S.cities.forEach((v,i)=>{const li=document.createElement("li"),s=document.createElement("span"),b=document.createElement("button");
+  s.textContent=v.n;b.type="button";b.textContent="×";b.setAttribute("aria-label","Retirer "+v.n);
+  b.addEventListener("click",()=>{S.cities.splice(i,1);vchips();redo()});li.append(s,b);ul.appendChild(li)})}
+vq.addEventListener("focus",()=>{loadV()});
+vq.addEventListener("input",()=>{const run=()=>{vhits=vfind(vq.value);vshow()};run();loadV().then(run)});
+vq.addEventListener("keydown",e=>{if(vsug.hidden)return;
+  if(e.key==="ArrowDown"){e.preventDefault();vmark(vsel+1)}else if(e.key==="ArrowUp"){e.preventDefault();vmark(vsel-1)}
+  else if(e.key==="Enter"){e.preventDefault();const h=vhits[vsel<0?0:vsel];if(h)vadd(h[0],h[1])}else if(e.key==="Escape"){vsug.hidden=true;vq.setAttribute("aria-expanded","false")}});
+vq.addEventListener("blur",()=>setTimeout(()=>{vsug.hidden=true;vq.setAttribute("aria-expanded","false")},150));
 
 // ---------- réglages ----------
 $("cols").innerHTML=COLS.map(([k,l])=>`<label><input type="color" id="c-${k}">${l}</label>`).join("");
@@ -454,7 +522,7 @@ $("reset").addEventListener("click",()=>{S.moves={};redo()});
 const lwShow=()=>{$("lwv").textContent=(+S.lw).toFixed(1).replace(".",",")};
 $("lw").value=S.lw;$("lw").addEventListener("input",()=>{S.lw=+$("lw").value;lwShow();redraw()});
 $("bw").value=S.bw;$("bw").addEventListener("input",()=>{S.bw=+$("bw").value;$("bwv").textContent=S.bw;redraw()});
-OPTS.forEach(k=>{const el=$("o-"+k);el.checked=!!S.o[k];el.addEventListener("change",()=>{S.o[k]=el.checked;k==="ripples"?redo():redraw()})});
+OPTS.forEach(k=>{const el=$("o-"+k);el.checked=!!S.o[k];el.addEventListener("change",()=>{S.o[k]=el.checked;["ripples","fine","admin","caps"].includes(k)?redo():redraw()})});
 ["title","quote","signame"].forEach(k=>{$(k).value=S[k]||"";$(k).addEventListener("input",()=>{S[k]=$(k).value;
   if(k==="quote"&&S.quote.trim()){S.o.quote=true;$("o-quote").checked=true}if(k==="signame"&&S.signame.trim()){S.o.sig=true;$("o-sig").checked=true}redraw()})});
 
@@ -547,7 +615,7 @@ syncCols();pressed();lwShow();$("bwv").textContent=S.bw;
 const fontsReady=Promise.all(["400 40px Marcellus","500 40px Inter",'italic 500 40px "Cormorant Garamond"'].map(f=>document.fonts?document.fonts.load(f).catch(()=>{}):0));
 Promise.all([fetch("data/pays/index.json").then(r=>r.json()),fontsReady]).then(([idx])=>{
   IDX=idx.map(e=>({...e,k:norm(e.n),ak:e.a.map(norm)}));BY=Object.fromEntries(IDX.map(e=>[e.c,e]));
-  S.sel=S.sel.filter(c=>BY[c]);chips();relayout();
+  S.sel=S.sel.filter(c=>BY[c]);chips();vchips();relayout();
 }).catch(()=>{status.textContent="La liste des pays n'a pas pu se charger."});
 }
 </script>
