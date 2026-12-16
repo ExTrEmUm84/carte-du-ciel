@@ -165,8 +165,8 @@ footer a{color:var(--mute)}
 <div><h3>L'importance donne la force</h3><p>Plus un moment a compté, plus le coup de pinceau est long, large et chargé d'encre, et plus il est peint tard, par-dessus les autres. Les plus grands moments rayonnent d'un halo d'aquarelle.</p></div>
 <div><h3>Les périodes en lavis</h3><p>Un moment qui dure (des études, une maladie, une vie dans une ville) devient un large lavis transparent le long du chemin. Là où les couleurs se superposent, elles s'intensifient.</p></div>
 <div><h3>Cinq façons de peindre une vie</h3><p><b>Encre et lavis</b> : pinceau à poils et aquarelle. <b>Huile</b> : pâte épaisse dont chaque poil laisse un sillon, sur une toile tissée. <b>Constellation</b> : chaque moment devient une étoile, d'autant plus brillante qu'il a compté. <b>Cernes</b> : un anneau de bois par année ; les bonnes années poussent large, les années dures serrent le bois, et les moments y forment des nœuds. <b>Kintsugi</b> : un bol dont les peines sont des fêlures réparées à l'or, et les joies des coulures d'émail.</p></div>
-<div><h3>Ou à la manière d'un mouvement d'art</h3><p><b>Abstraction géométrique</b> : les joies deviennent des cercles concentriques, les peines des triangles qui piquent vers le bas. <b>Surréalisme</b> : formes pleines cernées de noir, étoiles pour les grandes joies, croissants noirs pour les peines. <b>Cubisme</b> : chaque moment éclate en facettes, plus nombreuses s'il a compté. <b>Futurisme</b> : les moments se répètent dans leur élan et rayonnent de lignes de force. <b>Expressionnisme abstrait</b> : chaque moment lance des coulures de peinture, d'autant plus longues qu'il a compté. <b>Champs colorés</b> : la vie en grands chapitres, chacun teinté par l'émotion moyenne de ses années.</p></div>
-<div><h3>Et cinq autres mouvements</h3><p><b>Pop art</b> : trames de points et bulles de BD, les joies éclatent en « WOW! », les peines tombent en larmes bleues. <b>Art déco</b> : éventails dorés en miroir, ouverts vers le haut pour les joies et vers le bas pour les peines. <b>Art aborigène</b> : la vie est un chemin de points, chaque moment un cercle de points, d'autant plus large qu'il a compté. <b>Pointillisme</b> : la scène est repeinte uniquement en points de couleur pure. <b>Papiers découpés</b> : les joies sont des algues découpées, les peines des spirales.</p></div>
+<div><h3>Ou à la manière d'un mouvement d'art</h3><p>Chaque mouvement occupe la toile à sa façon, comme dans les œuvres qui l'inspirent. <b>Abstraction géométrique</b> : les joies deviennent des cercles concentriques, les peines des triangles qui piquent vers le bas. <b>Surréalisme</b> : sur un fond frotté, une constellation de signes reliés par des fils : étoiles pour les grandes joies, croissants noirs pour les peines. <b>Cubisme</b> : une pyramide de facettes presque monochromes, ombrées d'un bord à l'autre. <b>Futurisme</b> : toute la toile coule de la naissance (à gauche) à aujourd'hui (à droite) ; chaque moment tord le courant, et les grands lancent des coins de vitesse. <b>Expressionnisme abstrait</b> : la peinture projetée couvre la toile d'un bord à l'autre ; chaque moment lance ses fils de couleur. <b>Champs colorés</b> : la vie en deux ou trois grands chapitres, chacun teinté par l'émotion moyenne de ses années.</p></div>
+<div><h3>Et sept autres mouvements</h3><p><b>Bauhaus</b> : la vie est une diagonale ; le moment le plus important devient un grand cercle partagé, les autres des plans qui se superposent. <b>Pop art</b> : une planche de BD, une case par grand moment, plus large s'il a compté : explosion pour une joie, larmes pour une peine. <b>Art déco</b> : une tour qui s'élève de la naissance au sommet ; chaque grand moment est un redan, les joies des éventails d'or, les peines des chevrons. <b>Art aborigène</b> : vue d'en haut, chaque moment est un site en cercles de points, relié aux autres par la piste du voyage. <b>Pointillisme</b> : un paysage au bord de l'eau lu de gauche à droite ; chaque moment est un arbre, plus proche s'il a compté, et tout est repeint en touches de couleur pure. <b>Papiers découpés</b> : des papiers peints à la gouache tournent en spirale du premier au dernier moment ; les plus grandes joies deviennent des algues. <b>Abstraction à l'aquarelle</b> : triangles à facettes et ombres d'aérographe sur un fond lavé.</p></div>
 <div><h3>Bauhaus</h3><p>Une grille stricte et trois couleurs primaires, selon la correspondance enseignée au Bauhaus : les joies sont des triangles jaunes, les grandes joies des carrés rouges, les peines des cercles bleus. Le fil de la vie avance à angle droit d'un moment au suivant.</p></div>
 <div><h3>Rien n'est laissé au hasard</h3><p>Chaque coup de pinceau est calculé à partir de sa date et de son titre : la même vie donne toujours le même tableau, et ajouter un moment ne change pas les autres.</p></div>
 </div>
@@ -481,20 +481,6 @@ const MOUV={
 const PALX=()=>S.style==="rothko"?champsPal():MOUV[S.style]?MOUV[S.style].pal:PAL[S.pal];
 const markAt=(t,k=1)=>[t.v.n,t.A[0]+t.w*.5*k+14,t.A[1]-t.w*.5*k-14];
 
-function paintFutur(x,F,box,u,P){
-  const Z=Math.min(box.w,box.h);
-  F.strokes.filter(t=>t.m>=.55).forEach(t=>{const rr=rngOf(t.seed),n=5+Math.round(7*t.m),[X,Y]=t.A,a0=Math.atan2(t.p2[1]-Y,t.p2[0]-X);
-    for(let k=0;k<n;k++){const a=a0+(rr()-.5)*1.5,L=Z*(.15+.42*rr()*t.m),w=Z*(.004+.022*rr());
-      x.globalAlpha=.16+.16*rr();x.fillStyle=k%2?t.col:mix(t.col,P.bg,.5);x.beginPath();x.moveTo(X,Y);x.lineTo(X+Math.cos(a)*L-Math.sin(a)*w,Y+Math.sin(a)*L+Math.cos(a)*w);x.lineTo(X+Math.cos(a)*L+Math.sin(a)*w,Y+Math.sin(a)*L-Math.cos(a)*w);x.closePath();x.fill()}});
-  x.strokeStyle=P.line;x.lineCap="round";for(let k=5;k>=0;k--){x.globalAlpha=.55-k*.08;x.lineWidth=(2.6-k*.3)*u;x.save();x.translate(-k*7*u,k*3*u);linePath(x,F.line);x.stroke();x.restore()}
-  F.periods.forEach(p=>{for(let i=0;i<p.mid.length-1;i+=2){const a=p.mid[i],b=p.mid[i+1],h=a[2];if(h<2*u)continue;const an=Math.atan2(b[1]-a[1],b[0]-a[0]);
-    x.save();x.translate(a[0],a[1]);x.rotate(an);x.globalAlpha=.5;x.fillStyle=i%4?p.col:mix(p.col,P.bg,.4);x.beginPath();x.moveTo(-h*.4,-h);x.lineTo(h*.4,0);x.lineTo(-h*.4,h);x.lineTo(-h*.1,h);x.lineTo(h*.7,0);x.lineTo(-h*.1,-h);x.closePath();x.fill();x.restore()}});
-  F.strokes.forEach(t=>{const n=3+Math.round(5*t.m),tx=t.p2[0]-t.A[0],ty=t.p2[1]-t.A[1],l=Math.hypot(tx,ty)||1,step=t.w*.4;
-    for(let k=n-1;k>=0;k--){x.save();x.translate(-tx/l*step*k,-ty/l*step*k);x.globalAlpha=k?(.1+.35*(1-k/n)):.95;x.fillStyle=k?mix(t.col,P.bg,.15):t.col;fillPoly(x,bodyPoly(t.pts,t.w*.85,.5));
-      if(!k){x.strokeStyle=P.line;x.lineWidth=1.3*u;x.stroke();x.globalAlpha=.5;x.lineWidth=1*u;for(let j=1;j<4;j++){const q=t.pts[Math.floor(t.pts.length*j/4)];x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(q[0]-tx/l*step*n*1.4,q[1]-ty/l*step*n*1.4);x.stroke()}}x.restore()}});
-  x.globalAlpha=1;x.fillStyle=P.line;x.beginPath();x.arc(F.end[0],F.end[1],6*u,0,6.29);x.fill();
-  drawMarks(x,F.strokes.map(t=>markAt(t,.5)),u,P);
-}
 
 Object.assign(MOUV,{
   pop:{n:"Pop art",sub:"trames et bulles de BD",pal:{bg:"#fff3d1",line:"#111111",sad2:"#1a2a6c",sad1:"#2a7bd6",neu:"#f29bb4",joy1:"#ffd400",joy2:"#e62a2a",ink:"#111111",dark:false}},
@@ -509,100 +495,10 @@ function halftone(x,poly,col,step,rmax,ang=.6){x.save();x.beginPath();poly.forEa
   for(let i=-R;i<=R;i+=step)for(let j=-R;j<=R;j+=step){const px=cx+i*ca-j*sa,py=cy+i*sa+j*ca;x.beginPath();x.arc(px,py,rmax,0,6.29);x.fill()}x.restore()}
 const jag=(cx,cy,R,n,k,a0)=>Array.from({length:n*2},(_,i)=>{const a=a0+i/(n*2)*6.283,rr=i%2?R*k:R;return[cx+Math.cos(a)*rr,cy+Math.sin(a)*rr]});
 
-function paintPop(x,F,box,u,P){
-  const Z=Math.min(box.w,box.h),r=rngOf(hash(S.birth+"pop"));
-  // grande trame de fond en diagonale
-  const band=[[box.x,box.y+box.h*.15],[box.x+box.w,box.y-box.h*.05],[box.x+box.w,box.y+box.h*.55],[box.x,box.y+box.h*.75]];
-  halftone(x,band,P.neu,14*u,4.2*u,.78);
-  halftone(x,[[box.x,box.y+box.h*.7],[box.x+box.w,box.y+box.h*.5],[box.x+box.w,box.y+box.h],[box.x,box.y+box.h]],mix(P.sad1,P.bg,.45),14*u,3*u,.78);
-  x.lineJoin="round";x.lineCap="round";
-  F.periods.forEach(p=>{x.globalAlpha=1;x.fillStyle=p.v.em>=0?P.joy1:P.sad1;fillPoly(x,p.poly);halftone(x,p.poly,p.v.em>=0?P.joy2:P.sad2,10*u,2.6*u);x.beginPath();p.poly.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.strokeStyle=P.line;x.lineWidth=4*u;x.stroke()});
-  x.strokeStyle=P.line;x.lineWidth=11*u;linePath(x,F.line);x.stroke();x.strokeStyle=P.joy1;x.lineWidth=5*u;linePath(x,F.line);x.stroke();
-  F.strokes.forEach(t=>{const [X,Y]=t.A,R=Z*(.018+.075*t.m),e=t.e,rr=rngOf(t.seed);x.globalAlpha=1;x.strokeStyle=P.line;x.lineWidth=(3+3*t.m)*u;
-    if(e>.2){const p=jag(X,Y,R,8+Math.round(6*t.m),.6,rr()*6);x.fillStyle=e>.6?P.joy2:P.joy1;fillPoly(x,p);halftone(x,p,e>.6?P.joy1:P.joy2,9*u,2.4*u);x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.stroke();
-      x.fillStyle="#fff";x.beginPath();x.ellipse(X,Y,R*.42,R*.3,0,0,6.29);x.fill();x.stroke();if(t.m>.5){x.fillStyle=P.line;x.font=`900 ${R*.3}px Inter, sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(e>.6?"WOW!":"YES!",X,Y)}}
-    else if(e<-.2){x.fillStyle=e<-.6?P.sad2:P.sad1;x.beginPath();x.moveTo(X,Y-R*1.3);x.bezierCurveTo(X+R*.9,Y-R*.1,X+R*.8,Y+R*.9,X,Y+R*.9);x.bezierCurveTo(X-R*.8,Y+R*.9,X-R*.9,Y-R*.1,X,Y-R*1.3);x.closePath();x.fill();x.stroke();
-      x.fillStyle="#fff";x.beginPath();x.ellipse(X-R*.3,Y+R*.1,R*.12,R*.25,.4,0,6.29);x.fill()}
-    else{x.fillStyle=P.neu;x.beginPath();x.arc(X,Y,R*.7,0,6.29);x.fill();halftone(x,circ(X,Y,R*.7,24),P.joy2,8*u,1.8*u);x.beginPath();x.arc(X,Y,R*.7,0,6.29);x.stroke()}});
-  x.globalAlpha=1;drawMarks(x,F.strokes.map(t=>markAt(t,.5)),u,P);
-}
 
-function paintDeco(x,F,box,u,P){
-  const cx=box.x+box.w/2,Z=Math.min(box.w,box.h),gold=P.line,mir=q=>[2*cx-q[0],q[1]];
-  // rayons depuis le bas
-  x.strokeStyle=gold;x.lineWidth=1*u;x.globalAlpha=.35;const by=box.y+box.h;for(let k=0;k<=36;k++){const a=Math.PI+k/36*Math.PI;x.beginPath();x.moveTo(cx,by);x.lineTo(cx+Math.cos(a)*Z*1.4,by+Math.sin(a)*Z*1.4);x.stroke()}
-  for(let k=1;k<=5;k++){x.globalAlpha=.5;x.beginPath();x.arc(cx,by,Z*.12*k,Math.PI,2*Math.PI);x.stroke()}
-  // cadre à redans
-  x.globalAlpha=.9;x.lineWidth=2*u;const m=Z*.02;x.strokeRect(box.x+m,box.y+m,box.w-2*m,box.h-2*m);x.lineWidth=1*u;x.strokeRect(box.x+m*2,box.y+m*2,box.w-4*m,box.h-4*m);
-  [[0,0],[1,0],[0,1],[1,1]].forEach(([i,j])=>{const px=box.x+m+(box.w-2*m)*i,py=box.y+m+(box.h-2*m)*j,sx=i?-1:1,sy=j?-1:1;for(let k=1;k<=3;k++){x.beginPath();x.moveTo(px+sx*m*k*1.4,py);x.lineTo(px+sx*m*k*1.4,py+sy*m*(4-k)*1.4);x.lineTo(px,py+sy*m*(4-k)*1.4);x.stroke()}});
-  // périodes : arches en escalier
-  F.periods.forEach(p=>{const q=p.mid[Math.floor(p.mid.length/2)],h=Math.max(...p.mid.map(v=>v[2]))*2.2;[q,mir(q)].forEach(c=>{for(let k=0;k<4;k++){const w=h*(1-k*.2);x.globalAlpha=.25+.15*k;x.fillStyle=k%2?P.bg:p.col;x.fillRect(c[0]-w,c[1]-w*.3-k*h*.12,w*2,w*.6)}})});
-  // fil de vie doré, en miroir
-  [F.line,F.line.map(mir)].forEach(L=>{x.globalAlpha=.9;x.lineWidth=2.2*u;linePath(x,L);x.stroke();x.globalAlpha=.5;x.lineWidth=.8*u;x.save();x.translate(0,6*u);linePath(x,L);x.stroke();x.restore()});
-  // moments : éventails, ouverts vers le haut pour les joies, vers le bas pour les peines
-  const fan=(X,Y,R,up,col,n)=>{const a0=up?Math.PI:0;x.globalAlpha=1;x.fillStyle=col;x.beginPath();x.moveTo(X,Y);x.arc(X,Y,R,a0,a0+Math.PI);x.closePath();x.fill();
-    x.strokeStyle=P.bg;x.lineWidth=Math.max(1,R*.03);for(let k=1;k<n;k++){const a=a0+k/n*Math.PI;x.beginPath();x.moveTo(X,Y);x.lineTo(X+Math.cos(a)*R,Y+Math.sin(a)*R);x.stroke()}
-    x.strokeStyle=gold;x.lineWidth=Math.max(1.2*u,R*.03);x.beginPath();x.arc(X,Y,R,a0,a0+Math.PI);x.closePath();x.stroke();x.beginPath();x.arc(X,Y,R*.45,a0,a0+Math.PI);x.stroke();
-    x.fillStyle=gold;x.beginPath();x.arc(X,Y,R*.12,0,6.29);x.fill()};
-  F.strokes.forEach(t=>{const R=Z*(.02+.08*t.m),up=t.e>=0,n=6+Math.round(8*t.m),col=t.e>=0?mix(t.col,P.bg,.1):t.col;fan(t.A[0],t.A[1],R,up,col,n);const M=mir(t.A);fan(M[0],M[1],R,up,col,n)});
-  x.globalAlpha=1;drawMarks(x,F.strokes.map(t=>markAt(t,.3)),u,P);
-}
 
-function paintPoints(x,F,box,u,P){
-  const r=rngOf(hash(S.birth+"points")),Z=Math.min(box.w,box.h),dot=(px,py,rad,c)=>{x.fillStyle=c;x.beginPath();x.arc(px,py,rad,0,6.29);x.fill()};
-  // fond : rangées de points en terres
-  x.globalAlpha=.9;const step=13*u,earth=[mix(P.bg,P.neu,.35),mix(P.bg,P.joy2,.3),mix(P.bg,P.joy1,.25),mix(P.bg,"#000000",.25)];
-  for(let yy=box.y;yy<box.y+box.h;yy+=step){const row=Math.floor((yy-box.y)/step),c=earth[Math.floor(row/3)%4];for(let xx=box.x+(row%2)*step/2;xx<box.x+box.w;xx+=step)dot(xx+gs(r)*u,yy+gs(r)*u,step*.28,c)}
-  x.globalAlpha=1;
-  // périodes : bandes ondulées de points
-  F.periods.forEach(p=>{const rows=4;for(let k=0;k<rows;k++){const c=k%2?p.col:P.line;for(let i=0;i<p.mid.length;i++){if(i%2)continue;const q=p.mid[i],n=p.mid[Math.min(p.mid.length-1,i+1)],l=Math.hypot(n[0]-q[0],n[1]-q[1])||1,o=(k/(rows-1)-.5)*q[2]*1.6;dot(q[0]-(n[1]-q[1])/l*o,q[1]+(n[0]-q[0])/l*o,4*u,c)}}});
-  // fil de la vie : chemin de points
-  let acc=0;for(let i=1;i<F.line.length;i++){const a=F.line[i-1],b=F.line[i];acc+=Math.hypot(b[0]-a[0],b[1]-a[1]);if(acc>11*u){acc=0;const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l;dot(b[0],b[1],4.2*u,P.line);dot(b[0]+nx*9*u,b[1]+ny*9*u,3*u,P.joy1);dot(b[0]-nx*9*u,b[1]-ny*9*u,3*u,P.joy1)}}
-  // moments : cercles concentriques de points
-  F.strokes.forEach(t=>{const [X,Y]=t.A,rings=2+Math.round(5*t.m),gap=11*u*(1+1.2*t.m),warm=[t.col,P.line,P.joy1,P.joy2],cool=[t.col,P.line,P.sad1,P.sad2],cs=t.e>=0?warm:cool;
-    x.fillStyle=mix(P.bg,"#000000",.3);x.beginPath();x.arc(X,Y,rings*gap+gap*.6,0,6.29);x.fill();
-    dot(X,Y,gap*.55,t.e<0?P.sad2:P.joy2);
-    for(let k=1;k<=rings;k++){const R=k*gap,n=Math.max(6,Math.round(6.283*R/(gap*.85)));for(let j=0;j<n;j++){const a=j/n*6.283;dot(X+Math.cos(a)*R,Y+Math.sin(a)*R,gap*.28,cs[k%4])}}
-    if(t.e<-.3){for(let s=0;s<3;s++){const a=s/3*6.283+.5,R=(rings+1.6)*gap;x.strokeStyle=P.line;x.lineWidth=3*u;x.beginPath();x.arc(X+Math.cos(a)*R,Y+Math.sin(a)*R,gap*.8,a+Math.PI/2,a+Math.PI*1.5);x.stroke()}}});
-  drawMarks(x,F.strokes.map(t=>markAt(t,.7)),u,P);
-}
 
-function paintPointil(x,F,box,u,P){
-  // 1. on peint la scène à plat, en petit, sur une toile cachée…
-  const k=.2,W=Math.ceil(box.w*k),H=Math.ceil(box.h*k),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
-  const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,mix(P.bg,P.sad1,.45));sky.addColorStop(.55,mix(P.bg,P.joy1,.25));sky.addColorStop(1,mix(P.bg,P.neu,.5));g.fillStyle=sky;g.fillRect(0,0,W,H);
-  g.setTransform(k,0,0,k,-box.x*k,-box.y*k);
-  F.halos.forEach(h=>{const gr=g.createRadialGradient(h.cx,h.cy,0,h.cx,h.cy,h.R*2);gr.addColorStop(0,h.col);gr.addColorStop(1,h.col+"00");g.fillStyle=gr;g.beginPath();g.arc(h.cx,h.cy,h.R*2,0,6.29);g.fill()});
-  F.periods.forEach(p=>{g.globalAlpha=.6;g.fillStyle=p.col;fillPoly(g,p.poly)});g.globalAlpha=1;
-  g.strokeStyle=P.line;g.lineWidth=9*u;g.lineCap="round";linePath(g,F.line);g.stroke();
-  F.strokes.forEach(t=>{g.fillStyle=shade(t.col,-.1);fillPoly(g,bodyPoly(t.pts,t.w*1.5,.5))});
-  // 2. … puis on la repeint uniquement avec des points de couleur pure, juxtaposés
-  const im=g.getImageData(0,0,W,H).data,r=rngOf(hash(S.birth+"seurat")),d=6.5*u,hex=(R,G,B)=>"#"+[R,G,B].map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,"0")).join("");
-  const accents=[P.joy1,P.joy2,P.sad1,P.neu,"#ffffff"];
-  for(let yy=box.y;yy<box.y+box.h;yy+=d*.82)for(let xx=box.x;xx<box.x+box.w;xx+=d*.82){const px=xx+gs(r)*d*.35,py=yy+gs(r)*d*.35,ix=clamp(Math.floor((px-box.x)*k),0,W-1),iy=clamp(Math.floor((py-box.y)*k),0,H-1),o=(iy*W+ix)*4;
-    let R=im[o],G=im[o+1],B=im[o+2];const q=r();
-    if(q<.14){const a=rgb(accents[Math.floor(r()*accents.length)]);R=R*.5+a[0]*.5;G=G*.5+a[1]*.5;B=B*.5+a[2]*.5}
-    else{const v=(r()-.5)*30;R+=v+(r()-.5)*22;G+=v+(r()-.5)*22;B+=v+(r()-.5)*22}
-    x.fillStyle=hex(R,G,B);x.beginPath();x.arc(px,py,d*(.34+.12*r()),0,6.29);x.fill()}
-  drawMarks(x,F.strokes.map(t=>markAt(t,.6)),u,P);
-}
 
-function paintDecoupe(x,F,box,u,P){
-  const r=rngOf(hash(S.birth+"matisse")),Z=Math.min(box.w,box.h),panels=[mix(P.bg,P.sad1,.25),mix(P.bg,P.joy1,.3),mix(P.bg,P.neu,.25),mix(P.bg,P.joy2,.2)];
-  for(let k=0;k<5;k++){x.save();x.translate(box.x+r()*box.w,box.y+r()*box.h);x.rotate((r()-.5)*.15);x.fillStyle=panels[k%4];x.globalAlpha=.9;const w=Z*(.25+.35*r()),h=Z*(.2+.4*r());fillPoly(x,deform([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]],1,.02,r));x.restore()}
-  const cut=(poly,col)=>{x.globalAlpha=.18;x.fillStyle="#000";x.save();x.translate(3*u,4*u);fillPoly(x,poly);x.restore();x.globalAlpha=1;x.fillStyle=col;fillPoly(x,poly)};
-  // algue : une tige et des lobes alternés, découpés aux ciseaux
-  const algae=(X,Y,L,W,a,lobes,rr)=>{const n=60,Lp=[],Rp=[],ca=Math.cos(a),sa=Math.sin(a);for(let i=0;i<=n;i++){const s=i/n,w=W*Math.sin(Math.PI*Math.min(1,s*1.05))*(.25+.75*Math.abs(Math.sin(s*lobes*Math.PI))),bend=Math.sin(s*2.4)*L*.08,px=-L/2+s*L,py=bend;
-    Lp.push([X+px*ca-(py-w)*sa,Y+px*sa+(py-w)*ca]);const w2=W*Math.sin(Math.PI*Math.min(1,s*1.05))*(.25+.75*Math.abs(Math.cos(s*lobes*Math.PI)));Rp.push([X+px*ca-(py+w2)*sa,Y+px*sa+(py+w2)*ca])}
-    return deform(Lp.concat(Rp.reverse()),1,.01,rr)};
-  F.periods.forEach(p=>{const poly=deform(p.poly,2,.05,rngOf(p.seed));cut(poly,mix(p.col,P.bg,.35))});
-  let acc=0;for(let i=1;i<F.line.length;i++){const a=F.line[i-1],b=F.line[i];acc+=Math.hypot(b[0]-a[0],b[1]-a[1]);if(acc>Z*.018){acc=0;x.save();x.translate(b[0],b[1]);x.rotate(r()*6.28);x.fillStyle=P.line;x.globalAlpha=.85;const s=Z*.005*(1+r());x.fillRect(-s,-s,s*2,s*1.4);x.restore()}}
-  F.strokes.forEach(t=>{const rr=rngOf(t.seed),[X,Y]=t.A,L=Z*(.06+.26*t.m),a=Math.atan2(t.p2[1]-Y,t.p2[0]-X),e=t.e;
-    if(e>.2)cut(algae(X,Y,L,L*.32,a-Math.PI/2*(.5+.5*rr()),3+Math.round(4*t.m),rr),t.col);
-    else if(e<-.2){const p=[];for(let i=0;i<=70;i++){const s=i/70,rad=L*.5*s,th=s*6.283*1.6+a;p.push([X+Math.cos(th)*rad,Y+Math.sin(th)*rad])}const q=bodyPoly(p,L*.16,.5);cut(deform(q,1,.01,rr),t.col)}
-    else cut(deform(jag(X,Y,L*.35,5+Math.floor(rr()*3),.45,rr()*6),1,.03,rr),t.col)});
-  x.globalAlpha=1;drawMarks(x,F.strokes.map(t=>markAt(t,.5)),u,P);
-}
 
 // ---------- matière : une forme se remplit comme de la peinture, jamais comme un aplat ----------
 function bbox(poly){let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;poly.forEach(q=>{a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[0]);d=Math.max(d,q[1])});return[a,b,c-a,d-b]}
@@ -689,32 +585,62 @@ function paintGeoAqua(x,F,box,u,P){
 }
 
 // ---------- Bauhaus : grille stricte, aplats primaires ; triangle jaune, carré rouge, cercle bleu ----------
-MOUV.bauhaus={n:"Bauhaus",sub:"grille, aplats primaires",pal:{bg:"#efe9dc",line:"#141414",sad2:"#1d3f9a",sad1:"#2f62c4",neu:"#141414",joy1:"#f2c018",joy2:"#d6281e",ink:"#141414",dark:false}};
-function paintBauhaus(x,F,box,u,P){
-  const r=rngOf(hash(S.birth+"bauhaus")),N=16,cs=Math.min(box.w,box.h)/N,ox=box.x+(box.w-cs*Math.floor(box.w/cs))/2,oy=box.y+(box.h-cs*Math.floor(box.h/cs))/2,
-    snap=q=>[ox+Math.round((q[0]-ox)/cs)*cs,oy+Math.round((q[1]-oy)/cs)*cs],cols=Math.floor(box.w/cs),rows=Math.floor(box.h/cs);
-  const print=(fn,col)=>{x.globalAlpha=1;x.fillStyle=col;fn();x.save();x.globalCompositeOperation="multiply";x.globalAlpha=.18;x.translate(1.6*u,-1.2*u);fn();x.restore()};
-  // grille fine
-  x.strokeStyle=P.line;x.globalAlpha=.08;x.lineWidth=1*u;for(let i=0;i<=cols;i++){x.beginPath();x.moveTo(ox+i*cs,oy);x.lineTo(ox+i*cs,oy+rows*cs);x.stroke()}for(let j=0;j<=rows;j++){x.beginPath();x.moveTo(ox,oy+j*cs);x.lineTo(ox+cols*cs,oy+j*cs);x.stroke()}
-  // grand disque et barre diagonale de composition
-  const ch=F.strokes.slice().sort((a,b)=>a.v.ts-b.v.ts),big=F.strokes.slice().sort((a,b)=>b.m-a.m)[0];
-  if(big){const c=snap(big.A);x.globalAlpha=1;x.fillStyle=mix(P.bg,big.e>=0?P.joy1:P.sad1,.35);x.beginPath();x.arc(c[0],c[1],cs*2.6,0,6.29);x.fill()}
-  // périodes : demi-disques et barres posés sur la grille
-  F.periods.forEach((p,i)=>{const a=snap(p.mid[0]),b=snap(p.mid[p.mid.length-1]),col=p.v.em>=0?P.joy2:P.sad2,hor=Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1]);
-    print(()=>{if(hor)x.fillRect(Math.min(a[0],b[0]),a[1]-cs*.35,Math.max(cs,Math.abs(b[0]-a[0])),cs*.7);else x.fillRect(a[0]-cs*.35,Math.min(a[1],b[1]),cs*.7,Math.max(cs,Math.abs(b[1]-a[1])))},col);
-    print(()=>{x.beginPath();x.arc(b[0],b[1],cs*.9,i%2?0:Math.PI,i%2?Math.PI:2*Math.PI);x.fill()},P.line)});
-  // le fil de la vie : tracé orthogonal, d'un moment au suivant
-  x.globalAlpha=1;x.strokeStyle=P.line;x.lineWidth=cs*.12;x.lineJoin="miter";x.lineCap="square";x.beginPath();const b0=snap(F.birth.c);x.moveTo(b0[0],b0[1]);
-  let py=b0[1];ch.forEach(t=>{const c=snap(t.A);x.lineTo(c[0],py);x.lineTo(c[0],c[1]);py=c[1]});const e=snap(F.end);x.lineTo(e[0],py);x.lineTo(e[0],e[1]);x.stroke();
-  x.fillStyle=P.line;x.fillRect(b0[0]-cs*.3,b0[1]-cs*.3,cs*.6,cs*.6);x.beginPath();x.arc(e[0],e[1],cs*.3,0,6.29);x.fill();
-  // les moments : la forme dit l'émotion, la taille l'importance
-  ch.slice().sort((a,b)=>a.m-b.m).forEach(t=>{const [X,Y]=snap(t.A),k=cs*(.5+1.5*t.m),e=t.e,rr=rngOf(t.seed);
-    if(e>.6)print(()=>x.fillRect(X-k/2,Y-k/2,k,k),P.joy2);
-    else if(e>.1)print(()=>{x.beginPath();x.moveTo(X,Y-k*.6);x.lineTo(X+k*.55,Y+k*.4);x.lineTo(X-k*.55,Y+k*.4);x.closePath();x.fill()},P.joy1);
-    else if(e<-.1)print(()=>{x.beginPath();x.arc(X,Y,k/2,0,6.29);x.fill()},e<-.5?P.sad2:P.sad1);
-    else print(()=>{x.beginPath();x.moveTo(X-k/2,Y+k/2);x.arc(X-k/2,Y+k/2,k,-Math.PI/2,0);x.closePath();x.fill()},P.line);
-    if(t.m>.6){x.globalAlpha=1;x.fillStyle=P.line;const q=rr()<.5;if(q){x.beginPath();x.arc(X,Y,k*.12,0,6.29);x.fill()}else x.fillRect(X+k*.5,Y-k*.5,k*.18,k)}});
-  x.globalAlpha=1;drawMarks(x,ch.map(t=>{const [X,Y]=snap(t.A),k=cs*(.5+1.5*t.m);return[t.v.n,X+k*.6+10,Y-k*.6-10]}),u,P);
+MOUV.bauhaus={n:"Bauhaus",sub:"diagonale, plans et cercles",pal:{bg:"#ebe1c8",line:"#161412",sad2:"#161412",sad1:"#38507a",neu:"#8e8a82",joy1:"#e2836a",joy2:"#c9302a",ink:"#161412",dark:false}};
+// Bauhaus (affiches de 1923, compositions constructivistes) : tout s'organise sur UNE grande diagonale,
+// asymétrique, avec beaucoup de vide ; une forme domine (un grand cercle partagé noir/rouge), quelques plans moyens,
+// des barres fines, des faisceaux translucides et deux ou trois traits qui traversent tout. Les plans se superposent
+// comme du papier calque : là où ils se recouvrent, la couleur fonce.
+function paintBauhaus(x,E,box,u,P){
+  const L=E.list,r=rngOf(hash(S.birth+"bauhaus")),Z=Math.min(box.w,box.h),port=box.h>=box.w;
+  // l'axe : du bas-gauche vers le haut-droit, décentré
+  const fl=r()<.5,fx=f=>fl?1-f:f,A=[box.x+box.w*fx(port?.2:.12),box.y+box.h*(port?.86:.82)],B=[box.x+box.w*fx(port?.8:.88),box.y+box.h*(port?.14:.2)];
+  const len=Math.hypot(B[0]-A[0],B[1]-A[1]),d=[(B[0]-A[0])/len,(B[1]-A[1])/len],n=[d[1],-d[0]];// n pointe vers le haut-gauche
+  const ang=Math.atan2(d[1],d[0]),at=(t,o)=>[A[0]+d[0]*len*t+n[0]*o,A[1]+d[1]*len*t+n[1]*o];
+  const plane=(fn,col,al)=>{x.save();x.globalCompositeOperation="multiply";x.globalAlpha=al;x.fillStyle=col;x.beginPath();fn();x.fill();x.restore()};
+  const solid=(fn,col)=>{x.globalAlpha=1;x.fillStyle=col;x.beginPath();fn();x.fill()};
+  const rectR=(cx,cy,w,h,a)=>{const c=Math.cos(a),s=Math.sin(a);[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].forEach((p,i)=>{const X=cx+p[0]*c-p[1]*s,Y=cy+p[0]*s+p[1]*c;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath()};
+  // 1. fond : papier chaud, un voile d'aérographe en coin
+  for(let k=0;k<3;k++){const c=at(.2+.3*k,(r()-.5)*Z*.3);spray(x,c[0],c[1],Z*.5,shade(P.bg,-.18),5000,u,r,.12)}
+  const big=L.slice().sort((a,b)=>b.im-a.im||Math.abs(b.em)-Math.abs(a.em))[0],marks=[];
+  // 2. faisceaux translucides venus d'un bord, qui convergent vers la forme dominante
+  const focus=big?at(big.tau,big.em*Z*.1):at(.5,0);
+  for(let k=0;k<2;k++){const a0=ang+Math.PI*(k?.62:-.45)+gs(r)*.08,far=[focus[0]+Math.cos(a0)*Z*1.1,focus[1]+Math.sin(a0)*Z*1.1],w=Z*(.05+.05*r()),nx=-Math.sin(a0),ny=Math.cos(a0);
+    plane(()=>{x.moveTo(focus[0],focus[1]);x.lineTo(far[0]+nx*w,far[1]+ny*w);x.lineTo(far[0]-nx*w,far[1]-ny*w);x.closePath()},k?"#cfc6b2":P.neu,.35)}
+  // 3. périodes : barres longues et fines, perpendiculaires ou parallèles à l'axe ; la plus longue devient un faisceau de rayures
+  const per=L.filter(v=>v.tau2!=null).sort((a,b)=>(b.tau2-b.tau)-(a.tau2-a.tau));
+  per.forEach((v,i)=>{const t0=v.tau,t1=v.tau2,mid=(t0+t1)/2,c=at(mid,-(v.em)*Z*.16-(i%2?1:-1)*Z*.05),Ld=Math.max(Z*.12,(t1-t0)*len),col=v.em>=.15?P.joy2:v.em<=-.15?P.line:P.neu;
+    if(i===0&&Ld>Z*.2){for(let s=0;s<5;s++)solid(()=>rectR(c[0]+n[0]*s*Z*.022,c[1]+n[1]*s*Z*.022,Ld,Z*.011,ang+.32),col)}
+    else plane(()=>rectR(c[0],c[1],Ld,Z*(.014+.02*v.im),ang+(i%2?Math.PI/2:.32)),col,.9)});
+  // 4. les moments, du moins au plus important : plans qui se superposent
+  const placed=big?[[focus[0],focus[1],Z*(.14+.1*big.im)]]:[];
+  const minor=L.filter(v=>v!==big&&v.im<.45&&v.tau2==null);
+  L.filter(v=>v!==big&&!minor.includes(v)).sort((a,b)=>b.im-a.im).map(v=>{const rr=v.r,R=Z*(.02+.06*v.im),sg=v.em>=0?1:-1;let o=v.em*Z*.16,c=at(v.tau,o);
+    for(let k=0;k<14&&placed.some(p=>Math.hypot(p[0]-c[0],p[1]-c[1])<(p[2]+R)*.95);k++){o+=sg*R*.7;c=at(v.tau,o)}placed.push([c[0],c[1],R]);return{v,rr,R,c}})
+   .reverse().forEach(({v,rr,R,c})=>{const e=v.em,a=ang+(rr()<.5?0:Math.PI/2);
+    if(e>.55)plane(()=>x.arc(c[0],c[1],R,0,6.29),P.joy2,.92);
+    else if(e>.15)plane(()=>{x.arc(c[0],c[1],R,a,a+Math.PI);x.closePath()},P.joy1,.9);
+    else if(e<-.55){const q=rr();if(q<.4)solid(()=>rectR(c[0],c[1],R*1.5,R*1.5,ang),P.line);else if(q<.7)solid(()=>rectR(c[0],c[1],R*2.6,R*.45,ang+Math.PI/2),P.line);else solid(()=>{x.arc(c[0],c[1],R*1.1,a,a+Math.PI);x.closePath()},P.line)}
+    else if(e<-.15)plane(()=>{x.moveTo(c[0],c[1]);x.arc(c[0],c[1],R*1.3,a,a+Math.PI/2);x.closePath()},P.sad1,.88);
+    else plane(()=>rectR(c[0],c[1],R*2.2,R*.7,ang),P.neu,.7);
+    marks.push([v.n,c[0]+R*.8,c[1]-R*.8])});
+  // 5. l'axe de la vie : barre noire de la naissance à aujourd'hui
+  solid(()=>rectR((A[0]+B[0])/2,(A[1]+B[1])/2,len,Z*.012,ang),P.line);
+  solid(()=>rectR(A[0],A[1],Z*.035,Z*.035,ang),P.line);solid(()=>x.arc(B[0],B[1],Z*.018,0,6.29),P.line);
+  // moments mineurs : repères sur l'axe (traits, points), comme les petits signes typographiques des affiches
+  minor.forEach(v=>{const c=at(v.tau,0),l=Z*(.02+.03*Math.abs(v.em)),side=v.em>=0?1:-1;
+    if(Math.abs(v.em)<.2)solid(()=>x.arc(c[0]+n[0]*Z*.02*side,c[1]+n[1]*Z*.02*side,Z*.007,0,6.29),P.line);
+    else solid(()=>rectR(c[0]+n[0]*l/2*side,c[1]+n[1]*l/2*side,Z*.006,l,ang),v.em>0?P.joy2:P.line);marks.push([v.n,c[0]+n[0]*(l+Z*.02)*side,c[1]+n[1]*(l+Z*.02)*side])});
+  // 6. la forme dominante : grand cercle partagé par un diamètre perpendiculaire à l'axe, anneau intérieur couleur papier
+  if(big){const R=Z*(.14+.1*big.im),c=focus,warm=big.em>=0?P.joy2:P.sad1;
+    plane(()=>{x.arc(c[0],c[1],R,ang-Math.PI/2,ang+Math.PI/2);x.closePath()},P.line,.95);
+    plane(()=>{x.arc(c[0],c[1],R,ang+Math.PI/2,ang+Math.PI*1.5);x.closePath()},warm,.95);
+    solid(()=>x.arc(c[0],c[1],R*.36,0,6.29),P.bg);solid(()=>{x.arc(c[0],c[1],R*.36,ang-Math.PI/2,ang+Math.PI/2);x.closePath()},warm);
+    marks.push([big.n,c[0]+R*.75,c[1]-R*.75])}
+  // 7. traits fins qui traversent tout
+  x.strokeStyle=P.line;x.lineCap="butt";for(let k=0;k<3;k++){const a=ang+[-1.05,.9,.18][k]+gs(r)*.05,c=at(.35+.3*r(),(r()-.5)*Z*.12),l=Z*(.5+.4*r());
+    x.globalAlpha=.85;x.lineWidth=(k===2?2.2:1.2)*u;x.beginPath();x.moveTo(c[0]-Math.cos(a)*l,c[1]-Math.sin(a)*l);x.lineTo(c[0]+Math.cos(a)*l,c[1]+Math.sin(a)*l);x.stroke()}
+  // 8. grain d'impression
+  x.globalAlpha=1;drawMarks(x,marks,u,P);
 }
 
 // ---------- p5.brush (MIT, Alejandro Campos Uribe) : vrais gestes de peinture, calqués sur la toile ----------
@@ -822,7 +748,7 @@ function paintChamps(x,E,box,u,P){
 MOUV.cubisme.pal={bg:"#cdbb98",line:"#2a2219",sad2:"#4a4c4a",sad1:"#7d8079",neu:"#a08c68",joy1:"#c8a05a",joy2:"#9a6a3a",ink:"#2a2219",dark:false};
 function paintCub(x,F,box,u,P){
   const r=rngOf(hash(S.birth+"cub")),Z=Math.min(box.w,box.h),cx=box.x+box.w/2,cy=box.y+box.h*.55;
-  const tones=[P.neu,P.joy1,P.sad1,P.joy2,P.sad2,"#d9c9a6","#8a7a5c"];
+  const tones=[P.neu,P.joy1,P.sad1,P.joy2,P.sad2,"#d9c9a6","#8a7a5c","#5a4a35","#3d3a33","#6b6152"];
   const facet=(X,Y,R,a,col,al)=>{const n=4+Math.floor(r()*2),pts=[];for(let i=0;i<n;i++){const t=a+i/n*6.283+(r()-.5)*.5,d=R*(.65+.45*r());pts.push([X+Math.cos(t)*d,Y+Math.sin(t)*d])}
     // passage : un bord sombre qui s'éclaircit
     const e0=pts[0],e1=pts[1],mx2=(e0[0]+e1[0])/2,my2=(e0[1]+e1[1])/2,g=x.createLinearGradient(mx2,my2,X+(X-mx2)*.8,Y+(Y-my2)*.8);g.addColorStop(0,shade(col,-.45));g.addColorStop(.5,col);g.addColorStop(1,shade(col,.35));
@@ -831,8 +757,8 @@ function paintCub(x,F,box,u,P){
     x.save();x.clip();const d=7*u,ta=-.5+r()*.2;for(let k=0;k<R*R/(d*d)*1.2;k++){const px=X+(r()-.5)*R*2,py=Y+(r()-.5)*R*2;x.save();x.translate(px,py);x.rotate(ta);x.globalAlpha=al*.22;x.fillStyle=shade(col,(r()-.5)*.6);x.fillRect(-d*.5,-d*.3,d,d*.6);x.restore()}x.restore();
     x.globalAlpha=al*.85;x.strokeStyle=P.line;x.lineWidth=(1+1.2*r())*u;const j=Math.floor(r()*n);x.beginPath();x.moveTo(pts[j][0],pts[j][1]);x.lineTo(pts[(j+1)%n][0],pts[(j+1)%n][1]);if(r()<.5)x.lineTo(pts[(j+2)%n][0],pts[(j+2)%n][1]);x.stroke()};
   // pyramide de facettes : dense au centre, s'efface vers les bords
-  for(let k=0;k<160;k++){const a=r()*6.283,d=Math.pow(r(),.8),X=cx+Math.cos(a)*d*box.w*.48,Y=cy+Math.sin(a)*d*box.h*.46-(1-d)*box.h*.06;if(Math.abs(X-cx)>box.w*.5*(Y-box.y)/box.h+box.w*.12)continue;
-    facet(X,Y,Z*(.03+.08*r())*(1.2-d*.6),r()*6.28,tones[Math.floor(r()*tones.length)],(.55-.35*d))}
+  for(let k=0;k<420;k++){const a=r()*6.283,d=Math.pow(r(),.7),X=cx+Math.cos(a)*d*box.w*.56,Y=cy+Math.sin(a)*d*box.h*.54-(1-d)*box.h*.06;if(Math.abs(X-cx)>box.w*.6*(Y-box.y)/box.h+box.w*.2)continue;
+    facet(X,Y,Z*(.03+.08*r())*(1.2-d*.5),r()*6.28,tones[Math.floor(r()*tones.length)],(.8-.4*d))}
   // les moments : grappes de facettes plus nettes ; tons chauds pour les joies, gris froids pour les peines
   F.strokes.forEach(t=>{const [X,Y]=t.A,R=Z*(.03+.1*t.m),n=3+Math.round(5*t.m),col=t.e>.15?[P.joy1,P.joy2,"#d9c9a6"][Math.floor(r()*3)]:t.e<-.15?[P.sad1,P.sad2][Math.floor(r()*2)]:P.neu;
     for(let k=0;k<n;k++)facet(X+gs(r)*R*.4,Y+gs(r)*R*.4,R*(1-k*.1),r()*6.28,k%2?col:mix(col,P.bg,.3),.85)});
@@ -843,16 +769,225 @@ function paintCub(x,F,box,u,P){
   x.globalAlpha=1;drawMarks(x,F.strokes.map(t=>markAt(t,.4)),u,P);
 }
 
+// ================= six mouvements, chacun avec SA mise en page =================
+const placeT=(v,box,y0,y1)=>[box.x+box.w*(.08+.84*v.tau),box.y+box.h*(y0+(y1-y0)*(.5-.5*v.em))];
+
+// --- FUTURISME (Boccioni, « États d'âme » ; Balla, « Vitesse abstraite ») ---
+// toute la toile est un champ de « lignes-forces » : faisceaux de touches divisées qui coulent de gauche (naissance)
+// à droite (aujourd'hui) ; chaque moment tord le courant (tourbillon montant pour une joie, descendant pour une peine) ;
+// les grands moments lancent des coins aigus et des arcs qui s'interpénètrent.
+MOUV.futurisme.pal={bg:"#d8ccb2",line:"#1b1a17",sad2:"#1f3340",sad1:"#2f6e86",neu:"#7f8a5e",joy1:"#e3a93a",joy2:"#c9452a",ink:"#1b1a17",dark:false};
+function paintFutur(x,E,box,u,P){
+  const L=E.list,r=rngOf(hash(S.birth+"futur")),Z=Math.min(box.w,box.h),W=box.w,H=box.h;
+  const pts=L.map(v=>{const rr=rngOf(hash(v.d+"|f"));return{v,X:box.x+W*(.07+.86*v.tau),Y:box.y+H*(.5-.3*v.em)+gs(rr)*H*.03,R:Z*(.07+.13*v.im),s:(v.em>=0?-1:1)*(.5+v.im)}});
+  const field=(px,py)=>{let vx=1,vy=-.22+.4*Math.sin((px-box.x)/Z*6.5+(py-box.y)/Z*2.5);
+    for(const p of pts){const dx=px-p.X,dy=py-p.Y,d2=dx*dx+dy*dy,k=p.s*Math.exp(-d2/(p.R*p.R))*2.4/Math.sqrt(d2+1);vx+=-dy*k;vy+=dx*k}return Math.atan2(vy,vx)};
+  const emo=(px,py)=>{let s=0,w=.04;for(const p of pts){const d2=(px-p.X)**2+(py-p.Y)**2,k=Math.exp(-d2/(Z*Z*.05))*(.3+p.v.im);s+=k*p.v.em;w+=k}return s/w};
+  const fleck=[P.joy1,P.sad1,P.neu,P.joy2,"#efe6d2",P.sad2];x.save();x.beginPath();x.rect(box.x,box.y,box.w,box.h);x.clip();
+  // 1. les lignes-forces : touches divisées, couleur du climat local + touches complémentaires
+  x.lineCap="round";const st=11*u,N=Math.round(W*H/(st*st)*1.25);
+  for(let i=0;i<N;i++){let px=box.x+r()*W,py=box.y+r()*H;const e=emo(px,py),q=r();
+    x.strokeStyle=q<.08?P.line:q<.3?fleck[Math.floor(r()*fleck.length)]:shade(ecol(P,clamp(e*1.4,-1,1)),(r()-.5)*.55);x.globalAlpha=.7+.3*r();x.lineWidth=(2.4+4*r())*u;
+    x.beginPath();x.moveTo(px,py);const sl=(5+5*r())*u;for(let k=0;k<9;k++){const a=field(px,py);px+=Math.cos(a)*sl;py+=Math.sin(a)*sl;x.lineTo(px,py)}x.stroke()}
+  // 2. faisceaux de lignes parallèles qui accompagnent le courant (simultanéité)
+  for(let b=0;b<14;b++){let px=box.x-Z*.05,py=box.y+r()*H;const col=r()<.5?P.line:"#f1e9d6",off=(3+4*r())*u,nl=3+Math.floor(r()*4);
+    for(let l=0;l<nl;l++){let qx=px,qy=py+l*off;x.strokeStyle=col;x.globalAlpha=.35;x.lineWidth=1.1*u;x.beginPath();x.moveTo(qx,qy);for(let k=0;k<120;k++){const a=field(qx,qy);qx+=Math.cos(a)*6*u;qy+=Math.sin(a)*6*u;x.lineTo(qx,qy);if(qx>box.x+W)break}x.stroke()}}
+  // 3. coins aigus (lignes de vitesse) et arcs interpénétrés aux grands moments
+  pts.filter(p=>p.v.im>=.45).sort((a,b)=>a.v.im-b.v.im).forEach(p=>{const rr=rngOf(hash(p.v.d+"|w")),a0=field(p.X,p.Y),n=3+Math.round(5*p.v.im),c=ecol(P,p.v.em);
+    for(let k=0;k<n;k++){const a=a0+(rr()-.5)*.55,len=Z*(.12+.4*rr()*p.v.im),w=Z*(.012+.035*rr()),bx=p.X-Math.cos(a)*len*.12,by=p.Y-Math.sin(a)*len*.12,nx=-Math.sin(a)*w,ny=Math.cos(a)*w;
+      const tri=[[bx+nx,by+ny],[bx-nx,by-ny],[p.X+Math.cos(a)*len,p.Y+Math.sin(a)*len]];x.globalAlpha=.62+.3*rr();x.fillStyle=k%3===0?mix(P.bg,"#ffffff",.35):k%3===1?c:shade(c,-.35);fillPoly(x,tri);
+      x.globalAlpha=.7;x.strokeStyle=P.line;x.lineWidth=1*u;x.beginPath();x.moveTo(tri[0][0],tri[0][1]);x.lineTo(tri[2][0],tri[2][1]);x.stroke()}
+    if(p.v.im>=.6){const R0=Z*(.035+.07*p.v.im);for(let k=0;k<4;k++){x.globalAlpha=k%2?.45:.75;x.strokeStyle=k%2?mix(P.bg,"#ffffff",.3):c;x.lineWidth=Z*.011;x.beginPath();x.arc(p.X,p.Y,R0*(1+.38*k),a0+Math.PI*.55,a0+Math.PI*1.45);x.stroke()}}});
+  x.restore();x.globalAlpha=1;drawMarks(x,pts.map(p=>[p.v.n,p.X,p.Y-Z*.03]),u,P);
+}
+
+// --- POP ART (Lichtenstein) : une planche de BD. Chaque grand moment est une case, plus large s'il a compté ;
+// trame de points régulière, cerne noir épais, aplats primaires, cartouche jaune avec l'année. ---
+MOUV.pop.pal={bg:"#fbf7ee",line:"#111111",sad2:"#14307a",sad1:"#2b78d0",neu:"#f3a6b8",joy1:"#ffd21f",joy2:"#e3262a",ink:"#111111",dark:false};
+function paintPop(x,E,box,u,P){
+  const L=E.list,r=rngOf(hash(S.birth+"pop")),Z=Math.min(box.w,box.h),g=Z*.022;
+  const sel=L.slice().sort((a,b)=>b.im-a.im||Math.abs(b.em)-Math.abs(a.em)).slice(0,7).sort((a,b)=>a.tau-b.tau);if(!sel.length)return;
+  const rows=[],pat=[2,1,2,1,2];let i=0,pi=0;while(i<sel.length){const k=Math.min(pat[pi++%pat.length],sel.length-i);rows.push(sel.slice(i,i+k));i+=k}
+  const rh=rows.map(rw=>.7+Math.max(...rw.map(v=>v.im))),sh=rh.reduce((a,b)=>a+b,0),Hn=box.h-g*(rows.length+1),Wn=box.w-2*g;
+  const yr=v=>(v.d||"").slice(0,4),word=["BOUM !","WOW !","ZAP !","OUI !","BRAVO !"],K=(v,s)=>rngOf(hash(v.d+"|"+s));
+  x.globalAlpha=1;x.fillStyle=P.bg;x.fillRect(box.x,box.y,box.w,box.h);
+  let y=box.y+g;const marks=[];
+  rows.forEach((rw,ri)=>{const h=Hn*rh[ri]/sh,ws=rw.map(v=>.6+v.im),sw=ws.reduce((a,b)=>a+b,0),Wr=Wn-g*(rw.length-1);let xx=box.x+g;
+    rw.forEach((v,ci)=>{const w=Wr*ws[ci]/sw,rect=[[xx,y],[xx+w,y],[xx+w,y+h],[xx,y+h]],e=v.em,rr=K(v,"p"),cx=xx+w*(.35+.3*rr()),cy=y+h*(.4+.25*rr()),M=Math.max(w,h);
+      x.save();x.beginPath();x.rect(xx,y,w,h);x.clip();
+      if(e>.15){x.fillStyle=P.joy1;x.fillRect(xx,y,w,h);halftone(x,rect,P.joy2,13*u,3.4*u,.785);
+        // explosion : couronnes dentelées rouge / jaune / blanc
+        const n=11+Math.round(5*v.im),R=M*(.35+.25*v.im),spk=(R0,k)=>Array.from({length:n*2},(_,j)=>{const a=j/(n*2)*6.283+.2,q=j%2?R0*k:R0*(.85+.3*rr());return[cx+Math.cos(a)*q,cy+Math.sin(a)*q]});
+        [[R,.62,P.joy2],[R*.72,.6,P.joy1],[R*.42,.65,"#ffffff"]].forEach(([R0,k,c])=>{const p=spk(R0,k);x.fillStyle=c;fillPoly(x,p);x.strokeStyle=P.line;x.lineWidth=5*u;x.lineJoin="miter";x.stroke()});
+        for(let k=0;k<7;k++){const a=rr()*6.283,d=R*(.75+.4*rr()),s=M*.02*(1+rr());x.fillStyle=P.line;fillPoly(x,jag(cx+Math.cos(a)*d,cy+Math.sin(a)*d,s,3,.4,rr()*6))}
+        if(v.im>=.45){x.fillStyle=P.line;x.font=`900 ${R*.3}px Inter, sans-serif`;x.textAlign="center";x.textBaseline="middle";x.save();x.translate(cx,cy);x.rotate(-.12);x.fillText(word[sel.indexOf(v)%word.length],0,0);x.restore()}}
+      else if(e<-.15){x.fillStyle="#d6ebf8";x.fillRect(xx,y,w,h);halftone(x,rect,P.sad1,12*u,3*u,.785);
+        // larmes : la goutte de BD, cernée, avec son reflet
+        const nt=e<-.55?3:1;for(let k=0;k<nt;k++){const R=Math.min(w,h)*(.16+.1*v.im)*(k?.55:1),X=cx+(k?(k===1?-1:1)*R*2.4:0),Y=y+h*.48+(k?R*1.2:0);x.beginPath();x.moveTo(X,Y-R*1.6);x.bezierCurveTo(X+R*1.05,Y-R*.2,X+R*.95,Y+R,X,Y+R);x.bezierCurveTo(X-R*.95,Y+R,X-R*1.05,Y-R*.2,X,Y-R*1.6);x.closePath();
+          x.fillStyle=e<-.55?P.sad1:"#ffffff";x.fill();x.strokeStyle=P.line;x.lineWidth=5*u;x.stroke();x.fillStyle=e<-.55?"#ffffff":P.sad1;x.beginPath();x.ellipse(X-R*.35,Y+R*.1,R*.14,R*.32,.35,0,6.29);x.fill()}
+        x.strokeStyle=P.sad2;x.lineWidth=2*u;for(let k=0;k<12;k++){const px=xx+rr()*w,py=y+rr()*h;x.beginPath();x.moveTo(px,py);x.lineTo(px-h*.05,py+h*.18);x.stroke()}}
+      else{halftone(x,rect,P.neu,11*u,3.2*u,.785);
+        // bulle de dialogue
+        const bw=w*.62,bh=h*.42,bx=cx,by=cy-h*.05;x.beginPath();x.ellipse(bx,by,bw/2,bh/2,0,0,6.29);x.fillStyle="#ffffff";x.fill();x.strokeStyle=P.line;x.lineWidth=4*u;x.stroke();
+        x.beginPath();x.moveTo(bx-bw*.1,by+bh*.45);x.lineTo(bx-bw*.3,by+bh*.95);x.lineTo(bx+bw*.08,by+bh*.47);x.fillStyle="#ffffff";x.fill();x.stroke();
+        x.fillStyle=P.line;x.font=`800 ${bh*.22}px Inter, sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(yr(v)+"…",bx,by)}
+      // lignes de vitesse sur les cases qui ont beaucoup compté
+      if(v.im>.75){x.strokeStyle=P.line;x.lineWidth=2*u;for(let k=0;k<9;k++){const yy=y+h*(.1+.8*rr());x.beginPath();x.moveTo(xx,yy);x.lineTo(xx+w*(.08+.12*rr()),yy);x.stroke()}}
+      x.restore();
+      // cartouche jaune, puis cadre noir
+      const cs=Math.min(w,h)*.13;x.fillStyle=P.joy1;x.fillRect(xx,y,cs*3.2,cs*1.1);x.strokeStyle=P.line;x.lineWidth=3*u;x.strokeRect(xx,y,cs*3.2,cs*1.1);
+      x.fillStyle=P.line;x.font=`800 ${cs*.5}px Inter, sans-serif`;x.textAlign="left";x.textBaseline="middle";x.fillText("EN "+yr(v),xx+cs*.3,y+cs*.56);
+      x.lineWidth=6*u;x.strokeRect(xx,y,w,h);marks.push([v.n,xx+w-Z*.03,y+h-Z*.03]);xx+=w+g});
+    y+=h+g});
+  x.globalAlpha=1;drawMarks(x,marks,u,P);
+}
+
+// --- ART DÉCO (affiches de Cassandre, gratte-ciel des années 1930) : composition frontale et monumentale,
+// une tour vue en contre-plongée qui s'élève par redans (chaque grand moment est un redan), modelé à l'aérographe
+// en deux faces, ornements en éventail, rayons de soleil derrière, sol sombre. ---
+function paintDeco(x,E,box,u,P){
+  const L=E.list,r=rngOf(hash(S.birth+"deco")),Z=Math.min(box.w,box.h),cx=box.x+box.w/2,gold=P.line,base=box.y+box.h*.86,top=box.y+box.h*.13,Ht=base-top;
+  // ciel : dégradé aérographe
+  const sk=x.createLinearGradient(0,box.y,0,base);sk.addColorStop(0,shade(P.bg,-.25));sk.addColorStop(.7,mix(P.bg,P.sad1,.35));sk.addColorStop(1,mix(P.bg,gold,.45));x.fillStyle=sk;x.globalAlpha=1;x.fillRect(box.x,box.y,box.w,base-box.y);
+  // rayons de soleil derrière la flèche
+  const sx=cx,sy=top+Ht*.05;for(let k=0;k<40;k++){const a0=k/40*6.283,a1=a0+6.283/80;x.globalAlpha=.07;x.fillStyle=gold;x.beginPath();x.moveTo(sx,sy);x.arc(sx,sy,Z*1.5,a0,a1);x.closePath();x.fill()}
+  // redans : un étage par grand moment
+  const steps=[0].concat(L.filter(v=>v.im>=.55).map(v=>v.tau).filter(t=>t>.05&&t<.92)).concat([1]).sort((a,b)=>a-b);
+  const wAt=k=>box.w*.44*Math.pow(.82,k),yAt=t=>base-t*Ht*.86;
+  for(let k=0;k<steps.length-1;k++){const yb=yAt(steps[k]),yt=yAt(steps[k+1]),wb=wAt(k),wt=wb*.93;
+    const lf=x.createLinearGradient(cx-wb/2,0,cx,0);lf.addColorStop(0,mix(P.joy1,P.bg,.1));lf.addColorStop(1,mix(P.joy2,P.bg,.55));
+    const rf=x.createLinearGradient(cx,0,cx+wb/2,0);rf.addColorStop(0,mix(P.sad1,P.bg,.55));rf.addColorStop(1,shade(P.bg,-.35));
+    x.globalAlpha=1;x.fillStyle=lf;fillPoly(x,[[cx-wb/2,yb],[cx,yb],[cx,yt],[cx-wt/2,yt]]);x.fillStyle=rf;fillPoly(x,[[cx,yb],[cx+wb/2,yb],[cx+wt/2,yt],[cx,yt]]);
+    // cannelures
+    x.strokeStyle=gold;x.lineWidth=1*u;const nf=Math.max(3,Math.round(wb/(Z*.03)));for(let j=1;j<nf;j++){const f=j/nf;x.globalAlpha=f<.5?.18:.32;x.beginPath();x.moveTo(cx-wb/2+wb*f,yb);x.lineTo(cx-wt/2+wt*f,yt);x.stroke()}
+    // corniche dorée
+    x.globalAlpha=.95;x.fillStyle=gold;x.fillRect(cx-wt/2-Z*.008,yt-Z*.004,wt+Z*.016,Z*.007)}
+  // flèche et halo
+  const yTop=yAt(1),wTop=wAt(steps.length-2)*.93;x.globalAlpha=1;x.fillStyle=gold;fillPoly(x,[[cx-wTop*.18,yTop],[cx+wTop*.18,yTop],[cx,top-Ht*.06]]);
+  const halo=x.createRadialGradient(cx,top-Ht*.06,0,cx,top-Ht*.06,Z*.12);halo.addColorStop(0,mix(gold,"#ffffff",.5)+"cc");halo.addColorStop(1,gold+"00");x.fillStyle=halo;x.fillRect(cx-Z*.12,top-Ht*.06-Z*.12,Z*.24,Z*.24);
+  // périodes : bandes verticales de lumière sur la façade
+  L.filter(v=>v.tau2!=null).forEach(v=>{const y0=yAt(v.tau),y1=yAt(v.tau2),k=steps.filter(t=>t<=v.tau).length-1,w=wAt(Math.max(0,k))*.1;x.globalAlpha=.35;x.fillStyle=v.em>=0?gold:P.sad1;x.fillRect(cx-w/2,y1,w,y0-y1)});
+  // moments : éventails dorés de part et d'autre (joies), chevrons sombres sur l'axe (peines)
+  const marks=[];L.forEach(v=>{const yy=yAt(v.tau),k=steps.filter(t=>t<=v.tau).length-1,w=wAt(Math.max(0,k)),R=Z*(.018+.05*v.im);
+    if(v.em>=.1)[-1,1].forEach(sd=>{const X=cx+sd*(w/2+R*.15);x.globalAlpha=1;x.fillStyle=mix(gold,P.joy1,.3*v.em);x.beginPath();x.moveTo(X,yy);x.arc(X,yy,R,Math.PI,2*Math.PI);x.closePath();x.fill();
+      x.strokeStyle=P.bg;x.lineWidth=Math.max(1,R*.05);for(let j=1;j<7;j++){const a=Math.PI+j/7*Math.PI;x.beginPath();x.moveTo(X,yy);x.lineTo(X+Math.cos(a)*R,yy+Math.sin(a)*R);x.stroke()}});
+    else if(v.em<=-.1){for(let j=0;j<2+Math.round(3*v.im);j++){x.globalAlpha=.9;x.strokeStyle=j%2?gold:shade(P.bg,-.4);x.lineWidth=Z*.006;const h=R*.6,yj=yy+j*Z*.012;x.beginPath();x.moveTo(cx-R,yj-h);x.lineTo(cx,yj);x.lineTo(cx+R,yj-h);x.stroke()}}
+    else{x.globalAlpha=.9;x.fillStyle=gold;x.beginPath();x.arc(cx,yy,R*.3,0,6.29);x.fill()}
+    marks.push([v.n,cx+(v.em>=0?1:-1)*(w/2+R*1.3),yy])});
+  // sol sombre et reflets
+  x.globalAlpha=1;x.fillStyle=shade(P.bg,-.3);x.fillRect(box.x,base,box.w,box.y+box.h-base);
+  x.strokeStyle=gold;for(let k=0;k<7;k++){x.globalAlpha=.5-k*.06;x.lineWidth=1*u;const yy=base+(box.y+box.h-base)*(k+1)/8,w=box.w*.44*(1-k*.1);x.beginPath();x.moveTo(cx-w/2,yy);x.lineTo(cx+w/2,yy);x.stroke()}
+  // cadre double à angles en redans
+  x.strokeStyle=gold;x.globalAlpha=.9;x.lineWidth=2*u;const m=Z*.02;x.strokeRect(box.x+m,box.y+m,box.w-2*m,box.h-2*m);x.lineWidth=1*u;x.strokeRect(box.x+m*2,box.y+m*2,box.w-4*m,box.h-4*m);
+  [[0,0],[1,0],[0,1],[1,1]].forEach(([i,j])=>{const px=box.x+m+(box.w-2*m)*i,py=box.y+m+(box.h-2*m)*j,sx=i?-1:1,sy=j?-1:1;for(let k=1;k<=3;k++){x.beginPath();x.moveTo(px+sx*m*k*1.4,py);x.lineTo(px+sx*m*k*1.4,py+sy*m*(4-k)*1.4);x.lineTo(px,py+sy*m*(4-k)*1.4);x.stroke()}});
+  x.globalAlpha=1;drawMarks(x,marks,u,P);
+}
+
+// --- PEINTURE DE POINTS (désert de l'Ouest, années 1970) : vue d'en haut ; les moments sont des sites en cercles
+// concentriques, reliés par la piste du voyage ; tout le reste est rempli de bandes de points qui épousent les formes. ---
+MOUV.points.pal={bg:"#3a1d13",line:"#efe5d3",sad2:"#1b120d",sad1:"#8f8a80",neu:"#c7805a",joy1:"#dca543",joy2:"#b2452b",ink:"#efe5d3",dark:true};
+function paintPoints(x,E,box,u,P){
+  const L=E.list,Z=Math.min(box.w,box.h),s=Z*.0125,dot=(px,py,rad,c)=>{x.fillStyle=c;x.beginPath();x.arc(px,py,rad,0,6.29);x.fill()};
+  x.globalAlpha=1;x.fillStyle=P.bg;x.fillRect(box.x,box.y,box.w,box.h);
+  // le voyage serpente sur la toile, rangée par rangée
+  const rows=clamp(Math.round(E.years/14),2,4),mg=Z*.08,pos=t=>{const q=t*rows,row=Math.min(rows-1,Math.floor(q)),f=q-row,dir=row%2?-1:1,fx=dir>0?f:1-f;
+    return[box.x+mg+(box.w-2*mg)*fx,box.y+mg+(box.h-2*mg)*(row+.5+.18*Math.sin(f*Math.PI*2))/rows]};
+  const sites=L.map(v=>{const p=pos(v.tau),rr=rngOf(hash(v.d+"|s"));return{v,X:p[0]+gs(rr)*Z*.015,Y:p[1]-v.em*Z*.05,R:Z*(.02+.055*v.im)}});
+  const track=[];for(let i=0;i<=240;i++)track.push(pos(i/240));
+  const warm=[P.joy1,P.line,P.joy2],cool=[P.sad2,P.line,P.sad1],earth=[[P.joy2,P.neu],[P.joy1,P.joy2],[P.line,P.neu],[P.sad1,P.joy2]];
+  // 1. remplissage : bandes de points parallèles aux formes (distance au site ou à la piste le plus proche)
+  for(let j=0,yy=box.y+s/2;yy<box.y+box.h;yy+=s*.95,j++)for(let xx=box.x+s/2+(j%2)*s/2;xx<box.x+box.w;xx+=s){
+    let d=1e9,id=0;sites.forEach((q,i)=>{const dd=Math.hypot(xx-q.X,yy-q.Y)-q.R-s;if(dd<d){d=dd;id=i}});
+    for(let i=0;i<track.length;i+=2){const dd=Math.hypot(xx-track[i][0],yy-track[i][1])-s*1.4;if(dd<d){d=dd;id=1000+Math.floor(i/30)}}
+    if(d<0)continue;const band=Math.floor(d/(s*1.05)),pal=earth[id%earth.length];dot(xx,yy,s*.32,band%3===2?P.sad2:pal[band%2])}
+  // 2. la piste : une bande d'ocre rouge bordée de points blancs
+  x.strokeStyle=P.joy2;x.lineWidth=s*1.6;x.lineCap="round";x.lineJoin="round";x.beginPath();track.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
+  let acc=0;for(let i=1;i<track.length;i++){const a=track[i-1],b=track[i],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;acc+=l;if(acc<s*.9)continue;acc=0;const nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l;dot(b[0]+nx*s*1.2,b[1]+ny*s*1.2,s*.3,P.line);dot(b[0]-nx*s*1.2,b[1]-ny*s*1.2,s*.3,P.line)}
+  // périodes : la piste s'épaissit en double ligne jaune
+  L.filter(v=>v.tau2!=null).forEach(v=>{for(let t=v.tau;t<=v.tau2;t+=.004){const p=pos(t);dot(p[0],p[1],s*.38,P.joy1)}});
+  // 3. les sites : cercles concentriques de points
+  sites.forEach(q=>{const cs=q.v.em>=0?warm:cool,rings=Math.max(2,Math.round(q.R/(s*1.05)));dot(q.X,q.Y,s*.8,q.v.em>=0?P.joy2:P.sad2);
+    for(let k=1;k<=rings;k++){const R=k*s*1.05,n=Math.max(6,Math.round(6.283*R/(s*.95)));for(let j=0;j<n;j++){const a=j/n*6.283+k*.3;dot(q.X+Math.cos(a)*R,q.Y+Math.sin(a)*R,s*.33,cs[k%3])}}});
+  drawMarks(x,sites.map(q=>[q.v.n,q.X+q.R+Z*.02,q.Y-q.R-Z*.01]),u,P);
+}
+
+// --- POINTILLISME (Seurat, « Un dimanche après-midi à l'île de la Grande Jatte », « Une baignade ») : un paysage
+// horizontal au bord de l'eau ; la vie se lit de gauche à droite, chaque moment est un arbre (plus proche s'il a compté),
+// lumineux pour une joie, avec une longue ombre pour une peine. Puis tout est repeint en petites touches de couleur pure. ---
+MOUV.seurat.pal={bg:"#efe8d8",line:"#33405a",sad2:"#2e3f7c",sad1:"#5b7fb8",neu:"#7fa354",joy1:"#f1c24a",joy2:"#e2733a",ink:"#2f2e3a",dark:false};
+function paintPointil(x,E,box,u,P){
+  const L=E.list,k=.2,W=Math.ceil(box.w*k),H=Math.ceil(box.h*k),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  const hz=.34,wa=.5;// horizon, bord de l'eau
+  const sky=g.createLinearGradient(0,0,0,H*hz);sky.addColorStop(0,"#8fb2d8");sky.addColorStop(1,"#e9dcc0");g.fillStyle=sky;g.fillRect(0,0,W,H*hz);
+  g.fillStyle="#6f9a5a";g.fillRect(0,H*(hz-.035),W,H*.04);// rive lointaine
+  g.fillStyle="#5d86b8";g.beginPath();g.moveTo(0,H*hz);g.lineTo(W,H*hz);g.lineTo(W,H*(hz+.03));g.lineTo(W*.55,H*wa);g.lineTo(0,H*(wa+.06));g.closePath();g.fill();// l'eau
+  const lawn=g.createLinearGradient(0,H*hz,0,H);lawn.addColorStop(0,"#9fbf3a");lawn.addColorStop(1,"#3f7a2e");g.fillStyle=lawn;g.beginPath();g.moveTo(W,H*(hz+.03));g.lineTo(W,H);g.lineTo(0,H);g.lineTo(0,H*(wa+.06));g.lineTo(W*.55,H*wa);g.closePath();g.fill();
+  // grande ombre portée au premier plan
+  g.fillStyle="#2f5a3a";g.globalAlpha=.75;g.beginPath();g.moveTo(0,H*.8);g.bezierCurveTo(W*.4,H*.74,W*.7,H*.86,W,H*.8);g.lineTo(W,H);g.lineTo(0,H);g.closePath();g.fill();g.globalAlpha=1;
+  // périodes : bandes d'ombre sur la pelouse
+  L.filter(v=>v.tau2!=null).forEach(v=>{const x0=W*(.06+.88*v.tau),x1=W*(.06+.88*v.tau2),yy=H*(.62+.15*(1-v.im));g.fillStyle=v.em>=0?"#e6d36a":"#355f45";g.globalAlpha=.7;g.beginPath();g.ellipse((x0+x1)/2,yy,(x1-x0)/2+W*.02,H*.03,0,0,6.29);g.fill();g.globalAlpha=1});
+  // les moments : des arbres ; les plus importants plus proches donc plus grands ; le soleil vient de gauche
+  const trees=L.map((v,i)=>({v,X:W*(.06+.88*v.tau),Y:H*(.55+.3*v.im+(i%2)*.04),h:H*(.09+.22*v.im)})).sort((a,b)=>a.Y-b.Y);
+  trees.forEach(t=>{const e=t.v.em,cw=t.h*.3;
+    g.fillStyle="#2c4a5e";g.globalAlpha=e<0?.8:.45;g.beginPath();g.ellipse(t.X+t.h*(e<0?.7:.3),t.Y,t.h*(e<0?.8:.35),t.h*.06,0,0,6.29);g.fill();g.globalAlpha=1;// ombre portée
+    g.fillStyle="#5a4632";g.fillRect(t.X-t.h*.025,t.Y-t.h*.55,t.h*.05,t.h*.55);
+    const cc=e>.15?"#7fae2e":e<-.15?"#1f4a3a":"#3f7a34";g.fillStyle=cc;g.beginPath();g.ellipse(t.X,t.Y-t.h*.85,cw,t.h*.42,0,0,6.29);g.fill();
+    if(e>=-.15){g.fillStyle=e>.15?"#d8d04a":"#5f9040";g.beginPath();g.ellipse(t.X-cw*.45,t.Y-t.h*.95,cw*.45,t.h*.2,0,0,6.29);g.fill()}
+    if(e>.5){g.fillStyle="#f08a3a";g.beginPath();g.ellipse(t.X-cw*.4,t.Y-t.h*.9,cw*.22,t.h*.1,0,0,6.29);g.fill()}});
+  // repeint en touches : couleur locale, + touches de lumière (orangé) au soleil, + touches bleu-violet dans l'ombre
+  const im=g.getImageData(0,0,W,H).data,r=rngOf(hash(S.birth+"seurat")),d=6*u,hex=(R,G,B)=>"#"+[R,G,B].map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,"0")).join("");
+  const light=["#f6c24a","#f39a3a","#fbe9a8"],dark=["#3b4fa0","#6a4f9a","#2f6f8a"];
+  for(let yy=box.y;yy<box.y+box.h;yy+=d*.8)for(let xx=box.x;xx<box.x+box.w;xx+=d*.8){const px=xx+gs(r)*d*.3,py=yy+gs(r)*d*.3,ix=clamp(Math.floor((px-box.x)*k),0,W-1),iy=clamp(Math.floor((py-box.y)*k),0,H-1),o=(iy*W+ix)*4;
+    let R=im[o],G=im[o+1],B=im[o+2];const lum=(R*.3+G*.59+B*.11)/255,q=r();let col;
+    if(q<.12*lum)col=light[Math.floor(r()*3)];else if(q>1-.28*(1-lum))col=dark[Math.floor(r()*3)];else{const v=(r()-.5)*36;col=hex(R+v+(r()-.5)*26,G+v+(r()-.5)*26,B+v+(r()-.5)*26)}
+    x.fillStyle=col;x.globalAlpha=.95;x.beginPath();x.ellipse(px,py,d*.46,d*.3,(r()-.5)*.9,0,6.29);x.fill()}
+  // bordure peinte en points, comme Seurat encadrait ses toiles
+  const bw=Math.min(box.w,box.h)*.025;for(let i=0;i<(box.w+box.h)*2/(d*.5);i++){const t=r(),side=Math.floor(r()*4);let px,py;if(side<2){px=box.x+t*box.w;py=side?box.y+box.h-r()*bw:box.y+r()*bw}else{py=box.y+t*box.h;px=side===2?box.x+r()*bw:box.x+box.w-r()*bw}
+    x.fillStyle=r()<.5?"#2e3f7c":"#e2733a";x.beginPath();x.arc(px,py,d*.3,0,6.29);x.fill()}
+  x.globalAlpha=1;drawMarks(x,trees.map(t=>[t.v.n,box.x+t.X/k,box.y+(t.Y-t.h*1.25)/k]),u,P);
+}
+
+// --- PAPIERS DÉCOUPÉS (Matisse, « L'Escargot », « La Gerbe ») : grands morceaux de papier peints à la gouache,
+// découpés aux ciseaux, qui tournent en spirale du premier moment au dernier ; cadre de bandes orangées ;
+// couleurs pures juxtaposées par contraste ; les très grandes joies deviennent des feuilles découpées. ---
+MOUV.matisse.pal={bg:"#f5f0e4",line:"#1d3f8f",sad2:"#111111",sad1:"#2448a8",neu:"#2a8a5a",joy1:"#f2c21e",joy2:"#e8742a",ink:"#1d2b4f",dark:false};
+function paintDecoupe(x,E,box,u,P){
+  const L=E.list,r=rngOf(hash(S.birth+"matisse")),Z=Math.min(box.w,box.h);if(!L.length)return;
+  const fr=Z*.055,ib={x:box.x+fr*1.6,y:box.y+fr*1.6,w:box.w-fr*3.2,h:box.h-fr*3.2};
+  const pal={joyH:["#e8742a","#d8366a","#e94a2c"],joy:["#f2c21e","#e8742a","#e88ab0"],neu:["#2a8a5a","#3aa06a","#8a9a3a"],sad:["#2448a8","#6a4aa0","#3a6ac8"],sadH:["#111111","#1d2b6a","#4a2a6a"]};
+  // spirale : position, taille et angle de chaque morceau
+  let th=0,rad=0;const raw=L.map((v,i)=>{const s=.08+.13*v.im,p=[Math.cos(th)*rad,Math.sin(th)*rad],a=th;th+=(s*.8)/Math.max(rad,.09);rad=.04+.045*th;return{v,p,s,a}});
+  let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;raw.forEach(q=>{a=Math.min(a,q.p[0]-q.s*.6);b=Math.min(b,q.p[1]-q.s*.6);c=Math.max(c,q.p[0]+q.s*.6);d=Math.max(d,q.p[1]+q.s*.6)});
+  const sc=Math.min(ib.w/(c-a),ib.h/(d-b)),ox=ib.x+(ib.w-(c-a)*sc)/2-a*sc,oy=ib.y+(ib.h-(d-b)*sc)/2-b*sc;
+  const cut=(poly,col,seed)=>{x.globalAlpha=.12;x.fillStyle="#000";x.save();x.translate(2.5*u,3.5*u);fillPoly(x,poly);x.restore();x.globalAlpha=1;matiere(x,poly,col,{u,seed,mode:"gouache"})};
+  // le cadre : quatre bandes orangées découpées
+  const fc="#ec7a2c",strip=(x0,y0,x1,y1,seed)=>{const rr=rngOf(seed);return[[x0+gs(rr)*fr*.08,y0+gs(rr)*fr*.08],[x1+gs(rr)*fr*.08,y0+gs(rr)*fr*.08],[x1+gs(rr)*fr*.08,y1+gs(rr)*fr*.08],[x0+gs(rr)*fr*.08,y1+gs(rr)*fr*.08]]};
+  [[box.x+fr*.4,box.y+fr*.4,box.x+box.w-fr*.4,box.y+fr*1.3],[box.x+fr*.4,box.y+box.h-fr*1.3,box.x+box.w-fr*.4,box.y+box.h-fr*.4],[box.x+fr*.4,box.y+fr*.4,box.x+fr*1.3,box.y+box.h-fr*.4],[box.x+box.w-fr*1.3,box.y+fr*.4,box.x+box.w-fr*.4,box.y+box.h-fr*.4]]
+    .forEach((q,i)=>cut(strip(...q,hash(S.birth+"cadre"+i)),fc,hash(S.birth+"cadre"+i)));
+  // feuille découpée (algue) pour les très grandes joies
+  const leaf=(X,Y,Ln,Wd,an,lobes,rr)=>{const p=[],ca=Math.cos(an),sa=Math.sin(an);for(let i=0;i<=120;i++){const t=i/120*6.283,k=.42+.58*Math.pow(Math.abs(Math.cos(t*lobes/2)),.7)*(1-.25*Math.sin(t)),px=Math.cos(t)*Wd*k,py=Math.sin(t)*Ln*.5*k;
+    p.push([X+px*ca-py*sa,Y+px*sa+py*ca])}return deform(p,1,.012,rr)};
+  let prev="";const marks=[];
+  raw.forEach(q=>{const v=q.v,rr=rngOf(hash(v.d+"|m")),X=ox+q.p[0]*sc,Y=oy+q.p[1]*sc,S2=q.s*sc,e=v.em;
+    const set=e>.55?pal.joyH:e>.15?pal.joy:e<-.55?pal.sadH:e<-.15?pal.sad:pal.neu;let col=set[Math.floor(rr()*set.length)];if(col===prev)col=set[(set.indexOf(col)+1)%set.length];prev=col;
+    if(e>.6&&v.im>.65){cut(leaf(X,Y,S2*2.3,S2*.42,q.a+gs(rr)*.3,7+2*Math.round(2*v.im),rr),col,hash(v.d+"leaf"))}
+    else{const w=S2*(.85+.4*rr()),h=S2*(.7+.4*rr()),an=q.a+Math.PI/2+gs(rr)*.25,ca=Math.cos(an),sa=Math.sin(an);
+      const poly=[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([px,py])=>{px+=gs(rr)*w*.09;py+=gs(rr)*h*.09;return[X+px*ca-py*sa,Y+px*sa+py*ca]});cut(poly,col,hash(v.d+"piece"))}
+    marks.push([v.n,X,Y])});
+  x.globalAlpha=1;drawMarks(x,marks,u,P);
+}
+
 // ---------- le tableau ----------
 function paint(x,box,u,opt){
   const P=PALX(),E=events(),st=S.style;NOMARKS=!!(opt&&opt.noMarks);
   x.save();
+  const OWN={bauhaus:paintBauhaus,futurisme:paintFutur,pop:paintPop,deco:paintDeco,points:paintPoints,seurat:paintPointil,matisse:paintDecoupe};
   if(st==="cernes")paintRings(x,E,box,u,P);
   else if(st==="kintsugi")paintKintsugi(x,E,box,u,P);
-  else if(st==="rothko")paintChamps(x,E,box,u,P);
+  else if(st==="rothko")paintChamps(x,E,box,u,P);else if(OWN[st])OWN[st](x,E,box,u,P);
   else{const path=makePath(box,E.years,E),Z0=Math.min(box.w,box.h),fb=st==="kandinsky"?{x:box.x+box.w/2-Z0*.33,y:box.y+box.h/2-Z0*.33,w:Z0*.66,h:Z0*.66}:box,F=fitG(geom(E,path,u),fb);
     x.beginPath();x.rect(box.x-box.w*.02,box.y-box.h*.02,box.w*1.04,box.h*1.04);x.clip();
-    if(st==="huile")paintOil(x,F,u,P);else if(st==="kandinsky")paintGeom(x,F,box,u,P);else if(st==="kandinsky2")paintGeoAqua(x,F,box,u,P);else if(st==="bauhaus")paintBauhaus(x,F,box,u,P);else if(st==="miro")paintSurreal(x,F,box,u,P);else if(st==="cubisme")paintCub(x,F,box,u,P);else if(st==="futurisme")paintFutur(x,F,box,u,P);else if(st==="drip")paintDrip(x,F,box,u,P);else if(st==="pop")paintPop(x,F,box,u,P);else if(st==="deco")paintDeco(x,F,box,u,P);else if(st==="points")paintPoints(x,F,box,u,P);else if(st==="seurat")paintPointil(x,F,box,u,P);else if(st==="matisse")paintDecoupe(x,F,box,u,P);else if(st==="etoiles")paintStars(x,F,box,u,P);else paintInk(x,F,u,P)}
+    if(st==="huile")paintOil(x,F,u,P);else if(st==="kandinsky")paintGeom(x,F,box,u,P);else if(st==="kandinsky2")paintGeoAqua(x,F,box,u,P);else if(st==="miro")paintSurreal(x,F,box,u,P);else if(st==="cubisme")paintCub(x,F,box,u,P);else if(st==="drip")paintDrip(x,F,box,u,P);else if(st==="etoiles")paintStars(x,F,box,u,P);else paintInk(x,F,u,P)}
   x.restore();
   return E;
 }
@@ -939,7 +1074,7 @@ $("add").addEventListener("click",()=>{const t=new Date(),d=`${t.getFullYear()}-
 $("styles").innerHTML=Object.entries(STYLES).map(([k,n])=>`<button type="button" data-s="${k}">${n}</button>`).join("");
 $("mvts").innerHTML=Object.entries(MOUV).map(([k,m])=>`<button type="button" data-s="${k}">${m.n}<small>${m.sub}</small></button>`).join("");
 document.querySelectorAll("#styles button,#mvts button").forEach(b=>b.addEventListener("click",()=>{S.style=b.dataset.s;pressed();redraw()}));
-const pressed=()=>{document.querySelectorAll("#styles button,#mvts button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===S.style));$("fcomp").hidden=["cernes","kintsugi","rothko"].includes(S.style);$("fpal").hidden=!!MOUV[S.style];document.querySelectorAll("#comps button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===S.comp));document.querySelectorAll("#pals button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===S.pal))};
+const pressed=()=>{document.querySelectorAll("#styles button,#mvts button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===S.style));$("fcomp").hidden=["cernes","kintsugi","rothko","bauhaus","futurisme","pop","deco","points","seurat","matisse"].includes(S.style);$("fpal").hidden=!!MOUV[S.style];document.querySelectorAll("#comps button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===S.comp));document.querySelectorAll("#pals button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===S.pal))};
 document.querySelectorAll("#comps button").forEach(b=>b.addEventListener("click",()=>{S.comp=b.dataset.c;pressed();redraw()}));
 document.querySelectorAll("#pals button").forEach(b=>b.addEventListener("click",()=>{S.pal=b.dataset.p;pressed();redraw()}));
 const brv=()=>$("brv").textContent=(+S.brush).toFixed(1).replace(".",",");
