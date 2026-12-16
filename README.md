@@ -17,3 +17,11 @@ On saisit les moments d'une vie (date, éventuellement date de fin pour une pér
 Pinceaux et aquarelle : [p5.brush](https://github.com/acamposuribe/p5.brush) (version autonome, licence MIT, `lib/p5brush.js`, licence dans `lib/LICENSE-p5brush.md`).
 
 Chaque œuvre a son **plan de lecture** (onglet au-dessus de l’aperçu, export PDF) : l’œuvre en filigrane, chaque moment repéré par une pastille numérotée, le fil du temps, et la clé du style.
+
+## Architecture de « L’œuvre d’une vie »
+
+Trois étages qui ne se connaissent pas : **adaptateurs → partition → styles**.
+
+- Un adaptateur par source (`adaptVie`, `adaptCourse` pour une trace GPX) traduit la donnée brute en *partition* : des événements décrits par les mêmes canaux (`t`, `t2`, `intensite`, `valence`, `tension`, `direction`, `rupture`, `label`…), plus des graduations, des phases, un vocabulaire et une graine tirée de la donnée.
+- Les styles ne lisent que la partition. Tout nouveau style marche sur toutes les sources, toute nouvelle source avec tous les styles.
+- La trace GPX est lue dans le navigateur et n’est envoyée nulle part.
