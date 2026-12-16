@@ -350,6 +350,14 @@ function fitG(G,box){
 // ---------- styles ----------
 const STYLES={encre:"Encre et lavis",huile:"Huile",etoiles:"Constellation",cernes:"Cernes",kintsugi:"Kintsugi"};
 let NOMARKS=false;
+const PHI=.618;
+// climat autour d'un instant t (0..1) : intensité et émotion des moments proches, pondérées par l'importance
+const climAt=(E,t)=>{let I=0,s=0,w=0;E.list.forEach(v=>{const t1=v.tau2!=null?v.tau2:v.tau,dt=t<v.tau?v.tau-t:t>t1?t-t1:0,k=Math.exp(-(dt*dt)/(.03*.03));I=Math.max(I,v.im*k);s+=k*v.im*v.em;w+=k*v.im});return{I,e:w>.02?s/w:0}};
+// une entrée par année civile vécue : position dans le temps, climat, nombre de moments
+const yearsOf=E=>{const y0=new Date(E.a).getFullYear(),y1=new Date(E.b).getFullYear(),out=[];for(let y=y0;y<=y1;y++){const t0=clamp((new Date(y,0,1)-E.a)/(E.b-E.a),0,1),t1=clamp((new Date(y+1,0,1)-E.a)/(E.b-E.a),0,1);if(t1<=t0)continue;
+  const tm=(t0+t1)/2,c=climAt(E,tm),n=E.list.filter(v=>{const vb=v.tau2!=null?v.tau2:v.tau;return v.tau<t1&&vb>=t0}).length;out.push({y,t0,t1,tm,e:c.e,I:c.I,n,dec:y%10===0})}return out};
+const decadesOf=E=>{const m={};yearsOf(E).forEach(q=>{const d=Math.floor(q.y/10)*10;(m[d]=m[d]||{d,ys:[]}).ys.push(q)});return Object.values(m).map(o=>{const w=o.ys.reduce((a,q)=>a+q.I+.05,0);return{d:o.d,tm:(o.ys[0].t0+o.ys[o.ys.length-1].t1)/2,e:o.ys.reduce((a,q)=>a+q.e*(q.I+.05),0)/w,I:Math.max(...o.ys.map(q=>q.I)),ys:o.ys}})};
+const lineAt=(F,t)=>F.line[Math.round(clamp(t,0,1)*(F.line.length-1))];
 let GD=[];const guide=(t,px,py,al)=>GD.push([t,px,py,al||"center"]),yearAt=(E,t)=>new Date(E.a+t*(E.b-E.a)).getFullYear();
 function drawMarks(x,list,u,P){MK=list.map(q=>q.slice());if(!S.o.marks||NOMARKS)return;x.save();x.font=`600 ${30*u}px Inter, sans-serif`;x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";
   list.forEach(([n,mx,my])=>{x.strokeStyle=P.bg;x.lineWidth=8*u;x.globalAlpha=.9;x.strokeText(n,mx,my);x.globalAlpha=1;x.fillStyle=P.ink;x.fillText(n,mx,my)});x.restore()}
@@ -538,7 +546,9 @@ function paintGeom(x,F,box,u,P){
   const r=rngOf(hash(S.birth+"kand")),cx=box.x+box.w/2,cy=box.y+box.h/2,Z=Math.min(box.w,box.h),RR=Z*.47;
   // bandes diagonales qui traversent toute la toile (une par période, deux au moins)
   const bands=F.periods.length?F.periods.map(p=>({col:p.v.em>=0?"#d9b77a":"#3f9e8c",w:Z*(.07+.07*p.v.im),c:p.mid[Math.floor(p.mid.length/2)]})):[];
-  if(bands.length<2){bands.unshift({col:"#3f9e8c",w:Z*.14,c:[cx+Z*.05,cy-Z*.05]},{col:"#d9b77a",w:Z*.1,c:[cx-Z*.08,cy+Z*.04]})}
+  // sans assez de périodes : la meilleure et la plus dure décennie deviennent des bandes
+  const E=events(),DC=decadesOf(E).filter(d=>d.ys.length>2).sort((a,b)=>b.e-a.e);
+  if(bands.length<2&&DC.length>1){const best=DC[0],worst=DC[DC.length-1];bands.unshift({col:"#3f9e8c",w:Z*(.06+.08*worst.I),c:lineAt(F,worst.tm)},{col:"#d9b77a",w:Z*(.06+.08*best.I),c:lineAt(F,best.tm)})}
   bands.slice(0,4).forEach((bd,i)=>{const a=i%2?-.72:.78+(i>1?.25:0),L=Z*1.6,c=Math.cos(a),s=Math.sin(a),[px,py]=bd.c,w=bd.w/2;
     const poly=[[px-c*L-s*w,py-s*L+c*w],[px+c*L-s*w,py+s*L+c*w],[px+c*L+s*w,py+s*L-c*w],[px-c*L+s*w,py-s*L-c*w]];
     x.save();x.beginPath();x.rect(box.x,box.y,box.w,box.h);x.clip();matiere(x,poly,bd.col,{u,angle:a,alpha:.9,seed:hash("band"+i)});x.restore()});
@@ -554,22 +564,23 @@ function paintGeom(x,F,box,u,P){
   F.strokes.forEach(t=>{const rr=rngOf(t.seed+7),[X,Y]=t.A,R=Z*(.018+.11*Math.pow(t.m,1.2));x.strokeStyle=P.line;
     if(t.e>.6&&t.m>.6){x.lineWidth=Z*.008;x.globalAlpha=.95;x.beginPath();x.arc(X,Y,R*.42,0,6.29);x.stroke();x.fillStyle=P.line;x.beginPath();x.arc(X,Y,R*.1,0,6.29);x.fill()}
     else if(rr()<.7){x.lineWidth=1.2*u;x.globalAlpha=.8;x.beginPath();x.arc(X,Y,R,0,6.29);x.stroke()}});
-  // petits cercles et points noirs : les éclats de la vie
-  for(let k=0;k<14;k++){const a=r()*6.283,d=RR*.85*Math.sqrt(r()),X=cx+Math.cos(a)*d,Y=cy+Math.sin(a)*d,R=Z*(.005+.018*r()),kind=r();
-    x.globalAlpha=1;if(kind<.35){x.fillStyle=P.line;x.beginPath();x.arc(X,Y,R,0,6.29);x.fill()}
-    else{x.fillStyle=KC.joy[Math.floor(r()*6)];x.beginPath();x.arc(X,Y,R,0,6.29);x.fill();x.strokeStyle=P.line;x.lineWidth=kind>.8?R*.35:1.4*u;x.stroke()}}
+  // un point noir par année sur le chemin ; chaque décennie est un petit cercle de couleur (son climat)
+  yearsOf(E).forEach(q=>{const [X,Y]=lineAt(F,q.tm);x.globalAlpha=1;if(q.dec){const R=Z*.016;x.fillStyle=q.e>.15?KC.joy[0]:q.e<-.15?"#3f6fb5":"#d9b77a";x.beginPath();x.arc(X,Y,R,0,6.29);x.fill();x.strokeStyle=P.line;x.lineWidth=R*.3;x.stroke();guide(String(q.y),X,Y-Z*.035)}
+    else{x.fillStyle=P.line;x.beginPath();x.arc(X,Y,Z*(.0035+.004*q.I),0,6.29);x.fill()}});
   // faisceaux de lignes fines : relient les moments dans l'ordre de la vie et les prolongent
   const ch=F.strokes.slice().sort((a,b)=>a.v.ts-b.v.ts);
   for(let i=0;i+1<ch.length;i++){const a=ch[i].A,b=ch[i+1].A,dx=b[0]-a[0],dy=b[1]-a[1],e1=.2+.5*r(),e2=.2+.5*r();lineInk(x,[a[0]-dx*e1,a[1]-dy*e1],[b[0]+dx*e2,b[1]+dy*e2],(1+1.4*r())*u,P.line,u,r)}
-  ch.filter(t=>t.m>.55).forEach(t=>{const n=3+Math.floor(r()*3),a0=r()*3.14,L=Z*(.06+.12*r());for(let k=0;k<n;k++){const a=a0+gs(r)*.06,o=(k-n/2)*Z*.012,c=Math.cos(a),s=Math.sin(a),X=t.A[0]+(r()-.5)*Z*.1-s*o,Y=t.A[1]+(r()-.5)*Z*.1+c*o;lineInk(x,[X-c*L,Y-s*L],[X+c*L,Y+s*L],(.8+.8*r())*u,P.line,u,r)}
-    if(r()<.5){const a=a0+1.4;for(let k=0;k<2;k++){const o=(k-.5)*Z*.015,c=Math.cos(a),s=Math.sin(a),X=t.A[0]-s*o,Y=t.A[1]+c*o;lineInk(x,[X-c*L*.6,Y-s*L*.6],[X+c*L*.6,Y+s*L*.6],1*u,P.line,u,r)}}});
+  // faisceaux : autour des moments importants, autant de traits qu'ils ont compté ; ils montent pour une joie, descendent pour une peine
+  ch.filter(t=>t.m>.55).forEach(t=>{const n=1+Math.round(4*t.m),a0=(t.e>=0?-.6:.6)+gs(r)*.08,L=Z*(.06+.12*t.m);for(let k=0;k<n;k++){const a=a0+gs(r)*.06,o=(k-n/2)*Z*.012,c=Math.cos(a),s=Math.sin(a),X=t.A[0]+(r()-.5)*Z*.1-s*o,Y=t.A[1]+(r()-.5)*Z*.1+c*o;lineInk(x,[X-c*L,Y-s*L],[X+c*L,Y+s*L],(.8+.8*r())*u,P.line,u,r)}
+    if(t.m>.85){const a=a0+1.4;for(let k=0;k<2;k++){const o=(k-.5)*Z*.015,c=Math.cos(a),s=Math.sin(a),X=t.A[0]-s*o,Y=t.A[1]+c*o;lineInk(x,[X-c*L*.6,Y-s*L*.6],[X+c*L*.6,Y+s*L*.6],1*u,P.line,u,r)}}});
   drawMarks(x,F.strokes.map(t=>markAt(t,.3)),u,P);
 }
 // ---------- Abstraction à l'aquarelle : fond vaporisé, ombres au pochoir, triangles en facettes d'aquarelle ----------
 function paintGeoAqua(x,F,box,u,P){
   const r=rngOf(hash(S.birth+"kand2")),Z=Math.min(box.w,box.h),haze=["#b9c7e6","#e8b9c8","#c9b6e0","#f1e0a8","#bfe0d6"];
-  for(let k=0;k<7;k++){const X=box.x+r()*box.w,Y=box.y+r()*box.h,R=Z*(.2+.3*r()),g=x.createRadialGradient(X,Y,0,X,Y,R),c=haze[k%5];g.addColorStop(0,c+"aa");g.addColorStop(1,c+"00");x.fillStyle=g;x.globalAlpha=.6;x.fillRect(box.x,box.y,box.w,box.h)}
-  for(let k=0;k<10;k++)spray(x,box.x+r()*box.w,box.y+r()*box.h,Z*(.1+.25*r()),haze[k%5],2500,u,r,.35);
+  // un voile par décennie, posé sur son passage du chemin : rose et jaune si elle fut heureuse, bleu et violet si elle fut dure
+  const E=events();decadesOf(E).forEach(d=>{const [X,Y]=lineAt(F,d.tm),R=Z*(.18+.2*d.I),c=d.e>.15?(d.e>.45?haze[3]:haze[1]):d.e<-.15?(d.e<-.45?haze[2]:haze[0]):haze[4],g=x.createRadialGradient(X,Y,0,X,Y,R);
+    g.addColorStop(0,c+"aa");g.addColorStop(1,c+"00");x.fillStyle=g;x.globalAlpha=.7;x.fillRect(box.x,box.y,box.w,box.h);spray(x,X,Y,R*.6,c,2500,u,r,.35);guide(d.d+"s",X,Y+R*.5)});
   const pal=[P.joy1,"#f08a2c",P.joy2,"#c2185b",P.sad2,P.sad1,"#3f4a3a","#f6dc6e"];
   const tri=t=>{const [X,Y]=t.A,S2=Z*(.05+.2*Math.pow(t.m,1.1)),up=t.e>=0,rr=rngOf(t.seed),sk=(rr()-.5)*.6,h=S2*(1.1+.4*rr()),sg=up?-1:1;
     return[[X+sk*S2,Y+sg*h*.62],[X-S2*.55,Y-sg*h*.38],[X+S2*.55,Y-sg*h*.38]]};
@@ -581,9 +592,9 @@ function paintGeoAqua(x,F,box,u,P){
     // découpe : bandes parallèles à la base, ou éventail depuis le sommet
     if(rr()<.5){for(let k=0;k<n;k++){const f0=k/n,f1=(k+1)/n,L=(P0,f)=>[P0[0]+(A[0]-P0[0])*(1-f),P0[1]+(A[1]-P0[1])*(1-f)];facets.push(k===n-1?[L(B,f0),L(C,f0),A]:[L(B,f0),L(C,f0),L(C,f1),L(B,f1)])}}
     else{for(let k=0;k<n;k++){const f0=k/n,f1=(k+1)/n,M=f=>[B[0]+(C[0]-B[0])*f,B[1]+(C[1]-B[1])*f];facets.push([A,M(f0),M(f1)])}}
-    facets.forEach((f,k)=>{const col=k===0?(t.e>=0?ecol(P,t.e):P.sad1):pal[Math.floor(rr()*pal.length)];matiere(x,f,col,{u,mode:"aquarelle",seed:t.seed+k,alpha:.92})});
+    const fam=t.e>.15?[P.joy1,"#f08a2c",P.joy2,"#f6dc6e"]:t.e<-.15?[P.sad2,P.sad1,"#3f4a3a","#6a4a8e"]:["#3f4a3a","#9aa59a","#f6dc6e","#c9b6e0"];facets.forEach((f,k)=>{const col=k===0?(t.e>=0?ecol(P,t.e):P.sad1):fam[(k+Math.floor(rr()*2))%fam.length];matiere(x,f,col,{u,mode:"aquarelle",seed:t.seed+k,alpha:.92})});
     x.strokeStyle=P.line;x.lineWidth=1.2*u;x.globalAlpha=.95;x.lineJoin="miter";facets.forEach(f=>{x.beginPath();f.forEach((v,i)=>i?x.lineTo(v[0],v[1]):x.moveTo(v[0],v[1]));x.closePath();x.stroke()});
-    if(t.m>.5){const bx=C[0]+Z*.01,by=(B[1]+A[1])/2,bw=Z*(.04+.06*rr()),bh=Z*.012;matiere(x,[[bx,by],[bx+bw,by],[bx+bw-bh,by+bh],[bx,by+bh]],pal[Math.floor(rr()*pal.length)],{u,mode:"aquarelle",seed:t.seed+9});x.strokeStyle=P.line;x.strokeRect(bx,by,bw,bh)}});
+    if(t.m>.5){const bx=C[0]+Z*.01,by=(B[1]+A[1])/2,bw=Z*(.03+.08*t.m),bh=Z*.012;matiere(x,[[bx,by],[bx+bw,by],[bx+bw-bh,by+bh],[bx,by+bh]],fam[0],{u,mode:"aquarelle",seed:t.seed+9});x.strokeStyle=P.line;x.strokeRect(bx,by,bw,bh)}});
   x.globalAlpha=1;drawMarks(x,F.strokes.map(t=>markAt(t,.6)),u,P);
 }
 
@@ -597,13 +608,15 @@ function paintBauhaus(x,E,box,u,P){
   const L=E.list,r=rngOf(hash(S.birth+"bauhaus")),Z=Math.min(box.w,box.h),port=box.h>=box.w;
   // l'axe : du bas-gauche vers le haut-droit, décentré
   const fl=r()<.5,fx=f=>fl?1-f:f,A=[box.x+box.w*fx(port?.2:.12),box.y+box.h*(port?.86:.82)],B=[box.x+box.w*fx(port?.8:.88),box.y+box.h*(port?.14:.2)];
+  // nombre d'or : on glisse l'axe pour que le moment le plus important tombe sur un point de section dorée
+  {const bg0=L.slice().sort((a,b)=>b.im-a.im||Math.abs(b.em)-Math.abs(a.em))[0];if(bg0){const q=[A[0]+(B[0]-A[0])*bg0.tau,A[1]+(B[1]-A[1])*bg0.tau],G=[[1-PHI,1-PHI],[PHI,1-PHI],[1-PHI,PHI],[PHI,PHI]].map(([a,b])=>[box.x+box.w*a,box.y+box.h*b]).sort((g1,g2)=>Math.hypot(g1[0]-q[0],g1[1]-q[1])-Math.hypot(g2[0]-q[0],g2[1]-q[1]))[0];
+    let sx=G[0]-q[0],sy=G[1]-q[1];const lim=(v,lo,hi)=>Math.max(lo,Math.min(hi,v)),mg=Z*.16;sx=lim(sx,-box.w*.08,box.w*.08);sy=lim(sy,-box.h*.02,box.h*.08);sx=lim(sx,box.x+mg-Math.min(A[0],B[0]),box.x+box.w-mg-Math.max(A[0],B[0]));sy=lim(sy,box.y+mg-Math.min(A[1],B[1]),box.y+box.h-mg-Math.max(A[1],B[1]));A[0]+=sx;B[0]+=sx;A[1]+=sy;B[1]+=sy}}
   const len=Math.hypot(B[0]-A[0],B[1]-A[1]),d=[(B[0]-A[0])/len,(B[1]-A[1])/len],n=[d[1],-d[0]];// n pointe vers le haut-gauche
   const ang=Math.atan2(d[1],d[0]),at=(t,o)=>[A[0]+d[0]*len*t+n[0]*o,A[1]+d[1]*len*t+n[1]*o];guide("naissance",A[0],A[1]+Z*.04);guide("aujourd'hui",B[0],B[1]-Z*.04);
   const plane=(fn,col,al)=>{x.save();x.globalCompositeOperation="multiply";x.globalAlpha=al;x.fillStyle=col;x.beginPath();fn();x.fill();x.restore()};
   const solid=(fn,col)=>{x.globalAlpha=1;x.fillStyle=col;x.beginPath();fn();x.fill()};
   const rectR=(cx,cy,w,h,a)=>{const c=Math.cos(a),s=Math.sin(a);[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].forEach((p,i)=>{const X=cx+p[0]*c-p[1]*s,Y=cy+p[0]*s+p[1]*c;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath()};
   // 1. fond : papier chaud, un voile d'aérographe en coin
-  for(let k=0;k<3;k++){const c=at(.2+.3*k,(r()-.5)*Z*.3);spray(x,c[0],c[1],Z*.5,shade(P.bg,-.18),5000,u,r,.12)}
   const big=L.slice().sort((a,b)=>b.im-a.im||Math.abs(b.em)-Math.abs(a.em))[0],marks=[];
   // 2. faisceaux translucides venus d'un bord, qui convergent vers la forme dominante
   const focus=big?at(big.tau,big.em*Z*.1):at(.5,0);
@@ -639,9 +652,10 @@ function paintBauhaus(x,E,box,u,P){
     plane(()=>{x.arc(c[0],c[1],R,ang+Math.PI/2,ang+Math.PI*1.5);x.closePath()},warm,.95);
     solid(()=>x.arc(c[0],c[1],R*.36,0,6.29),P.bg);solid(()=>{x.arc(c[0],c[1],R*.36,ang-Math.PI/2,ang+Math.PI/2);x.closePath()},warm);
     marks.push([big.n,c[0]+R*.75,c[1]-R*.75])}
-  // 7. traits fins qui traversent tout
-  x.strokeStyle=P.line;x.lineCap="butt";for(let k=0;k<3;k++){const a=ang+[-1.05,.9,.18][k]+gs(r)*.05,c=at(.35+.3*r(),(r()-.5)*Z*.12),l=Z*(.5+.4*r());
-    x.globalAlpha=.85;x.lineWidth=(k===2?2.2:1.2)*u;x.beginPath();x.moveTo(c[0]-Math.cos(a)*l,c[1]-Math.sin(a)*l);x.lineTo(c[0]+Math.cos(a)*l,c[1]+Math.sin(a)*l);x.stroke()}
+  // 7. une ligne fine qui traverse l'axe à chaque début de décennie, avec son année
+  x.strokeStyle=P.line;x.lineCap="butt";yearsOf(E).filter(q=>q.dec).forEach((q,k)=>{const c=at(q.t0,0),a=ang+Math.PI/2+.18,l=Z*(.16+.1*(k%2));
+    x.globalAlpha=.85;x.lineWidth=1.3*u;x.beginPath();x.moveTo(c[0]-Math.cos(a)*l,c[1]-Math.sin(a)*l);x.lineTo(c[0]+Math.cos(a)*l,c[1]+Math.sin(a)*l);x.stroke();
+    x.globalAlpha=1;x.fillStyle=P.line;x.font=`600 ${Z*.018}px Inter, sans-serif`;x.textAlign="left";x.textBaseline="middle";x.fillText(String(q.y),c[0]+Math.cos(a)*l+Z*.008,c[1]+Math.sin(a)*l)});
   // 8. grain d'impression
   x.globalAlpha=1;drawMarks(x,marks,u,P);
 }
@@ -662,16 +676,19 @@ MOUV.miro.pal={bg:"#d6c9ad",line:"#121212",sad2:"#121212",sad1:"#2a4f9c",neu:"#2
 function paintSurreal(x,F,box,u,P){
   const r=rngOf(hash(S.birth+"miro")),Z=Math.min(box.w,box.h),stains=["#b3a283","#c4ad78","#8fa2ad","#c39d90","#9c9a80","#e3d9c2"];
   // 1. fond frotté : taches de lavis qui se chevauchent sur toute la toile
-  const okB=brushLayer(x,hash(S.birth+"mfond"),b=>{b.noStroke();for(let k=0;k<26;k++){const c=stains[k%6],X=box.x+r()*box.w,Y=box.y+r()*box.h,R=Z*(.08+.2*r());
+  const E=events(),YR=yearsOf(E),stOf=q=>q.e>.15?stains[q.y%2?1:3]:q.e<-.15?stains[2]:stains[q.y%2?0:4],stAt=q=>{const [X,Y]=lineAt(F,q.tm),rr=rngOf(hash(S.birth+"st"+q.y));return[X+gs(rr)*Z*.14,Y+gs(rr)*Z*.14]};
+  const okB=brushLayer(x,hash(S.birth+"mfond"),b=>{b.noStroke();for(let k=0;k<YR.length;k++){const q=YR[k],c=stOf(q),[X,Y]=stAt(q),R=Z*(.07+.16*q.I);
     b.fill(c,40+40*r());b.fillBleed(.35+.3*r(),"out");b.fillTexture(.7,.25,true,.3);b.beginShape(0);circ(X,Y,R,9).forEach(q=>b.vertex(q[0]+gs(r)*R*.25,q[1]+gs(r)*R*.25));b.endShape(true)}b.noFill()});
-  if(!okB)for(let k=0;k<26;k++)wash(x,circ(box.x+r()*box.w,box.y+r()*box.h,Z*(.08+.2*r()),10),stains[k%6],.03,r,10);
+  if(!okB)YR.forEach(q=>{const [X,Y]=stAt(q);wash(x,circ(X,Y,Z*(.07+.16*q.I),10),stOf(q),.03,r,10)});
   // 2. formes : la taille dit l'importance, la forme l'émotion
   const shapes=[],prim=[P.joy2,P.sad1,P.joy1,P.neu,P.line];
   F.strokes.forEach(t=>{const rr=rngOf(t.seed),R=Z*(.012+.05*t.m),e=t.e,[X,Y]=t.A;
     const kind=e>.6&&t.m>.5?"star":e>.2?"disc":e<-.55?"cresc":e<-.15?"black":"eye";
     const col=kind==="disc"?[P.joy2,P.joy1,P.sad1,P.neu][Math.floor(rr()*4)]:kind==="star"?[P.joy2,P.sad1,P.line][Math.floor(rr()*3)]:P.line;shapes.push({X,Y,R,kind,col,t})});
-  // décor : la constellation continue sur toute la surface
-  for(let k=0;k<150;k++){const X=box.x+r()*box.w,Y=box.y+r()*box.h,q=r();shapes.push({X,Y,R:Z*(q<.6?.003+.006*r():.008+.016*r()),kind:q<.45?"dot":q<.62?"ring":q<.78?"aster":q<.9?"disc":"star5",col:prim[Math.floor(r()*5)],deco:true})}
+  // un petit signe par année, de part et d'autre du chemin : point pour une année calme, anneau pour une année heureuse,
+  // astérisque pour une année dure, étoile pour chaque début de décennie
+  YR.forEach((q,i)=>{const [X0,Y0]=lineAt(F,q.tm),j=lineAt(F,Math.min(1,q.tm+.004)),dx=j[0]-X0,dy=j[1]-Y0,dl=Math.hypot(dx,dy)||1,o=Z*(.06+.05*(i%3))*(i%2?1:-1);
+    const kind=q.dec?"star5":q.e>.15?"ring":q.e<-.15?"aster":"dot";shapes.push({X:X0-dy/dl*o,Y:Y0+dx/dl*o,R:Z*(kind==="dot"?.006+.006*q.I:.012+.014*q.I),kind,col:q.dec?P.joy2:P.line,deco:true});if(q.dec)guide(String(q.y),X0-dy/dl*o,Y0+dx/dl*o-Z*.03)});
   // 3. la toile de fils : chronologie + voisins
   const ch=F.strokes.slice().sort((a,b)=>a.v.ts-b.v.ts).map(t=>t.A),nodes=ch.concat(shapes.filter(s=>s.deco&&s.R>Z*.008).map(s=>[s.X,s.Y]));
   const thread=(a,b2)=>{const mx=(a[0]+b2[0])/2+gs(r)*Math.hypot(b2[0]-a[0],b2[1]-a[1])*.25,my=(a[1]+b2[1])/2+gs(r)*Math.hypot(b2[0]-a[0],b2[1]-a[1])*.25;
@@ -702,22 +719,26 @@ MOUV.drip.pal={bg:"#cdb993",line:"#141210",sad2:"#26313f",sad1:"#4d6a86",neu:"#9
 function paintDrip(x,F,box,u,P){
   const r=rngOf(hash(S.birth+"drip")),Z=Math.min(box.w,box.h);
   x.save();x.beginPath();x.rect(box.x,box.y,box.w,box.h);x.clip();
-  const throwLine=(col,w0,len,rr,pool)=>{let px=box.x-box.w*.1+rr()*box.w*1.2,py=box.y-box.h*.1+rr()*box.h*1.2,a=rr()*6.283,va=0,sp=1;x.strokeStyle=col;x.fillStyle=col;x.lineCap="round";
+  const throwLine=(col,w0,len,rr,pool,sx,sy)=>{let px=sx!=null?sx:box.x-box.w*.1+rr()*box.w*1.2,py=sy!=null?sy:box.y-box.h*.1+rr()*box.h*1.2,a=rr()*6.283,va=0,sp=1;x.strokeStyle=col;x.fillStyle=col;x.lineCap="round";
     const st=4*u,n=Math.round(len/st);for(let i=0;i<n;i++){va=clamp(va*.96+gs(rr)*.006,-.02,.02);if(rr()<.004)va+=(rr()-.5)*.25;a+=va;
       sp=clamp(sp+gs(rr)*.12,.25,1.6);const w=w0*clamp(1.3/sp,.25,3),nx=px+Math.cos(a)*st*sp,ny=py+Math.sin(a)*st*sp;
       x.globalAlpha=.95;x.lineWidth=w;x.beginPath();x.moveTo(px,py);x.lineTo(nx,ny);x.stroke();
       if(sp<.32&&rr()<pool){x.beginPath();x.ellipse(nx,ny,w*(1.5+2*rr()),w*(1+1.5*rr()),a,0,6.29);x.fill()}
       if(rr()<.01){for(let k=0;k<6;k++){x.beginPath();x.arc(nx+gs(rr)*w*6,ny+gs(rr)*w*6,w*.35*rr(),0,6.29);x.fill()}}px=nx;py=ny}};
   // fond : voile gris-ocre
-  for(let k=0;k<90;k++)throwLine([P.neu,"#b7b3a6",P.joy1,"#8c8170"][k%4],(1.5+3*r())*u,Z*(1.2+1.6*r()),r,.05);
+  // fond : trois jets par année, lancés depuis son passage du chemin, dans la teinte de son climat
+  const E=events(),YR=yearsOf(E);YR.forEach(q=>{const [X,Y]=lineAt(F,q.tm),c=q.e>.15?P.joy1:q.e<-.15?P.neu:"#b7b3a6";for(let k=0;k<3;k++)throwLine(k===2?"#8c8170":c,(1.5+3*r())*u,Z*(1.2+1.6*r()),r,.05,X,Y)});
   // les moments : leurs couleurs, d'autant plus de jets qu'ils ont compté
   F.strokes.forEach(t=>{const rr=rngOf(t.seed),n=2+Math.round(9*t.m);for(let k=0;k<n;k++)throwLine(t.col,(1.2+3*t.m)*u*(t.e<0?1.3:1),Z*(.6+1.4*t.m),rr,t.e<0?.25:.08)});
   // noir, épais, avec flaques
-  for(let k=0;k<70;k++)throwLine(P.line,(1.5+4.5*r())*u,Z*(1+2*r()),r,.3);
+  // noir épais : un jet par année, plus s'il fut dure (avec flaques)
+  YR.forEach(q=>{const [X,Y]=lineAt(F,q.tm),n=1+Math.round(4*Math.max(0,-q.e)*(.4+q.I));for(let k=0;k<n;k++)throwLine(P.line,(1.5+4.5*r())*u,Z*(1+2*r()),r,.3,X,Y)});
   // blanc par-dessus, fin et rapide
-  for(let k=0;k<45;k++)throwLine("#f2ede1",(1+2*r())*u,Z*(1+1.8*r()),r,.03);
+  // blanc fin et rapide : les années heureuses
+  YR.forEach(q=>{if(q.e<=.1)return;const [X,Y]=lineAt(F,q.tm),n=1+Math.round(3*q.e*(.4+q.I));for(let k=0;k<n;k++)throwLine("#f2ede1",(1+2*r())*u,Z*(1+1.8*r()),r,.03,X,Y)});
   // éclaboussures
-  for(let k=0;k<700;k++){x.globalAlpha=.9;x.fillStyle=[P.line,"#f2ede1",P.joy1,P.neu,P.joy2][k%5];x.beginPath();x.arc(box.x+r()*box.w,box.y+r()*box.h,(.6+3*r()*r()*r())*u*2,0,6.29);x.fill()}
+  // éclaboussures autour de chaque moment, d'autant plus nombreuses et éloignées qu'il a compté
+  F.strokes.forEach(t=>{const rr=rngOf(t.seed+11),n=40+Math.round(200*t.m),[X,Y]=t.A;for(let k=0;k<n;k++){const a=rr()*6.283,d=Z*(.02+.25*t.m)*Math.sqrt(rr());x.globalAlpha=.9;x.fillStyle=k%3?t.col:P.line;x.beginPath();x.arc(X+Math.cos(a)*d,Y+Math.sin(a)*d,(.6+3*rr()*rr()*rr())*u*2,0,6.29);x.fill()}});
   x.restore();x.globalAlpha=1;drawMarks(x,F.strokes.map(t=>markAt(t,.2)),u,P);
 }
 
@@ -759,16 +780,17 @@ function paintCub(x,F,box,u,P){
     // touches rectangulaires
     x.save();x.clip();const d=7*u,ta=-.5+r()*.2;for(let k=0;k<R*R/(d*d)*1.2;k++){const px=X+(r()-.5)*R*2,py=Y+(r()-.5)*R*2;x.save();x.translate(px,py);x.rotate(ta);x.globalAlpha=al*.22;x.fillStyle=shade(col,(r()-.5)*.6);x.fillRect(-d*.5,-d*.3,d,d*.6);x.restore()}x.restore();
     x.globalAlpha=al*.85;x.strokeStyle=P.line;x.lineWidth=(1+1.2*r())*u;const j=Math.floor(r()*n);x.beginPath();x.moveTo(pts[j][0],pts[j][1]);x.lineTo(pts[(j+1)%n][0],pts[(j+1)%n][1]);if(r()<.5)x.lineTo(pts[(j+2)%n][0],pts[(j+2)%n][1]);x.stroke()};
-  // pyramide de facettes : dense au centre, s'efface vers les bords
-  for(let k=0;k<420;k++){const a=r()*6.283,d=Math.pow(r(),.7),X=cx+Math.cos(a)*d*box.w*.56,Y=cy+Math.sin(a)*d*box.h*.54-(1-d)*box.h*.06;if(Math.abs(X-cx)>box.w*.6*(Y-box.y)/box.h+box.w*.2)continue;
-    facet(X,Y,Z*(.03+.08*r())*(1.2-d*.5),r()*6.28,tones[Math.floor(r()*tones.length)],(.8-.4*d))}
+  // une grappe de facettes par année, sur son passage du chemin : tons chauds si elle fut heureuse, gris froids si elle fut dure
+  const E=events(),YR=yearsOf(E),warmT=[P.joy1,P.joy2,"#d9c9a6","#8a7a5c"],coolT=[P.sad1,P.sad2,"#3d3a33","#6b6152"],neuT=[P.neu,"#d9c9a6","#5a4a35","#6b6152"];
+  YR.forEach(q=>{const [X0,Y0]=lineAt(F,q.tm),T=q.e>.15?warmT:q.e<-.15?coolT:neuT,n=4+Math.round(4*q.I);for(let k=0;k<n;k++){const a=r()*6.283,d=Z*(.12+.1*q.I)*Math.sqrt(r());facet(X0+Math.cos(a)*d,Y0+Math.sin(a)*d,Z*(.05+.07*q.I+.03*r()),r()*6.28,T[k%T.length],.55+.25*q.I)}});
   // les moments : grappes de facettes plus nettes ; tons chauds pour les joies, gris froids pour les peines
   F.strokes.forEach(t=>{const [X,Y]=t.A,R=Z*(.03+.1*t.m),n=3+Math.round(5*t.m),col=t.e>.15?[P.joy1,P.joy2,"#d9c9a6"][Math.floor(r()*3)]:t.e<-.15?[P.sad1,P.sad2][Math.floor(r()*2)]:P.neu;
     for(let k=0;k<n;k++)facet(X+gs(r)*R*.4,Y+gs(r)*R*.4,R*(1-k*.1),r()*6.28,k%2?col:mix(col,P.bg,.3),.85)});
-  // échafaudage : lignes droites et arcs interrompus
-  x.strokeStyle=P.line;for(let k=0;k<40;k++){const a=[0,Math.PI/2,.35,-.35,1.2][k%5]+gs(r)*.04,X=cx+gs(r)*box.w*.25,Y=cy+gs(r)*box.h*.25,L=Z*(.05+.25*r()),c=Math.cos(a),s=Math.sin(a);
-    x.globalAlpha=.7;x.lineWidth=(1+2*r())*u;x.beginPath();x.moveTo(X-c*L,Y-s*L);x.lineTo(X+c*L,Y+s*L);x.stroke()}
-  for(let k=0;k<10;k++){x.globalAlpha=.6;x.lineWidth=(1.2+1.5*r())*u;const R=Z*(.03+.1*r()),a0=r()*6.28;x.beginPath();x.arc(cx+gs(r)*box.w*.2,cy+gs(r)*box.h*.2,R,a0,a0+1+2*r());x.stroke()}
+  // échafaudage : chaque segment de la chronologie, prolongé ; une croix fine à chaque décennie ; un arc par période
+  x.strokeStyle=P.line;const chr=F.strokes.slice().sort((a,b)=>a.v.ts-b.v.ts);
+  for(let i=0;i+1<chr.length;i++){const a=chr[i].A,b=chr[i+1].A,dx=b[0]-a[0],dy=b[1]-a[1];x.globalAlpha=.7;x.lineWidth=(1.2+1.6*chr[i+1].m)*u;x.beginPath();x.moveTo(a[0]-dx*.25,a[1]-dy*.25);x.lineTo(b[0]+dx*.25,b[1]+dy*.25);x.stroke()}
+  YR.filter(q=>q.dec).forEach(q=>{const [X,Y]=lineAt(F,q.tm),L2=Z*.1;x.globalAlpha=.6;x.lineWidth=1.2*u;x.beginPath();x.moveTo(X-L2,Y);x.lineTo(X+L2,Y);x.moveTo(X,Y-L2);x.lineTo(X,Y+L2);x.stroke();guide(String(q.y),X+L2*.5,Y-L2*.35)});
+  F.periods.forEach(p=>{const a=p.mid[0],b=p.mid[p.mid.length-1],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,R2=Math.max(Z*.04,Math.hypot(b[0]-a[0],b[1]-a[1])/2),a0=Math.atan2(a[1]-my,a[0]-mx);x.globalAlpha=.65;x.lineWidth=1.8*u;x.beginPath();x.arc(mx,my,R2,a0,a0+Math.PI);x.stroke()});
   x.globalAlpha=1;drawMarks(x,F.strokes.map(t=>markAt(t,.4)),u,P);
 }
 
@@ -790,10 +812,10 @@ function paintFutur(x,E,box,u,P){
   // 1. les lignes-forces : touches divisées, couleur du climat local + touches complémentaires
   x.lineCap="round";const st=11*u,N=Math.round(W*H/(st*st)*1.25);
   for(let i=0;i<N;i++){let px=box.x+r()*W,py=box.y+r()*H;const e=emo(px,py),q=r();
-    x.strokeStyle=q<.08?P.line:q<.3?fleck[Math.floor(r()*fleck.length)]:shade(ecol(P,clamp(e*1.4,-1,1)),(r()-.5)*.55);x.globalAlpha=.7+.3*r();x.lineWidth=(2.4+4*r())*u;
+    x.strokeStyle=e<-.2&&q<.06+.25*(-e)?P.line:e>.2&&q<.06+.2*e?"#efe6d2":q<.22?(e>=0?fleck[q<.15?0:3]:fleck[q<.15?1:5]):shade(ecol(P,clamp(e*1.4,-1,1)),(r()-.5)*.55);x.globalAlpha=.7+.3*r();x.lineWidth=(2.4+4*r())*u;
     x.beginPath();x.moveTo(px,py);const sl=(5+5*r())*u;for(let k=0;k<9;k++){const a=field(px,py);px+=Math.cos(a)*sl;py+=Math.sin(a)*sl;x.lineTo(px,py)}x.stroke()}
   // 2. faisceaux de lignes parallèles qui accompagnent le courant (simultanéité)
-  for(let b=0;b<14;b++){let px=box.x-Z*.05,py=box.y+r()*H;const col=r()<.5?P.line:"#f1e9d6",off=(3+4*r())*u,nl=3+Math.floor(r()*4);
+  const DCs=decadesOf(E);for(let b=0;b<DCs.length;b++){const dc=DCs[b];let px=box.x+W*(.07+.86*dc.ys[0].t0)-Z*.05,py=box.y+H*(.5-.3*dc.e);const col=dc.e<0?P.line:"#f1e9d6",off=(3+4*dc.I)*u,nl=2+Math.round(5*dc.I);
     for(let l=0;l<nl;l++){let qx=px,qy=py+l*off;x.strokeStyle=col;x.globalAlpha=.35;x.lineWidth=1.1*u;x.beginPath();x.moveTo(qx,qy);for(let k=0;k<120;k++){const a=field(qx,qy);qx+=Math.cos(a)*6*u;qy+=Math.sin(a)*6*u;x.lineTo(qx,qy);if(qx>box.x+W)break}x.stroke()}}
   // un coin de vitesse peint : fond léger, puis touches allongées dans le sens du mouvement, bords frottés
   const paintWedge=(tri,col,a,rr,X,Y,len,w)=>{const poly=deform(tri,2,.02,rr);x.save();x.beginPath();poly.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.clip();
@@ -822,7 +844,8 @@ function paintPop(x,E,box,u,P){
   const L=E.list,r=rngOf(hash(S.birth+"pop")),Z=Math.min(box.w,box.h),g=Z*.022;
   const sel=L.slice().sort((a,b)=>b.im-a.im||Math.abs(b.em)-Math.abs(a.em)).slice(0,7).sort((a,b)=>a.tau-b.tau);if(!sel.length)return;
   const rows=[],pat=[2,1,2,1,2];let i=0,pi=0;while(i<sel.length){const k=Math.min(pat[pi++%pat.length],sel.length-i);rows.push(sel.slice(i,i+k));i+=k}
-  const rh=rows.map(rw=>.7+Math.max(...rw.map(v=>v.im))),sh=rh.reduce((a,b)=>a+b,0),Hn=box.h-g*(rows.length+1),Wn=box.w-2*g;
+  const rest=L.filter(v=>!sel.includes(v)),sr=rest.length>10?2:rest.length?1:0,sH=sr?Math.min(box.h*.075,(box.w-2*g)/Math.ceil(rest.length/sr)*.9):0;
+  const rh=rows.map(rw=>.7+Math.max(...rw.map(v=>v.im))),sh=rh.reduce((a,b)=>a+b,0),Hn=box.h-g*(rows.length+1)-sr*(sH+g),Wn=box.w-2*g;
   const yr=v=>(v.d||"").slice(0,4),word=["BOUM !","WOW !","ZAP !","OUI !","BRAVO !"],K=(v,s)=>rngOf(hash(v.d+"|"+s));
   x.globalAlpha=1;x.fillStyle=P.bg;x.fillRect(box.x,box.y,box.w,box.h);
   let y=box.y+g;const marks=[];
@@ -853,6 +876,14 @@ function paintPop(x,E,box,u,P){
       x.fillStyle=P.line;x.font=`800 ${cs*.5}px Inter, sans-serif`;x.textAlign="left";x.textBaseline="middle";x.fillText("EN "+yr(v),xx+cs*.3,y+cs*.56);
       x.lineWidth=6*u;x.strokeRect(xx,y,w,h);marks.push([v.n,xx+w-Z*.03,y+h-Z*.03]);xx+=w+g});
     y+=h+g});
+  // frise du bas : une petite case par autre moment, dans l'ordre ; même code (étoile = joie, goutte = peine, bulle = neutre)
+  if(sr){const per=Math.ceil(rest.length/sr),cw=(Wn-g*.5*(per-1))/per;rest.forEach((v,i)=>{const row=Math.floor(i/per),col=i%per,xx=box.x+g+col*(cw+g*.5),yy=y+row*(sH+g),w=cw,h=sH,cx=xx+w/2,cy=yy+h*.42,e=v.em,R0=Math.min(w,h)*.22;
+    x.save();x.beginPath();x.rect(xx,yy,w,h);x.clip();x.fillStyle=e>.15?P.joy1:e<-.15?"#d6ebf8":"#ffffff";x.fillRect(xx,yy,w,h);halftone(x,[[xx,yy],[xx+w,yy],[xx+w,yy+h],[xx,yy+h]],e>.15?P.joy2:e<-.15?P.sad1:P.neu,9*u,2.2*u,.785);
+    if(e>.15){x.fillStyle="#ffffff";fillPoly(x,jag(cx,cy,R0*(1+v.im),10,.45,0));x.strokeStyle=P.line;x.lineWidth=3*u;x.stroke()}
+    else if(e<-.15){x.beginPath();x.moveTo(cx,cy-R0*1.3);x.bezierCurveTo(cx+R0*.9,cy-R0*.1,cx+R0*.8,cy+R0*.8,cx,cy+R0*.8);x.bezierCurveTo(cx-R0*.8,cy+R0*.8,cx-R0*.9,cy-R0*.1,cx,cy-R0*1.3);x.fillStyle=P.sad1;x.fill();x.strokeStyle=P.line;x.lineWidth=3*u;x.stroke()}
+    else{x.beginPath();x.ellipse(cx,cy,R0*1.4,R0*.9,0,0,6.29);x.fillStyle="#ffffff";x.fill();x.strokeStyle=P.line;x.lineWidth=3*u;x.stroke()}
+    x.fillStyle=P.line;x.font=`800 ${h*.2}px Inter, sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(yr(v),cx,yy+h*.86);x.restore();
+    x.strokeStyle=P.line;x.lineWidth=4*u;x.strokeRect(xx,yy,w,h);marks.push([v.n,xx+w-Z*.018,yy+Z*.018])})}
   x.globalAlpha=1;drawMarks(x,marks,u,P);
 }
 
@@ -881,15 +912,20 @@ function paintDeco(x,E,box,u,P){
   // fenêtre, bordure de petits carreaux, coins à cabochon
   const bw=Z*.045,W0={x:box.x+Z*.01,y:box.y+Z*.01,w:box.w-Z*.02,h:box.h-Z*.02},IN={x:W0.x+bw,y:W0.y+bw,w:W0.w-2*bw,h:W0.h-2*bw};
   x.globalAlpha=1;x.fillStyle=lead;x.fillRect(W0.x,W0.y,W0.w,W0.h);
+  // la bordure se lit comme une arche : de bas en haut à gauche (naissance), en travers, puis vers le bas à droite (aujourd'hui) ;
+  // chaque carreau prend le climat de son instant (ambre = joie, cobalt = peine, vert = calme) ; le bas reste vert
+  const hl=W0.h-2*bw,wt=W0.w-2*bw,tot=2*hl+wt,tileT=(id,f)=>id===2?(1-f)*hl/tot:id===0?(hl+f*wt)/tot:id===3?(hl+wt+f*hl)/tot:null;
+  const tileCol=(id,i,f)=>{const t=tileT(id,f);if(t==null)return"#5f8f6a";const c=climAt(E,t);return c.e>.15?pick(amber,i):c.e<-.15?"#2c4f9a":"#5f8f6a"};
+  guide("naissance",W0.x+bw*2.6,W0.y+W0.h-bw*1.6,"left");guide("aujourd'hui",W0.x+W0.w-bw*2.6,W0.y+W0.h-bw*1.6,"right");
   const run=(x0,y0,x1,y1,id)=>{const len=Math.hypot(x1-x0,y1-y0),n=Math.max(2,Math.round(len/(bw*2.2))),hor=y0===y1;for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n;
     const p=hor?[[x0+(x1-x0)*t0,y0],[x0+(x1-x0)*t1,y0],[x0+(x1-x0)*t1,y0+bw],[x0+(x1-x0)*t0,y0+bw]]:[[x0,y0+(y1-y0)*t0],[x0+bw,y0+(y1-y0)*t0],[x0+bw,y0+(y1-y0)*t1],[x0,y0+(y1-y0)*t1]];
-    glass(p,i%2?pick(amber,i):"#5f8f6a",hs("b",id,i))}};
+    glass(p,tileCol(id,i,(i+.5)/n),hs("b",id,i))}};
   run(W0.x+bw,W0.y,W0.x+W0.w-bw,W0.y,0);run(W0.x+bw,W0.y+W0.h-bw,W0.x+W0.w-bw,W0.y+W0.h-bw,1);run(W0.x,W0.y+bw,W0.x,W0.y+W0.h-bw,2);run(W0.x+W0.w-bw,W0.y+bw,W0.x+W0.w-bw,W0.y+W0.h-bw,3);
   [[W0.x,W0.y],[W0.x+W0.w-bw,W0.y],[W0.x,W0.y+W0.h-bw],[W0.x+W0.w-bw,W0.y+W0.h-bw]].forEach(([cx0,cy0],i)=>{glass([[cx0,cy0],[cx0+bw,cy0],[cx0+bw,cy0+bw],[cx0,cy0+bw]],"#2c4f9a",hs("c",i));glass(circ(cx0+bw/2,cy0+bw/2,bw*.28,16),"#c8342a",hs("cj",i))});
   // climat du temps : intensité et émotion autour de chaque instant
   const clim=t=>{let I=.08,s=0,w=.02;L.forEach(v=>{const t1=v.tau2!=null?v.tau2:v.tau,dt=t<v.tau?v.tau-t:t>t1?t-t1:0,k=Math.exp(-(dt*dt)/(.035*.035));I=Math.max(I,v.im*k);s+=k*v.im*v.em;w+=k*v.im});return{I,e:s/w}};
   // soleil levant
-  const R=Math.min(IN.w/2,IN.h*.48),cx=IN.x+IN.w/2,cy=IN.y+IN.h,r0=R*.2,NR=30,NJ=6,rad=j=>r0+(R-r0)*Math.pow(j/NJ,.92);for(let k=0;k<=4;k++){const a=Math.PI+Math.PI*(k===0?.03:k===4?.97:k/4);guide(String(yearAt(E,k/4)),cx+Math.cos(a)*R*.93,cy+Math.sin(a)*R*.93)}guide("naissance",cx,cy-r0*.45);
+  const R=Math.min(IN.w/2,IN.h*(1-PHI)),cx=IN.x+IN.w/2,cy=IN.y+IN.h,r0=R*.2,NR=30,NJ=6,rad=j=>r0+(R-r0)*Math.pow(j/NJ,.92);for(let k=0;k<=4;k++){const a=Math.PI+Math.PI*(k===0?.03:k===4?.97:k/4);guide(String(yearAt(E,k/4)),cx+Math.cos(a)*R*.93,cy+Math.sin(a)*R*.93)}guide("naissance",cx,cy-r0*.45);
   // bas : écoinçons à côté de l'éventail (verre clair en gradins)
   const hit=a=>{const c=Math.cos(a),sn=Math.sin(a);let t=1e9,ed=0;if(c<-1e-6){const q=(IN.x-cx)/c;if(q<t){t=q;ed=1}}if(c>1e-6){const q=(IN.x+IN.w-cx)/c;if(q<t){t=q;ed=2}}if(sn<-1e-6){const q=-R/sn;if(q<t){t=q;ed=3}}return{p:[cx+c*t,cy+sn*t],ed}};
   [[Math.PI,Math.PI*1.5],[Math.PI*1.5,Math.PI*2]].forEach(([A0,A1],sd)=>{const m=4;for(let k=0;k<m;k++){const a0=A0+(A1-A0)*k/m,a1=A0+(A1-A0)*(k+1)/m,h0=hit(a0),h1=hit(a1),p=[];
@@ -940,7 +976,7 @@ function paintPoints(x,E,box,u,P){
   for(let j=0,yy=box.y+s/2;yy<box.y+box.h;yy+=s*.95,j++)for(let xx=box.x+s/2+(j%2)*s/2;xx<box.x+box.w;xx+=s){
     let d=1e9,id=0;sites.forEach((q,i)=>{const dd=Math.hypot(xx-q.X,yy-q.Y)-q.R-s;if(dd<d){d=dd;id=i}});
     for(let i=0;i<track.length;i+=2){const dd=Math.hypot(xx-track[i][0],yy-track[i][1])-s*1.4;if(dd<d){d=dd;id=1000+Math.floor(i/30)}}
-    if(d<0)continue;const band=Math.floor(d/(s*1.05)),pal=earth[id%earth.length];dot(xx,yy,s*.32,band%3===2?P.sad2:pal[band%2])}
+    if(d<0)continue;const band=Math.floor(d/(s*1.05)),em=id<1000?sites[id].v.em:climAt(E,(id-1000)*30/240).e,pal=em>.15?earth[1]:em<-.15?[P.sad1,P.neu]:earth[2];dot(xx,yy,s*.32,band%3===2?shade(pal[0],-.4):pal[band%2])}
   // 2. la piste : une bande d'ocre rouge bordée de points blancs
   x.strokeStyle=P.joy2;x.lineWidth=s*1.6;x.lineCap="round";x.lineJoin="round";x.beginPath();track.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
   let acc=0;for(let i=1;i<track.length;i++){const a=track[i-1],b=track[i],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;acc+=l;if(acc<s*.9)continue;acc=0;const nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l;dot(b[0]+nx*s*1.2,b[1]+ny*s*1.2,s*.3,P.line);dot(b[0]-nx*s*1.2,b[1]-ny*s*1.2,s*.3,P.line)}
@@ -958,13 +994,13 @@ function paintPoints(x,E,box,u,P){
 MOUV.seurat.pal={bg:"#efe8d8",line:"#33405a",sad2:"#2e3f7c",sad1:"#5b7fb8",neu:"#7fa354",joy1:"#f1c24a",joy2:"#e2733a",ink:"#2f2e3a",dark:false};
 function paintPointil(x,E,box,u,P){
   const L=E.list,k=.2,W=Math.ceil(box.w*k),H=Math.ceil(box.h*k),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
-  const hz=.34,wa=.5;// horizon, bord de l'eau
+  const hz=1-PHI,wa=.5;// horizon au nombre d'or, bord de l'eau
   const sky=g.createLinearGradient(0,0,0,H*hz);sky.addColorStop(0,"#8fb2d8");sky.addColorStop(1,"#e9dcc0");g.fillStyle=sky;g.fillRect(0,0,W,H*hz);
   g.fillStyle="#6f9a5a";g.fillRect(0,H*(hz-.035),W,H*.04);// rive lointaine
   g.fillStyle="#5d86b8";g.beginPath();g.moveTo(0,H*hz);g.lineTo(W,H*hz);g.lineTo(W,H*(hz+.03));g.lineTo(W*.55,H*wa);g.lineTo(0,H*(wa+.06));g.closePath();g.fill();// l'eau
   const lawn=g.createLinearGradient(0,H*hz,0,H);lawn.addColorStop(0,"#9fbf3a");lawn.addColorStop(1,"#3f7a2e");g.fillStyle=lawn;g.beginPath();g.moveTo(W,H*(hz+.03));g.lineTo(W,H);g.lineTo(0,H);g.lineTo(0,H*(wa+.06));g.lineTo(W*.55,H*wa);g.closePath();g.fill();
-  // grande ombre portée au premier plan
-  g.fillStyle="#2f5a3a";g.globalAlpha=.75;g.beginPath();g.moveTo(0,H*.8);g.bezierCurveTo(W*.4,H*.74,W*.7,H*.86,W,H*.8);g.lineTo(W,H);g.lineTo(0,H);g.closePath();g.fill();g.globalAlpha=1;
+  // au premier plan, la lumière de chaque année : soleil si elle fut heureuse, ombre si elle fut dure
+  yearsOf(E).forEach(q=>{if(Math.abs(q.e)<.12)return;const x0=W*(.06+.88*q.t0),x1=W*(.06+.88*q.t1);g.fillStyle=q.e>0?"#f3e27a":"#24503a";g.globalAlpha=.25+.45*Math.min(1,Math.abs(q.e))*(.4+q.I);g.fillRect(x0,H*.86,x1-x0+1,H*.14)});g.globalAlpha=1;
   // périodes : bandes d'ombre sur la pelouse
   L.filter(v=>v.tau2!=null).forEach(v=>{const x0=W*(.06+.88*v.tau),x1=W*(.06+.88*v.tau2),yy=H*(.62+.15*(1-v.im));g.fillStyle=v.em>=0?"#e6d36a":"#355f45";g.globalAlpha=.7;g.beginPath();g.ellipse((x0+x1)/2,yy,(x1-x0)/2+W*.02,H*.03,0,0,6.29);g.fill();g.globalAlpha=1});
   // les moments : des arbres ; les plus importants plus proches donc plus grands ; le soleil vient de gauche
@@ -1090,18 +1126,18 @@ const KEYS={
   etoiles:["Chaque moment est une étoile posée sur le chemin du temps.","Plus il a compté, plus l'étoile est grande et brillante.","Les joies brillent en tons chauds, les peines en tons froids ; des pointillés les relient au fil de la vie."],
   cernes:["Un anneau de bois par année : la naissance au cœur, aujourd'hui sous l'écorce.","Les bonnes années poussent large, les années dures serrent le bois.","Chaque moment forme un nœud dans l'anneau de son année, plus gros s'il a compté."],
   kintsugi:["Le bol entier, c'est la vie.","Les peines sont des fêlures réparées à l'or : plus elles ont compté, plus la fêlure est longue.","Les joies sont des coulures d'émail clair."],
-  kandinsky:["Le chemin du temps est inscrit dans le grand cercle noir.","Les joies deviennent des cercles concentriques, les peines des triangles qui piquent vers le bas.","La taille d'une forme dit l'importance du moment ; les bandes diagonales sont les périodes."],
-  kandinsky2:["Sur un fond lavé, chaque moment est une forme à facettes.","Les joies sont des triangles qui montent, les peines des formes qui retombent ; plus le moment a compté, plus la forme est grande.","Les ombres d'aérographe donnent la profondeur."],
-  miro:["Sur un fond frotté, chaque moment est un signe posé sur le chemin du temps.","Étoiles pour les grandes joies, disques de couleur pour les joies, croissants noirs pour les grandes peines, yeux pour les moments neutres.","Un fil noir relie les moments dans l'ordre ; le reste de la constellation est du décor."],
-  cubisme:["Les moments éclatent en grappes de facettes autour du centre.","Facettes chaudes pour les joies, gris froids pour les peines.","Plus un moment a compté, plus sa grappe est grande et nette."],
-  futurisme:["Toute la toile coule de la naissance (à gauche) à aujourd'hui (à droite).","Chaque moment tord le courant : tourbillon qui monte pour une joie, qui descend pour une peine. La couleur suit le climat de chaque période.","Les grands moments lancent des coins de vitesse ; les deux plus grands sont entourés d'arcs."],
-  drip:["La peinture projetée couvre la toile d'un bord à l'autre.","Chaque moment lance des fils de sa couleur, d'autant plus nombreux et longs qu'il a compté.","Les peines laissent des flaques là où le geste ralentit."],
+  kandinsky:["Le chemin du temps est inscrit dans le grand cercle noir ; un petit point noir marque chaque année, un cercle de couleur chaque début de décennie (jaune si elle fut heureuse, bleu si elle fut dure).","Les moments sont des cercles transparents, d'autant plus grands qu'ils ont compté ; un triangle sombre pique dans les grandes peines, un œil cerclé marque les grandes joies.","Les bandes diagonales sont les périodes (ou, à défaut, la meilleure et la plus dure décennie).","Des lignes fines relient les moments dans l'ordre ; autour des grands moments, autant de traits qu'ils ont compté, qui montent pour une joie et descendent pour une peine."],
+  kandinsky2:["Un voile coloré par décennie, posé où elle passe : rose et jaune si elle fut heureuse, bleu et violet si elle fut dure.","Chaque moment est un triangle à facettes : pointe en haut pour une joie, en bas pour une peine ; plus grand et plus découpé s'il a compté. Ses couleurs restent dans la famille de son émotion.","Les ombres au pochoir donnent la profondeur ; la petite barre à côté signale les moments les plus importants, d'autant plus longue qu'ils ont compté. Les quadrilatères sont les périodes."],
+  miro:["Le fond est fait d'une tache par année, posée sur son passage : ocre rosé si elle fut heureuse, gris-bleu si elle fut dure ; plus large si l'année a compté.","Chaque moment est un signe : étoile pour une grande joie, disque de couleur pour une joie, croissant noir pour une grande peine, rond noir pour une peine, œil pour un moment neutre ; la taille dit l'importance.","De petits signes jalonnent les années : point pour une année calme, anneau pour une année heureuse, astérisque pour une année dure, étoile rouge pour chaque début de décennie.","Un fil noir relie les moments dans l'ordre de la vie ; des fils plus fins relient les signes voisins."],
+  cubisme:["Une grappe de facettes par année, posée sur son passage : tons chauds si elle fut heureuse, gris froids si elle fut dure ; plus nette si l'année a compté.","Chaque moment est une grappe plus grande et plus contrastée.","L'échafaudage n'est pas gratuit : chaque trait droit prolonge un pas de la chronologie (plus épais vers un moment important), une croix fine marque chaque décennie, un arc chaque période."],
+  futurisme:["Toute la toile coule de la naissance (à gauche) à aujourd'hui (à droite) ; la hauteur suit l'émotion.","Chaque moment tord le courant : tourbillon qui monte pour une joie, qui descend pour une peine. La couleur de chaque touche est le climat de l'endroit : noir où la vie fut dure, éclats clairs où elle fut heureuse.","Un faisceau de lignes parallèles part de chaque décennie, plus serré et plus nombreux si elle fut intense ; noir si elle fut dure, clair si elle fut heureuse.","Les grands moments lancent des coins de vitesse ; les deux plus grands sont entourés d'arcs."],
+  drip:["Rien n'est lancé au hasard : chaque année projette trois jets depuis son passage, dans la teinte de son climat (ocre si heureuse, gris si dure).","Le noir épais vient des années dures : plus l'année fut difficile, plus elle lance de noir, avec des flaques. Le blanc fin vient des années heureuses.","Chaque moment lance ses fils de couleur et s'entoure d'éclaboussures, d'autant plus nombreuses et lointaines qu'il a compté."],
   rothko:["La vie est découpée en deux ou trois grands chapitres, du haut (le plus récent) vers le bas.","La couleur de chaque rectangle est l'émotion moyenne de son chapitre ; sa hauteur, le poids des moments qu'il contient.","Chaque moment est une lueur dans son chapitre : plus haut s'il était joyeux."],
-  bauhaus:["La vie est une diagonale, de la naissance (carré noir) à aujourd'hui (rond noir).","Le moment le plus important devient le grand cercle partagé. Les autres sont des plans : disques et demi-disques rouges pour les joies, carrés et quarts de cercle noirs ou bleus pour les peines.","Les joies se placent d'un côté de la diagonale, les peines de l'autre ; les petits moments sont des repères sur l'axe."],
-  pop:["Une planche de BD : une case par grand moment, dans l'ordre de lecture.","Explosion pour une joie, larmes pour une peine, bulle de dialogue pour un moment neutre.","Plus un moment a compté, plus sa case est large ; le cartouche jaune donne l'année."],
-  deco:["En bas, le soleil levant : chaque rayon est un instant de la vie, de gauche (naissance) à droite (aujourd'hui).","Plus la période a été intense, plus le rayon s'allume loin : ambre et rouge pour les joies, cobalt et violet pour les peines. Au-delà, le verre reste bleu ciel.","En haut, les cinq plus grands moments sont des cercles concentriques ; les autres des cabochons, plus hauts s'ils étaient joyeux."],
-  points:["La toile est vue d'en haut : la piste du voyage serpente de la naissance à aujourd'hui.","Chaque moment est un site en cercles de points, d'autant plus large qu'il a compté ; tons chauds pour les joies, sombres pour les peines.","Les périodes épaississent la piste."],
-  seurat:["Un paysage au bord de l'eau, lu de gauche (naissance) à droite (aujourd'hui).","Chaque moment est un arbre : plus il a compté, plus il est proche et grand.","Un arbre lumineux pour une joie, sombre avec une longue ombre pour une peine. Les périodes sont des taches d'ombre ou de soleil sur la pelouse."],
+  bauhaus:["La vie est une diagonale, de la naissance (carré noir) à aujourd'hui (rond noir) ; une ligne fine la traverse à chaque décennie, avec son année.","Le moment le plus important devient le grand cercle partagé, placé sur un point de section dorée ; les deux faisceaux gris le désignent.","Les autres grands moments sont des plans : disques et demi-disques rouges pour les joies, carrés et quarts de cercle noirs ou bleus pour les peines, barres grises pour les moments neutres ; les petits moments sont des repères sur l'axe. Les barres fines sont les périodes."],
+  pop:["Une planche de BD : une grande case par grand moment, dans l'ordre de lecture ; plus le moment a compté, plus sa case est large.","Explosion pour une joie, larmes pour une peine, bulle de dialogue pour un moment neutre ; le cartouche jaune donne l'année, les lignes de vitesse marquent les moments immenses.","La frise du bas reprend tous les autres moments, dans l'ordre, avec le même code : étoile, goutte ou bulle."],
+  deco:["En bas, le soleil levant occupe la part mineure du nombre d'or : chaque rayon est un instant de la vie, de gauche (naissance) à droite (aujourd'hui).","Plus la période a été intense, plus le rayon s'allume loin : ambre et rouge pour les joies, cobalt et violet pour les peines. Au-delà, le verre reste bleu ciel.","En haut, les cinq plus grands moments sont des cercles concentriques ; les autres des cabochons, plus hauts s'ils étaient joyeux ; les panneaux verticaux de couleur sont les périodes.","La bordure se lit comme une arche, de bas en haut à gauche puis vers le bas à droite : chaque carreau prend le climat de son instant (ambre, cobalt ou vert calme)."],
+  points:["La toile est vue d'en haut : la piste du voyage serpente de la naissance à aujourd'hui.","Chaque moment est un site en cercles de points, d'autant plus large qu'il a compté.","Les ondes de points autour d'un site prennent sa couleur : ocre chaud pour une joie, bleu pour une peine ; autour de la piste, elles prennent le climat de l'époque traversée. Les périodes épaississent la piste."],
+  seurat:["Un paysage au bord de l'eau, lu de gauche (naissance) à droite (aujourd'hui) ; l'horizon est placé au nombre d'or. Le ciel, l'eau et la pelouse sont le décor.","Chaque moment est un arbre : plus il a compté, plus il est proche et grand ; lumineux pour une joie, sombre avec une longue ombre pour une peine.","Au premier plan, chaque année pose sa lumière : soleil si elle fut heureuse, ombre si elle fut dure. Les taches sur la pelouse sont les périodes."],
   matisse:["Les papiers tournent en spirale, du premier moment (au centre) au dernier.","Plus un moment a compté, plus son papier est grand.","Orange, rose et jaune pour les joies, vert pour les moments neutres, bleu, violet et noir pour les peines ; les plus grandes joies sont des algues."]
 };
 const PATHSTY=["encre","huile","etoiles","kandinsky","kandinsky2","miro","cubisme","drip"];
