@@ -42,7 +42,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .checks input{width:20px;min-height:20px;accent-color:var(--acc)}
 fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
 legend{font-size:14px;color:var(--mute);margin-bottom:4px}
-.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1 1 40%;padding:10px 6px;cursor:pointer}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg small{display:block;font-size:11px;opacity:.65;margin-top:2px}.seg button{flex:1 1 40%;padding:10px 6px;cursor:pointer}
 .seg button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
 #dl{background:var(--acc);color:#1a1405;border:0;font-weight:600;cursor:pointer}
 .ghost{background:none;cursor:pointer}
@@ -119,14 +119,16 @@ footer a{color:var(--mute)}
 <button type="button" id="add">+ Ajouter un moment</button>
 </div></details>
 <details open><summary>La toile</summary><div class="grp">
-<fieldset><legend>Style</legend>
+<fieldset><legend>Technique</legend>
 <div class="seg" id="styles"></div></fieldset>
+<fieldset><legend>Ou un mouvement d'art</legend>
+<div class="seg" id="mvts"></div></fieldset>
 <fieldset id="fcomp"><legend>Composition</legend>
 <div class="seg" id="comps">
 <button type="button" data-c="spiral">Spirale</button>
 <button type="button" data-c="river">Rivière</button>
 </div></fieldset>
-<fieldset><legend>Palette</legend>
+<fieldset id="fpal"><legend>Palette</legend>
 <div class="seg" id="pals"></div></fieldset>
 <label>Pinceau <output id="brv">1,0</output>
 <input id="brush" type="range" min="0.6" max="1.6" step="0.1" value="1"></label>
@@ -157,6 +159,7 @@ footer a{color:var(--mute)}
 <div><h3>L'importance donne la force</h3><p>Plus un moment a compté, plus le coup de pinceau est long, large et chargé d'encre, et plus il est peint tard, par-dessus les autres. Les plus grands moments rayonnent d'un halo d'aquarelle.</p></div>
 <div><h3>Les périodes en lavis</h3><p>Un moment qui dure (des études, une maladie, une vie dans une ville) devient un large lavis transparent le long du chemin. Là où les couleurs se superposent, elles s'intensifient.</p></div>
 <div><h3>Cinq façons de peindre une vie</h3><p><b>Encre et lavis</b> : pinceau à poils et aquarelle. <b>Huile</b> : pâte épaisse dont chaque poil laisse un sillon, sur une toile tissée. <b>Constellation</b> : chaque moment devient une étoile, d'autant plus brillante qu'il a compté. <b>Cernes</b> : un anneau de bois par année ; les bonnes années poussent large, les années dures serrent le bois, et les moments y forment des nœuds. <b>Kintsugi</b> : un bol dont les peines sont des fêlures réparées à l'or, et les joies des coulures d'émail.</p></div>
+<div><h3>Ou à la manière d'un mouvement d'art</h3><p><b>Abstraction géométrique</b> (à la Kandinsky) : les joies deviennent des cercles concentriques, les peines des triangles qui piquent vers le bas. <b>Surréalisme</b> (à la Miró) : formes pleines cernées de noir, étoiles pour les grandes joies, croissants noirs pour les peines. <b>Cubisme</b> : chaque moment éclate en facettes, plus nombreuses s'il a compté. <b>Futurisme</b> : les moments se répètent dans leur élan et rayonnent de lignes de force. <b>Expressionnisme abstrait</b> (à la Pollock) : chaque moment lance des coulures de peinture, d'autant plus longues qu'il a compté. <b>Champs colorés</b> (à la Rothko) : la vie en grands chapitres, chacun teinté par l'émotion moyenne de ses années.</p></div>
 <div><h3>Rien n'est laissé au hasard</h3><p>Chaque coup de pinceau est calculé à partir de sa date et de son titre : la même vie donne toujours le même tableau, et ajouter un moment ne change pas les autres.</p></div>
 </div>
 </section>
@@ -192,7 +195,7 @@ const DEMO=[
  {d:"2025-06-14",t:"Notre maison",e:60,m:3}];
 const S={title:"Une vie",who:"",birth:"1990-04-12",until:"",comp:"spiral",style:"encre",pal:"washi",brush:1,ev:DEMO,o:{paper:true,marks:false,ttitle:true,twho:true,legend:false}};
 try{const s=JSON.parse(localStorage.getItem("cdv")||"null");if(s){for(const k in S)if(s[k]!=null&&k!=="o")S[k]=s[k];Object.assign(S.o,s.o||{})}}catch(e){}
-if(!Array.isArray(S.ev))S.ev=[];if(!PAL[S.pal])S.pal="washi";
+if(!Array.isArray(S.ev))S.ev=[];if(!S.style)S.style="encre";if(!PAL[S.pal])S.pal="washi";
 const save=()=>{try{localStorage.setItem("cdv",JSON.stringify(S))}catch(e){}};
 
 // ---------- outils ----------
@@ -279,7 +282,7 @@ function brushOil(x,pts,w,col,r,u,al=1){
 
 // ---------- géométrie : tout est calculé d'abord, puis cadré dans la toile ----------
 function geom(E,path,u){
-  const L=E.list,Z=path.Z,amp=path.amp,BR=S.brush,P=PAL[S.pal];
+  const L=E.list,Z=path.Z,amp=path.amp,BR=S.brush,P=PALX();
   const f=t=>L.reduce((s,v)=>s+v.em*v.im*amp*.5*Math.exp(-(((t-v.tau)/(.012+.022*v.im))**2)),0);
   const G={periods:[],halos:[],strokes:[],drips:[],splats:[],line:[],birth:null,end:null};
   L.forEach(v=>{const r=rngOf(hash(v.d+"w"+v.t)),col=ecol(P,v.em);
@@ -437,21 +440,145 @@ function paintKintsugi(x,E,box,u,P){
   drawMarks(x,marks,u,P);
 }
 
+
+// ---------- mouvements d'art : chacun a sa propre palette, ses formes et sa façon de lire les émotions ----------
+const MOUV={
+  kandinsky:{n:"Abstraction géométrique",sub:"à la Kandinsky",pal:{bg:"#ece3cf",line:"#1a1a1a",sad2:"#1d2f6f",sad1:"#3f7cb5",neu:"#8a8f7a",joy1:"#f0b323",joy2:"#d8342a",ink:"#1a1a1a",dark:false}},
+  miro:{n:"Surréalisme",sub:"à la Miró",pal:{bg:"#f1e6cb",line:"#141414",sad2:"#141414",sad1:"#2f5fa8",neu:"#3f7d4e",joy1:"#f2c12e",joy2:"#d9301f",ink:"#141414",dark:false}},
+  cubisme:{n:"Cubisme",sub:"Picasso, Braque",pal:{bg:"#d8c9a8",line:"#2b241b",sad2:"#3c4a52",sad1:"#6f7f80",neu:"#9c8b6e",joy1:"#c79a4b",joy2:"#a5532f",ink:"#2b241b",dark:false}},
+  futurisme:{n:"Futurisme",sub:"Balla, Boccioni",pal:{bg:"#ebe4d6",line:"#151515",sad2:"#1d2440",sad1:"#2f6db3",neu:"#7d8a8c",joy1:"#f2a71b",joy2:"#e2401c",ink:"#151515",dark:false}},
+  drip:{n:"Expressionnisme abstrait",sub:"à la Pollock",pal:{bg:"#e6dccb",line:"#151313",sad2:"#22324a",sad1:"#5d7f9a",neu:"#8c8577",joy1:"#e3b23c",joy2:"#c23b22",ink:"#151313",dark:false}},
+  rothko:{n:"Champs colorés",sub:"à la Rothko",pal:{bg:"#3b1714",line:"#efe0c8",sad2:"#1e2236",sad1:"#4d5f7a",neu:"#6e4a3a",joy1:"#e89a3c",joy2:"#d2452b",ink:"#efe0c8",dark:true}}
+};
+const PALX=()=>MOUV[S.style]?MOUV[S.style].pal:PAL[S.pal];
+const markAt=(t,k=1)=>[t.v.n,t.A[0]+t.w*.5*k+14,t.A[1]-t.w*.5*k-14];
+
+function paintKand(x,F,box,u,P){
+  const r=rngOf(hash(S.birth+"kand")),Z=Math.min(box.w,box.h),tints=[P.joy1,P.sad1,P.joy2,P.neu,P.sad2];
+  for(let k=0;k<8;k++){x.save();x.translate(box.x+r()*box.w,box.y+r()*box.h);x.rotate((r()-.5)*1.4);x.globalAlpha=.09+.08*r();x.fillStyle=tints[k%5];const w=Z*(.15+.4*r()),h=Z*(.03+.2*r());x.fillRect(-w/2,-h/2,w,h);x.restore()}
+  const big=F.strokes.slice().sort((a,b)=>b.m-a.m)[0];
+  if(big){const R=Z*.3,g=x.createRadialGradient(big.A[0],big.A[1],R*.05,big.A[0],big.A[1],R);g.addColorStop(0,big.e>=0?P.joy1:P.sad1);g.addColorStop(.55,mix(P.bg,big.e>=0?P.joy2:P.sad2,.3));g.addColorStop(1,P.bg+"00");x.globalAlpha=.6;x.fillStyle=g;x.beginPath();x.arc(big.A[0],big.A[1],R,0,6.29);x.fill()}
+  F.periods.forEach(p=>{const a=p.mid[0],b=p.mid[p.mid.length-1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,an=Math.atan2(b[1]-a[1],b[0]-a[0]),h=Math.max(...p.mid.map(q=>q[2]))*.8;
+    x.save();x.translate(a[0],a[1]);x.rotate(an);x.globalAlpha=.85;x.fillStyle=p.col;x.fillRect(0,-h/2,L,h);
+    const n=Math.max(3,Math.round(L/h*1.5));x.fillStyle=P.line;for(let i=0;i<n;i++)if(i%2)x.fillRect(i*L/n,-h/2,L/n,h/3);
+    x.globalAlpha=1;x.strokeStyle=P.line;x.lineWidth=1.5*u;x.strokeRect(0,-h/2,L,h);x.restore()});
+  x.globalAlpha=.9;x.strokeStyle=P.line;x.lineWidth=2.2*u;x.lineJoin="miter";x.beginPath();for(let i=0;i<F.line.length;i+=70){const q=F.line[i];i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])}x.lineTo(F.end[0],F.end[1]);x.stroke();
+  const bigs=F.strokes.filter(t=>t.m>=.6);x.lineWidth=1.1*u;x.globalAlpha=.75;
+  bigs.forEach((t,i)=>{const o=bigs[(i+2)%bigs.length];if(o===t)return;const dx=o.A[0]-t.A[0],dy=o.A[1]-t.A[1];x.beginPath();x.moveTo(t.A[0]-dx*.25,t.A[1]-dy*.25);x.lineTo(o.A[0]+dx*.25,o.A[1]+dy*.25);x.stroke()});
+  for(let k=0;k<26;k++){x.globalAlpha=.85;x.fillStyle=P.line;x.beginPath();x.arc(box.x+r()*box.w,box.y+r()*box.h,(1.5+4*r()*r())*u,0,6.29);x.fill()}
+  const cols=[P.sad2,P.joy1,P.joy2,P.sad1,P.neu,P.bg];
+  F.strokes.forEach(t=>{const [X,Y]=t.A,m=t.m,e=t.e,R=Z*(.014+.065*m),rr=rngOf(t.seed);x.globalAlpha=1;x.strokeStyle=P.line;x.lineWidth=1.3*u;
+    if(e>.15){const n=2+Math.round(3*m),o=Math.floor(rr()*6);for(let k=0;k<n;k++){x.fillStyle=k?cols[(k+o)%6]:t.col;x.beginPath();x.arc(X+(k?gs(rr)*R*.06:0),Y+(k?gs(rr)*R*.06:0),R*(1-k/(n+.4)),0,6.29);x.fill()}x.beginPath();x.arc(X,Y,R,0,6.29);x.stroke()}
+    else if(e<-.15){const a=Math.PI/2+gs(rr)*.6,L=R*2.3;x.fillStyle=t.col;x.beginPath();x.moveTo(X+Math.cos(a)*L,Y+Math.sin(a)*L);x.lineTo(X+Math.cos(a+2.7)*L*.4,Y+Math.sin(a+2.7)*L*.4);x.lineTo(X+Math.cos(a-2.7)*L*.4,Y+Math.sin(a-2.7)*L*.4);x.closePath();x.fill();x.stroke();
+      x.beginPath();x.arc(X,Y,R*1.4,Math.PI*1.1,Math.PI*1.9);x.stroke()}
+    else{x.save();x.translate(X,Y);x.rotate(rr()*1.5);x.fillStyle=t.col;x.fillRect(-R*.7,-R*.7,R*1.4,R*1.4);x.strokeRect(-R*.7,-R*.7,R*1.4,R*1.4);x.restore()}});
+  x.globalAlpha=1;x.lineWidth=2*u;x.strokeStyle=P.line;x.beginPath();x.arc(F.birth.c[0],F.birth.c[1],F.birth.R*.6,0,6.29);x.stroke();
+  drawMarks(x,F.strokes.map(t=>markAt(t,.3)),u,P);
+}
+
+function paintMiro(x,F,box,u,P){
+  const Z=Math.min(box.w,box.h),r=rngOf(hash(S.birth+"miro"));
+  for(let k=0;k<5;k++)wash(x,circ(box.x+r()*box.w,box.y+r()*box.h,Z*(.08+.15*r()),14),mix(P.bg,"#b59a6a",.5),.02,r,10);
+  x.lineCap="round";x.lineJoin="round";
+  F.periods.forEach(p=>{const rr=rngOf(p.seed),poly=deform(p.poly,2,.06,rr);x.globalAlpha=1;x.fillStyle=p.v.em>=0?P.joy1:P.sad1;fillPoly(x,poly);x.strokeStyle=P.line;x.lineWidth=3*u;x.stroke()});
+  x.strokeStyle=P.line;x.globalAlpha=1;x.lineWidth=3.6*u;linePath(x,F.line);x.stroke();
+  F.strokes.forEach(t=>{const k=Math.round(t.v.tau*(F.line.length-1)),b=F.line[k];x.lineWidth=1.6*u;x.beginPath();x.moveTo(b[0],b[1]);x.quadraticCurveTo((b[0]+t.A[0])/2+(t.A[1]-b[1])*.35,(b[1]+t.A[1])/2-(t.A[0]-b[0])*.35,t.A[0],t.A[1]);x.stroke()});
+  const star=(sx,sy,R,lw)=>{x.strokeStyle=P.line;x.lineWidth=lw;for(let k=0;k<4;k++){const a=k*Math.PI/4+.2;x.beginPath();x.moveTo(sx-Math.cos(a)*R,sy-Math.sin(a)*R);x.lineTo(sx+Math.cos(a)*R,sy+Math.sin(a)*R);x.stroke()}};
+  const prim=e=>e>.6?P.joy2:e>.25?P.joy1:e>-.15?P.neu:P.sad1;
+  F.strokes.forEach(t=>{const rr=rngOf(t.seed),[X,Y]=t.A,R=Z*(.014+.06*t.m),e=t.e;x.globalAlpha=1;
+    if(e<-.5){x.fillStyle=P.line;x.beginPath();x.arc(X,Y,R,0,6.29);x.fill();x.fillStyle=P.bg;x.beginPath();x.arc(X+R*.45,Y-R*.25,R*.82,0,6.29);x.fill();
+      x.fillStyle=P.sad1;x.beginPath();x.arc(X-R*.55,Y+R*.35,R*.18,0,6.29);x.fill()}
+    else{const poly=deform(circ(X,Y,R,9),2,.22,rr);x.fillStyle=prim(e);fillPoly(x,poly);x.strokeStyle=P.line;x.lineWidth=2.6*u;x.stroke();
+      x.fillStyle=e>.6?P.line:P.joy2;x.beginPath();x.arc(X+gs(rr)*R*.2,Y+gs(rr)*R*.2,R*.22,0,6.29);x.fill()}
+    if(e>.5&&t.m>=.5)star(X+R*1.6,Y-R*1.5,R*.75,2.4*u)});
+  for(let k=0;k<9;k++)star(box.x+r()*box.w,box.y+r()*box.h,Z*(.008+.018*r()),1.6*u);
+  for(let k=0;k<18;k++){x.fillStyle=[P.line,P.joy2,P.sad1,P.joy1][k%4];x.beginPath();x.arc(box.x+r()*box.w,box.y+r()*box.h,(2+5*r())*u,0,6.29);x.fill()}
+  const [bx,by]=F.birth.c,bR=F.birth.R*.8;x.fillStyle="#fff";x.beginPath();x.ellipse(bx,by,bR*1.4,bR*.8,0,0,6.29);x.fill();x.strokeStyle=P.line;x.lineWidth=2.4*u;x.stroke();
+  x.fillStyle=P.joy2;x.beginPath();x.arc(bx,by,bR*.5,0,6.29);x.fill();x.fillStyle=P.line;x.beginPath();x.arc(bx,by,bR*.25,0,6.29);x.fill();
+  x.fillStyle=P.joy2;x.beginPath();x.arc(F.end[0],F.end[1],6*u,0,6.29);x.fill();x.stroke();
+  drawMarks(x,F.strokes.map(t=>markAt(t,.6)),u,P);
+}
+
+function paintCub(x,F,box,u,P){
+  const r=rngOf(hash(S.birth+"cub")),Z=Math.min(box.w,box.h),tones=[P.neu,P.joy1,P.sad1,mix(P.neu,P.line,.3),mix(P.bg,P.joy1,.4),mix(P.bg,P.sad1,.4)];
+  const facet=(cx,cy,R,a,col,al)=>{const n=3+Math.floor(r()*3),pts=[];for(let i=0;i<n;i++){const t=a+i/n*6.283+(r()-.5)*.6,d=R*(.6+.5*r());pts.push([cx+Math.cos(t)*d,cy+Math.sin(t)*d])}
+    const g=x.createLinearGradient(pts[0][0],pts[0][1],cx,cy);g.addColorStop(0,shade(col,-.28));g.addColorStop(1,shade(col,.18));x.globalAlpha=al;x.fillStyle=g;fillPoly(x,pts);
+    x.save();x.clip();x.globalAlpha=al*.4;x.strokeStyle=P.line;x.lineWidth=.9*u;const ha=a+1,c=Math.cos(ha),s=Math.sin(ha);for(let k=0;k<R*1.6;k+=5*u){x.beginPath();x.moveTo(cx+c*k-s*R*1.6,cy+s*k+c*R*1.6);x.lineTo(cx+c*k+s*R*1.6,cy+s*k-c*R*1.6);x.stroke()}x.restore();
+    x.globalAlpha=al*.9;x.strokeStyle=P.line;x.lineWidth=1.4*u;const j=Math.floor(r()*n);x.beginPath();x.moveTo(pts[j][0],pts[j][1]);x.lineTo(pts[(j+1)%n][0],pts[(j+1)%n][1]);x.lineTo(pts[(j+2)%n][0],pts[(j+2)%n][1]);x.stroke()};
+  for(let k=0;k<34;k++)facet(box.x+r()*box.w,box.y+r()*box.h,Z*(.06+.14*r()),r()*6.28,tones[k%6],.32);
+  x.globalAlpha=.25;x.strokeStyle=P.line;x.lineWidth=1*u;for(let k=0;k<14;k++){const a=(k%3)*1.05+r()*.2,px=box.x+r()*box.w,py=box.y+r()*box.h,c=Math.cos(a)*Z,s=Math.sin(a)*Z;x.beginPath();x.moveTo(px-c,py-s);x.lineTo(px+c,py+s);x.stroke()}
+  F.periods.forEach(p=>{for(let i=0;i<p.mid.length;i+=Math.max(2,Math.floor(p.mid.length/5))){const q=p.mid[i];if(q[2]>2*u)facet(q[0],q[1],q[2]*2.2,r()*6.28,p.col,.55)}});
+  x.globalAlpha=.85;x.strokeStyle=P.line;x.lineWidth=2*u;for(let i=0;i+90<F.line.length;i+=90){const a=F.line[i],b=F.line[i+90],o=(r()-.5)*8*u;x.beginPath();x.moveTo(a[0]+o,a[1]-o);x.lineTo(b[0]+o,b[1]-o);x.stroke()}
+  F.strokes.forEach(t=>{const [X,Y]=t.A,R=Z*(.03+.12*t.m),n=2+Math.round(4*t.m),a0=Math.atan2(t.p2[1]-Y,t.p2[0]-X);
+    for(let k=0;k<n;k++)facet(X+gs(r)*R*.35,Y+gs(r)*R*.35,R*(1-k*.12),a0+k*.9,k%2?mix(t.col,P.bg,.25):t.col,.78);
+    if(t.e<-.4){x.globalAlpha=.8;x.strokeStyle=P.line;x.lineWidth=2.2*u;x.beginPath();x.arc(X,Y,R*.5,0,Math.PI);x.stroke()}
+    if(t.e>.4){x.globalAlpha=.9;x.fillStyle=mix(P.joy1,"#ffffff",.45);x.beginPath();x.arc(X+R*.2,Y-R*.2,R*.16,0,6.29);x.fill()}});
+  x.globalAlpha=1;drawMarks(x,F.strokes.map(t=>markAt(t,.4)),u,P);
+}
+
+function paintFutur(x,F,box,u,P){
+  const Z=Math.min(box.w,box.h);
+  F.strokes.filter(t=>t.m>=.55).forEach(t=>{const rr=rngOf(t.seed),n=5+Math.round(7*t.m),[X,Y]=t.A,a0=Math.atan2(t.p2[1]-Y,t.p2[0]-X);
+    for(let k=0;k<n;k++){const a=a0+(rr()-.5)*1.5,L=Z*(.15+.42*rr()*t.m),w=Z*(.004+.022*rr());
+      x.globalAlpha=.16+.16*rr();x.fillStyle=k%2?t.col:mix(t.col,P.bg,.5);x.beginPath();x.moveTo(X,Y);x.lineTo(X+Math.cos(a)*L-Math.sin(a)*w,Y+Math.sin(a)*L+Math.cos(a)*w);x.lineTo(X+Math.cos(a)*L+Math.sin(a)*w,Y+Math.sin(a)*L-Math.cos(a)*w);x.closePath();x.fill()}});
+  x.strokeStyle=P.line;x.lineCap="round";for(let k=5;k>=0;k--){x.globalAlpha=.55-k*.08;x.lineWidth=(2.6-k*.3)*u;x.save();x.translate(-k*7*u,k*3*u);linePath(x,F.line);x.stroke();x.restore()}
+  F.periods.forEach(p=>{for(let i=0;i<p.mid.length-1;i+=2){const a=p.mid[i],b=p.mid[i+1],h=a[2];if(h<2*u)continue;const an=Math.atan2(b[1]-a[1],b[0]-a[0]);
+    x.save();x.translate(a[0],a[1]);x.rotate(an);x.globalAlpha=.5;x.fillStyle=i%4?p.col:mix(p.col,P.bg,.4);x.beginPath();x.moveTo(-h*.4,-h);x.lineTo(h*.4,0);x.lineTo(-h*.4,h);x.lineTo(-h*.1,h);x.lineTo(h*.7,0);x.lineTo(-h*.1,-h);x.closePath();x.fill();x.restore()}});
+  F.strokes.forEach(t=>{const n=3+Math.round(5*t.m),tx=t.p2[0]-t.A[0],ty=t.p2[1]-t.A[1],l=Math.hypot(tx,ty)||1,step=t.w*.4;
+    for(let k=n-1;k>=0;k--){x.save();x.translate(-tx/l*step*k,-ty/l*step*k);x.globalAlpha=k?(.1+.35*(1-k/n)):.95;x.fillStyle=k?mix(t.col,P.bg,.15):t.col;fillPoly(x,bodyPoly(t.pts,t.w*.85,.5));
+      if(!k){x.strokeStyle=P.line;x.lineWidth=1.3*u;x.stroke();x.globalAlpha=.5;x.lineWidth=1*u;for(let j=1;j<4;j++){const q=t.pts[Math.floor(t.pts.length*j/4)];x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(q[0]-tx/l*step*n*1.4,q[1]-ty/l*step*n*1.4);x.stroke()}}x.restore()}});
+  x.globalAlpha=1;x.fillStyle=P.line;x.beginPath();x.arc(F.end[0],F.end[1],6*u,0,6.29);x.fill();
+  drawMarks(x,F.strokes.map(t=>markAt(t,.5)),u,P);
+}
+
+function paintDrip(x,F,box,u,P){
+  const r=rngOf(hash(S.birth+"drip")),cx=box.x+box.w/2,cy=box.y+box.h/2,Z=Math.min(box.w,box.h);
+  const drib=(x0,y0,len,col,w,rr,en)=>{let px=x0,py=y0,a=rr()*6.28,va=0,wv=w;x.strokeStyle=col;x.fillStyle=col;x.lineCap="round";x.globalAlpha=1;const st=Math.max(3*u,w*.7),n=Math.round(len/st);
+    for(let i=0;i<n;i++){va=clamp(va*.98+gs(rr)*.03*en,-.075,.075);a+=va;if(px<box.x||px>box.x+box.w||py<box.y||py>box.y+box.h)a=Math.atan2(cy-py,cx-px)+gs(rr)*.3;
+      const nx=px+Math.cos(a)*st,ny=py+Math.sin(a)*st;wv=clamp(wv*(.88+.25*rr()),w*.12,w*1.9);x.lineWidth=wv;x.beginPath();x.moveTo(px,py);x.lineTo(nx,ny);x.stroke();
+      if(rr()<.004){x.beginPath();x.arc(nx,ny,wv*(.8+1.4*rr()),0,6.29);x.fill()}px=nx;py=ny}};
+  for(let i=0;i<F.line.length;i+=110){const q=F.line[i];drib(q[0],q[1],Z*.9,mix(P.neu,P.bg,.2),2.4*u,r,1.2)}
+  F.periods.forEach(p=>{const rr=rngOf(p.seed);for(let i=0;i<p.mid.length;i+=Math.max(1,Math.floor(p.mid.length/6))){const q=p.mid[i];drib(q[0],q[1],Z*.7,p.col,Math.max(2*u,q[2]*.15),rr,1)}});
+  F.strokes.forEach(t=>{const rr=rngOf(t.seed),n=2+Math.round(8*t.m),en=t.e>=0?1.6:.7;for(let k=0;k<n;k++)drib(t.A[0]+gs(rr)*t.w*.3,t.A[1]+gs(rr)*t.w*.3,Z*(.3+1.1*t.m),k%3===2?mix(t.col,P.bg,.3):t.col,u*(2+7*t.m)*(t.e<0?1.4:1),rr,en);
+    if(t.e<-.4){x.fillStyle=P.line;x.globalAlpha=.9;fillPoly(x,deform(circ(t.A[0],t.A[1],Z*(.01+.03*t.m),10),2,.3,rr))}});
+  for(let k=0;k<9;k++)drib(box.x+r()*box.w,box.y+r()*box.h,Z*2.4,P.line,1.8*u,r,1.4);
+  for(let k=0;k<5;k++)drib(box.x+r()*box.w,box.y+r()*box.h,Z*1.8,"#fbf7ee",1.6*u,r,1.4);
+  for(let k=0;k<120;k++){x.globalAlpha=.85;x.fillStyle=[P.line,P.joy2,P.joy1,P.sad1,"#fbf7ee"][k%5];x.beginPath();x.arc(box.x+r()*box.w,box.y+r()*box.h,(1+4*r()*r()*r())*u*2,0,6.29);x.fill()}
+  x.globalAlpha=1;drawMarks(x,F.strokes.map(t=>markAt(t,.2)),u,P);
+}
+
+function paintRothko(x,E,box,u,P){
+  const L=E.list,n=clamp(Math.round(E.years/12),2,4),segs=[];
+  for(let k=0;k<n;k++){const a=k/n,b=(k+1)/n;let s=0,w=0;L.forEach(v=>{const t0=v.tau,t1=v.tau2!=null?v.tau2:v.tau;if(t1>=a&&t0<b){s+=v.em*v.im;w+=v.im}});segs.push({a,b,e:w?s/w:0,w})}
+  const mw=Math.max(...segs.map(s=>s.w),.001),pad=box.w*.06,gap=box.h*.04,tot=segs.reduce((s,g)=>s+.7+.6*g.w/mw,0),H=box.h-2*pad-(n-1)*gap;
+  const rectPoly=(x0,y0,w,h)=>{const p=[],m=10;for(let i=0;i<m;i++)p.push([x0+w*i/m,y0]);for(let i=0;i<m;i++)p.push([x0+w,y0+h*i/m]);for(let i=m;i>0;i--)p.push([x0+w*i/m,y0+h]);for(let i=m;i>0;i--)p.push([x0,y0+h*i/m]);return p};
+  x.fillStyle=mix(P.bg,P.joy2,.12);x.globalAlpha=1;x.fillRect(box.x,box.y,box.w,box.h);
+  let y=box.y+pad;const marks=[];
+  segs.slice().reverse().forEach((g,i)=>{const h=H*(.7+.6*g.w/mw)/tot,col=mix(P.bg,ecol(P,clamp(g.e*1.6,-1,1)),.55+.45*Math.min(1,g.w/mw)),rr=rngOf(hash(S.birth+"band"+i));
+    wash(x,rectPoly(box.x+pad,y,box.w-2*pad,h),col,.07,rr,40);
+    wash(x,rectPoly(box.x+pad*1.6,y+h*.12,box.w-3.2*pad,h*.76),mix(col,"#ffffff",.06),.05,rr,20);
+    L.forEach(v=>{if(v.tau<g.a||v.tau>=g.b)return;const fx=box.x+pad*1.5+(box.w-3*pad)*((v.tau-g.a)/(g.b-g.a)),fy=y+h*(.5-.3*v.em),R=h*(.15+.35*v.im),gr=x.createRadialGradient(fx,fy,0,fx,fy,R);
+      gr.addColorStop(0,mix(ecol(P,v.em),"#ffffff",.25));gr.addColorStop(1,"rgba(0,0,0,0)");x.globalAlpha=.14+.18*v.im;x.fillStyle=gr;x.beginPath();x.arc(fx,fy,R,0,6.29);x.fill();marks.push([v.n,fx,fy])});
+    y+=h+gap});
+  x.globalAlpha=1;drawMarks(x,marks,u,P);
+}
+
 // ---------- le tableau ----------
 function paint(x,box,u,opt){
-  const P=PAL[S.pal],E=events(),st=S.style;NOMARKS=!!(opt&&opt.noMarks);
+  const P=PALX(),E=events(),st=S.style;NOMARKS=!!(opt&&opt.noMarks);
   x.save();
   if(st==="cernes")paintRings(x,E,box,u,P);
   else if(st==="kintsugi")paintKintsugi(x,E,box,u,P);
+  else if(st==="rothko")paintRothko(x,E,box,u,P);
   else{const path=makePath(box,E.years),F=fitG(geom(E,path,u),box);
     x.beginPath();x.rect(box.x-box.w*.02,box.y-box.h*.02,box.w*1.04,box.h*1.04);x.clip();
-    if(st==="huile")paintOil(x,F,u,P);else if(st==="etoiles")paintStars(x,F,box,u,P);else paintInk(x,F,u,P)}
+    if(st==="huile")paintOil(x,F,u,P);else if(st==="kandinsky")paintKand(x,F,box,u,P);else if(st==="miro")paintMiro(x,F,box,u,P);else if(st==="cubisme")paintCub(x,F,box,u,P);else if(st==="futurisme")paintFutur(x,F,box,u,P);else if(st==="drip")paintDrip(x,F,box,u,P);else if(st==="etoiles")paintStars(x,F,box,u,P);else paintInk(x,F,u,P)}
   x.restore();
   return E;
 }
 let grain=null,weave=null;
 function paper(x,W,H,u){
-  const P=PAL[S.pal];
+  const P=PALX();
   if(!grain){const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d"),im=g.createImageData(256,256),r=rngOf(99);
     for(let i=0;i<256*256;i++){const v=Math.floor(r()*255);im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=Math.floor(r()*r()*70)}g.putImageData(im,0,0);grain=c}
   if(!weave){const c=document.createElement("canvas");c.width=c.height=8;const g=c.getContext("2d");g.fillStyle="rgba(0,0,0,.0)";g.fillRect(0,0,8,8);
@@ -482,7 +609,7 @@ function layout(W,H,X){
   return{u,box,rows,base:box.y+box.h+20*u,ty,wy,ly};
 }
 function drawPoster(x,W,H,opt={}){
-  const P=PAL[S.pal];x.fillStyle=P.bg;x.fillRect(0,0,W,H);
+  const P=PALX();x.fillStyle=P.bg;x.fillRect(0,0,W,H);
   const E0=events(),X=texts(E0),Lo=layout(W,H,X),u=Lo.u;
   paint(x,Lo.box,u,opt);
   if(S.o.paper)paper(x,W,H,u);
@@ -496,7 +623,7 @@ function drawPoster(x,W,H,opt={}){
 
 // ---------- aperçu ----------
 function draw(){const r=pv.getBoundingClientRect();if(!r.width)return;const d=Math.min(window.devicePixelRatio||1,2),W=Math.round(r.width*d),H=Math.round(r.height*d);
-  if(pv.width!==W||pv.height!==H){pv.width=W;pv.height=H}drawPoster(pv.getContext("2d"),W,H);poster.style.background=PAL[S.pal].bg}
+  if(pv.width!==W||pv.height!==H){pv.width=W;pv.height=H}drawPoster(pv.getContext("2d"),W,H);poster.style.background=PALX().bg}
 let dT;const redraw=()=>{save();clearTimeout(dT);dT=setTimeout(()=>requestAnimationFrame(draw),90)};
 
 // ---------- saisie des moments ----------
@@ -530,8 +657,9 @@ $("add").addEventListener("click",()=>{const t=new Date(),d=`${t.getFullYear()}-
 // ---------- réglages ----------
 ["title","who","birth","until"].forEach(k=>{$(k).value=S[k]||"";$(k).addEventListener("input",()=>{S[k]=$(k).value;if(k==="birth"||k==="until")numbers();redraw()})});
 $("styles").innerHTML=Object.entries(STYLES).map(([k,n])=>`<button type="button" data-s="${k}">${n}</button>`).join("");
-document.querySelectorAll("#styles button").forEach(b=>b.addEventListener("click",()=>{S.style=b.dataset.s;pressed();redraw()}));
-const pressed=()=>{document.querySelectorAll("#styles button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===S.style));$("fcomp").hidden=S.style==="cernes"||S.style==="kintsugi";document.querySelectorAll("#comps button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===S.comp));document.querySelectorAll("#pals button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===S.pal))};
+$("mvts").innerHTML=Object.entries(MOUV).map(([k,m])=>`<button type="button" data-s="${k}">${m.n}<small>${m.sub}</small></button>`).join("");
+document.querySelectorAll("#styles button,#mvts button").forEach(b=>b.addEventListener("click",()=>{S.style=b.dataset.s;pressed();redraw()}));
+const pressed=()=>{document.querySelectorAll("#styles button,#mvts button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===S.style));$("fcomp").hidden=["cernes","kintsugi","rothko"].includes(S.style);$("fpal").hidden=!!MOUV[S.style];document.querySelectorAll("#comps button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===S.comp));document.querySelectorAll("#pals button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===S.pal))};
 document.querySelectorAll("#comps button").forEach(b=>b.addEventListener("click",()=>{S.comp=b.dataset.c;pressed();redraw()}));
 document.querySelectorAll("#pals button").forEach(b=>b.addEventListener("click",()=>{S.pal=b.dataset.p;pressed();redraw()}));
 const brv=()=>$("brv").textContent=(+S.brush).toFixed(1).replace(".",",");
@@ -578,7 +706,7 @@ function pdfFromJpeg(jpg,w,h,pw,ph){
 async function build(kind){
   await new Promise(r=>setTimeout(r,30));
   if(kind==="vis"){const Wv=3000,c=document.createElement("canvas");c.width=Wv;c.height=(S.comp==="spiral"||S.style==="cernes"||S.style==="kintsugi")?Wv:Math.round(Wv*.62);const x=c.getContext("2d"),u=Wv/2480*1.05;
-    x.fillStyle=PAL[S.pal].bg;x.fillRect(0,0,c.width,c.height);const m=Wv*.06;paint(x,{x:m,y:m,w:c.width-2*m,h:c.height-2*m},u,{});if(S.o.paper)paper(x,c.width,c.height,u);
+    x.fillStyle=PALX().bg;x.fillRect(0,0,c.width,c.height);const m=Wv*.06;paint(x,{x:m,y:m,w:c.width-2*m,h:c.height-2*m},u,{});if(S.o.paper)paper(x,c.width,c.height,u);
     return new Promise(r=>c.toBlob(r,"image/png"))}
   const [W,H]=FMT[fmt].px,cv=document.createElement("canvas");cv.width=W;cv.height=H;drawPoster(cv.getContext("2d"),W,H);
   if(kind==="png")return new Promise(r=>cv.toBlob(r,"image/png"));
