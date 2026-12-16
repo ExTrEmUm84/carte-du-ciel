@@ -478,29 +478,6 @@ const MOUV={
 const PALX=()=>MOUV[S.style]?MOUV[S.style].pal:PAL[S.pal];
 const markAt=(t,k=1)=>[t.v.n,t.A[0]+t.w*.5*k+14,t.A[1]-t.w*.5*k-14];
 
-function paintKand(x,F,box,u,P){
-  const r=rngOf(hash(S.birth+"kand")),Z=Math.min(box.w,box.h),tints=[P.joy1,P.sad1,P.joy2,P.neu,P.sad2];
-  for(let k=0;k<8;k++){x.save();x.translate(box.x+r()*box.w,box.y+r()*box.h);x.rotate((r()-.5)*1.4);x.globalAlpha=.09+.08*r();x.fillStyle=tints[k%5];const w=Z*(.15+.4*r()),h=Z*(.03+.2*r());x.fillRect(-w/2,-h/2,w,h);x.restore()}
-  const big=F.strokes.slice().sort((a,b)=>b.m-a.m)[0];
-  if(big){const R=Z*.3,g=x.createRadialGradient(big.A[0],big.A[1],R*.05,big.A[0],big.A[1],R);g.addColorStop(0,big.e>=0?P.joy1:P.sad1);g.addColorStop(.55,mix(P.bg,big.e>=0?P.joy2:P.sad2,.3));g.addColorStop(1,P.bg+"00");x.globalAlpha=.6;x.fillStyle=g;x.beginPath();x.arc(big.A[0],big.A[1],R,0,6.29);x.fill()}
-  F.periods.forEach(p=>{const a=p.mid[0],b=p.mid[p.mid.length-1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,an=Math.atan2(b[1]-a[1],b[0]-a[0]),h=Math.max(...p.mid.map(q=>q[2]))*.8;
-    x.save();x.translate(a[0],a[1]);x.rotate(an);x.globalAlpha=.85;x.fillStyle=p.col;x.fillRect(0,-h/2,L,h);
-    const n=Math.max(3,Math.round(L/h*1.5));x.fillStyle=P.line;for(let i=0;i<n;i++)if(i%2)x.fillRect(i*L/n,-h/2,L/n,h/3);
-    x.globalAlpha=1;x.strokeStyle=P.line;x.lineWidth=1.5*u;x.strokeRect(0,-h/2,L,h);x.restore()});
-  x.globalAlpha=.9;x.strokeStyle=P.line;x.lineWidth=2.2*u;x.lineJoin="miter";x.beginPath();for(let i=0;i<F.line.length;i+=70){const q=F.line[i];i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])}x.lineTo(F.end[0],F.end[1]);x.stroke();
-  const bigs=F.strokes.filter(t=>t.m>=.6);x.lineWidth=1.1*u;x.globalAlpha=.75;
-  bigs.forEach((t,i)=>{const o=bigs[(i+2)%bigs.length];if(o===t)return;const dx=o.A[0]-t.A[0],dy=o.A[1]-t.A[1];x.beginPath();x.moveTo(t.A[0]-dx*.25,t.A[1]-dy*.25);x.lineTo(o.A[0]+dx*.25,o.A[1]+dy*.25);x.stroke()});
-  for(let k=0;k<26;k++){x.globalAlpha=.85;x.fillStyle=P.line;x.beginPath();x.arc(box.x+r()*box.w,box.y+r()*box.h,(1.5+4*r()*r())*u,0,6.29);x.fill()}
-  const cols=[P.sad2,P.joy1,P.joy2,P.sad1,P.neu,P.bg];
-  F.strokes.forEach(t=>{const [X,Y]=t.A,m=t.m,e=t.e,R=Z*(.014+.065*m),rr=rngOf(t.seed);x.globalAlpha=1;x.strokeStyle=P.line;x.lineWidth=1.3*u;
-    if(e>.15){const n=2+Math.round(3*m),o=Math.floor(rr()*6);for(let k=0;k<n;k++){x.fillStyle=k?cols[(k+o)%6]:t.col;x.beginPath();x.arc(X+(k?gs(rr)*R*.06:0),Y+(k?gs(rr)*R*.06:0),R*(1-k/(n+.4)),0,6.29);x.fill()}x.beginPath();x.arc(X,Y,R,0,6.29);x.stroke()}
-    else if(e<-.15){const a=Math.PI/2+gs(rr)*.6,L=R*2.3;x.fillStyle=t.col;x.beginPath();x.moveTo(X+Math.cos(a)*L,Y+Math.sin(a)*L);x.lineTo(X+Math.cos(a+2.7)*L*.4,Y+Math.sin(a+2.7)*L*.4);x.lineTo(X+Math.cos(a-2.7)*L*.4,Y+Math.sin(a-2.7)*L*.4);x.closePath();x.fill();x.stroke();
-      x.beginPath();x.arc(X,Y,R*1.4,Math.PI*1.1,Math.PI*1.9);x.stroke()}
-    else{x.save();x.translate(X,Y);x.rotate(rr()*1.5);x.fillStyle=t.col;x.fillRect(-R*.7,-R*.7,R*1.4,R*1.4);x.strokeRect(-R*.7,-R*.7,R*1.4,R*1.4);x.restore()}});
-  x.globalAlpha=1;x.lineWidth=2*u;x.strokeStyle=P.line;x.beginPath();x.arc(F.birth.c[0],F.birth.c[1],F.birth.R*.6,0,6.29);x.stroke();
-  drawMarks(x,F.strokes.map(t=>markAt(t,.3)),u,P);
-}
-
 function paintMiro(x,F,box,u,P){
   const Z=Math.min(box.w,box.h),r=rngOf(hash(S.birth+"miro"));
   for(let k=0;k<5;k++)wash(x,circ(box.x+r()*box.w,box.y+r()*box.h,Z*(.08+.15*r()),14),mix(P.bg,"#b59a6a",.5),.02,r,10);
@@ -696,6 +673,90 @@ function paintMatisse(x,F,box,u,P){
   x.globalAlpha=1;drawMarks(x,F.strokes.map(t=>markAt(t,.5)),u,P);
 }
 
+// ---------- matière : une forme se remplit comme de la peinture, jamais comme un aplat ----------
+function bbox(poly){let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;poly.forEach(q=>{a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[0]);d=Math.max(d,q[1])});return[a,b,c-a,d-b]}
+function matiere(x,poly,col,o={}){
+  const r=rngOf(o.seed!=null?o.seed:hash(col+poly.length+Math.round(poly[0][0]))),al=o.alpha!=null?o.alpha:1,u=o.u||1,mode=o.mode||"gouache";
+  const [a,b,w,h]=bbox(poly),D=Math.hypot(w,h)||1,wc=mode==="aquarelle";
+  x.save();x.globalAlpha=al*(wc?.78:1);x.fillStyle=col;fillPoly(x,poly);x.clip();
+  // touches : la teinte varie d'une touche à l'autre, dans le sens du geste
+  const ang=o.angle!=null?o.angle:r()*3.14,n=Math.min(o.max||700,Math.round(w*h/((wc?26:15)*u)**2*(wc?.5:1.1)));x.lineCap="round";
+  for(let i=0;i<n;i++){const px=a+r()*w,py=b+r()*h,L=(5+16*r())*u*(wc?2.2:1),aa=ang+gs(r)*.3;
+    x.strokeStyle=shade(col,(r()-.5)*(wc?.55:.3));x.globalAlpha=al*(wc?.07:.16)*(.4+r());x.lineWidth=(3+9*r())*u*(wc?2:1);
+    x.beginPath();x.moveTo(px-Math.cos(aa)*L,py-Math.sin(aa)*L);x.lineTo(px+Math.cos(aa)*L,py+Math.sin(aa)*L);x.stroke()}
+  if(wc){// efflorescences : le pigment migre, laisse des auréoles plus foncées
+    const k=3+Math.floor(r()*4);for(let i=0;i<k;i++){const px=a+r()*w,py=b+r()*h,R=D*(.12+.28*r()),dk=r()<.6,c2=shade(col,dk?-.35:.3),g=x.createRadialGradient(px,py,R*.15,px,py,R);
+      g.addColorStop(0,c2+"00");g.addColorStop(.8,c2+"66");g.addColorStop(1,c2+"00");x.globalAlpha=al*.7;x.fillStyle=g;x.fillRect(a,b,w,h)}
+    // granulation
+    x.fillStyle=shade(col,-.4);for(let i=0;i<Math.min(1600,w*h/(9*u*u)/6);i++){x.globalAlpha=al*.12*r();x.fillRect(a+r()*w,b+r()*h,1.3*u,1.3*u)}}
+  // bord plus chargé là où la peinture s'accumule
+  x.globalAlpha=al*(wc?.55:.28);x.strokeStyle=shade(col,wc?-.3:-.2);x.lineWidth=(wc?3.5:8)*u;x.beginPath();poly.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.stroke();
+  x.restore();x.globalAlpha=1}
+// aérographe : poussière de points, dense au centre
+function spray(x,cx,cy,R,col,n,u,r,al=.5){x.fillStyle=col;for(let i=0;i<n;i++){const a=r()*6.283,d=R*Math.sqrt(-2*Math.log(r()+1e-9))*.45;x.globalAlpha=al*(.3+.7*r());x.fillRect(cx+Math.cos(a)*d,cy+Math.sin(a)*d,1.4*u,1.4*u)}x.globalAlpha=1}
+// pochoir vaporisé : forme fantôme, plus dense sur un bord
+function stencil(x,poly,col,u,r,al=.35){const [a,b,w,h]=bbox(poly);x.save();x.beginPath();poly.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.clip();
+  x.globalAlpha=al*.35;x.fillStyle=col;x.fill();x.fillStyle=col;const n=Math.min(9000,w*h/(5*u*u));for(let i=0;i<n;i++){const t=Math.pow(r(),.6);x.globalAlpha=al*(.2+.6*r());x.fillRect(a+r()*w,b+t*h,1.3*u,1.3*u)}x.restore();x.globalAlpha=1}
+const lineInk=(x,a,b,w,col,u,r)=>{x.strokeStyle=col;x.lineCap="butt";x.globalAlpha=.92;x.lineWidth=w;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.globalAlpha=.25;x.lineWidth=w*.5;x.beginPath();x.moveTo(a[0]+gs(r)*.6*u,a[1]+gs(r)*.6*u);x.lineTo(b[0]+gs(r)*.6*u,b[1]+gs(r)*.6*u);x.stroke();x.globalAlpha=1};
+
+// ---------- Kandinsky, « Cercles dans un cercle » : anneau noir, bandes diagonales, cercles transparents, faisceaux de lignes ----------
+Object.assign(MOUV.kandinsky,{n:"Kandinsky — cercles",sub:"cercles, bandes et lignes",pal:{bg:"#ebe3d2",line:"#161412",sad2:"#3e1f48",sad1:"#1f6b74",neu:"#6c7440",joy1:"#f0cd3c",joy2:"#c8202f",ink:"#161412",dark:false}});
+MOUV.kandinsky2={n:"Kandinsky — aquarelle",sub:"triangles et aérographe",pal:{bg:"#f2efe6",line:"#1a1716",sad2:"#4a2a6e",sad1:"#2b6fb0",neu:"#5d6b45",joy1:"#f3c53a",joy2:"#e2264f",ink:"#1a1716",dark:false}};
+const KC={joy:["#c8202f","#e2402e","#f0cd3c","#e9a3b4","#ef6a3a","#b0223d"],neu:["#6c7440","#2f8f7a","#9aa07a","#d9b77a"],sad:["#7a3a7a","#2f8f8a","#1c5d8f","#5b6b3a","#8a4a8a"]};
+const kpick=(e,r)=>{const s=e>.15?KC.joy:e<-.15?KC.sad:KC.neu;return s[Math.floor(r()*s.length)]};
+function paintKand(x,F,box,u,P){
+  const r=rngOf(hash(S.birth+"kand")),cx=box.x+box.w/2,cy=box.y+box.h/2,Z=Math.min(box.w,box.h),RR=Z*.47;
+  // bandes diagonales qui traversent toute la toile (une par période, deux au moins)
+  const bands=F.periods.length?F.periods.map(p=>({col:p.v.em>=0?"#d9b77a":"#3f9e8c",w:Z*(.07+.07*p.v.im),c:p.mid[Math.floor(p.mid.length/2)]})):[];
+  if(bands.length<2){bands.unshift({col:"#3f9e8c",w:Z*.14,c:[cx+Z*.05,cy-Z*.05]},{col:"#d9b77a",w:Z*.1,c:[cx-Z*.08,cy+Z*.04]})}
+  bands.slice(0,4).forEach((bd,i)=>{const a=i%2?-.72:.78+(i>1?.25:0),L=Z*1.6,c=Math.cos(a),s=Math.sin(a),[px,py]=bd.c,w=bd.w/2;
+    const poly=[[px-c*L-s*w,py-s*L+c*w],[px+c*L-s*w,py+s*L+c*w],[px+c*L+s*w,py+s*L-c*w],[px-c*L+s*w,py-s*L-c*w]];
+    x.save();x.beginPath();x.rect(box.x,box.y,box.w,box.h);x.clip();matiere(x,poly,bd.col,{u,angle:a,alpha:.9,seed:hash("band"+i)});x.restore()});
+  // le grand anneau noir, peint à la main
+  x.strokeStyle=P.line;for(let k=0;k<3;k++){x.globalAlpha=k?.35:.95;x.lineWidth=Z*.03*(k?.3:1);x.beginPath();for(let i=0;i<=120;i++){const a=i/120*6.283,rr=RR*(1+.004*Math.sin(a*3+k)+(k?gs(r)*.002:0))+(k-1)*Z*.011;i?x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr):x.moveTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.stroke()}
+  x.globalAlpha=1;
+  // les moments : cercles transparents qui se teintent en se recouvrant
+  x.globalCompositeOperation="multiply";
+  F.strokes.forEach(t=>{const rr=rngOf(t.seed),[X,Y]=t.A,R=Z*(.018+.11*Math.pow(t.m,1.2)),col=kpick(t.e,rr);
+    matiere(x,circ(X,Y,R,48),col,{u,alpha:t.e<-.5?.6:.48,seed:t.seed,max:400});
+    if(t.e<-.2&&t.m>.45){x.save();x.beginPath();x.arc(X,Y,R,0,6.29);x.clip();const a=rr()*6.28;x.fillStyle=shade(col,-.3);x.globalAlpha=.45;x.beginPath();x.moveTo(X+Math.cos(a)*R*2,Y+Math.sin(a)*R*2);x.lineTo(X+Math.cos(a+2.4)*R*2,Y+Math.sin(a+2.4)*R*2);x.lineTo(X+Math.cos(a+3.6)*R*2,Y+Math.sin(a+3.6)*R*2);x.fill();x.restore()}});
+  x.globalCompositeOperation="source-over";
+  F.strokes.forEach(t=>{const rr=rngOf(t.seed+7),[X,Y]=t.A,R=Z*(.018+.11*Math.pow(t.m,1.2));x.strokeStyle=P.line;
+    if(t.e>.6&&t.m>.6){x.lineWidth=Z*.008;x.globalAlpha=.95;x.beginPath();x.arc(X,Y,R*.42,0,6.29);x.stroke();x.fillStyle=P.line;x.beginPath();x.arc(X,Y,R*.1,0,6.29);x.fill()}
+    else if(rr()<.7){x.lineWidth=1.2*u;x.globalAlpha=.8;x.beginPath();x.arc(X,Y,R,0,6.29);x.stroke()}});
+  // petits cercles et points noirs : les éclats de la vie
+  for(let k=0;k<14;k++){const a=r()*6.283,d=RR*.85*Math.sqrt(r()),X=cx+Math.cos(a)*d,Y=cy+Math.sin(a)*d,R=Z*(.005+.018*r()),kind=r();
+    x.globalAlpha=1;if(kind<.35){x.fillStyle=P.line;x.beginPath();x.arc(X,Y,R,0,6.29);x.fill()}
+    else{x.fillStyle=KC.joy[Math.floor(r()*6)];x.beginPath();x.arc(X,Y,R,0,6.29);x.fill();x.strokeStyle=P.line;x.lineWidth=kind>.8?R*.35:1.4*u;x.stroke()}}
+  // faisceaux de lignes fines : relient les moments dans l'ordre de la vie et les prolongent
+  const ch=F.strokes.slice().sort((a,b)=>a.v.ts-b.v.ts);
+  for(let i=0;i+1<ch.length;i++){const a=ch[i].A,b=ch[i+1].A,dx=b[0]-a[0],dy=b[1]-a[1],e1=.2+.5*r(),e2=.2+.5*r();lineInk(x,[a[0]-dx*e1,a[1]-dy*e1],[b[0]+dx*e2,b[1]+dy*e2],(1+1.4*r())*u,P.line,u,r)}
+  ch.filter(t=>t.m>.55).forEach(t=>{const n=3+Math.floor(r()*3),a0=r()*3.14,L=Z*(.06+.12*r());for(let k=0;k<n;k++){const a=a0+gs(r)*.06,o=(k-n/2)*Z*.012,c=Math.cos(a),s=Math.sin(a),X=t.A[0]+(r()-.5)*Z*.1-s*o,Y=t.A[1]+(r()-.5)*Z*.1+c*o;lineInk(x,[X-c*L,Y-s*L],[X+c*L,Y+s*L],(.8+.8*r())*u,P.line,u,r)}
+    if(r()<.5){const a=a0+1.4;for(let k=0;k<2;k++){const o=(k-.5)*Z*.015,c=Math.cos(a),s=Math.sin(a),X=t.A[0]-s*o,Y=t.A[1]+c*o;lineInk(x,[X-c*L*.6,Y-s*L*.6],[X+c*L*.6,Y+s*L*.6],1*u,P.line,u,r)}}});
+  drawMarks(x,F.strokes.map(t=>markAt(t,.3)),u,P);
+}
+// ---------- Kandinsky aquarelle (Bauhaus) : fond vaporisé, ombres au pochoir, triangles en facettes d'aquarelle ----------
+function paintKand2(x,F,box,u,P){
+  const r=rngOf(hash(S.birth+"kand2")),Z=Math.min(box.w,box.h),haze=["#b9c7e6","#e8b9c8","#c9b6e0","#f1e0a8","#bfe0d6"];
+  for(let k=0;k<7;k++){const X=box.x+r()*box.w,Y=box.y+r()*box.h,R=Z*(.2+.3*r()),g=x.createRadialGradient(X,Y,0,X,Y,R),c=haze[k%5];g.addColorStop(0,c+"aa");g.addColorStop(1,c+"00");x.fillStyle=g;x.globalAlpha=.6;x.fillRect(box.x,box.y,box.w,box.h)}
+  for(let k=0;k<10;k++)spray(x,box.x+r()*box.w,box.y+r()*box.h,Z*(.1+.25*r()),haze[k%5],2500,u,r,.35);
+  const pal=[P.joy1,"#f08a2c",P.joy2,"#c2185b",P.sad2,P.sad1,"#3f4a3a","#f6dc6e"];
+  const tri=t=>{const [X,Y]=t.A,S2=Z*(.05+.2*Math.pow(t.m,1.1)),up=t.e>=0,rr=rngOf(t.seed),sk=(rr()-.5)*.6,h=S2*(1.1+.4*rr()),sg=up?-1:1;
+    return[[X+sk*S2,Y+sg*h*.62],[X-S2*.55,Y-sg*h*.38],[X+S2*.55,Y-sg*h*.38]]};
+  // ombres au pochoir, décalées
+  F.strokes.forEach(t=>{const p=tri(t).map(q=>[q[0]-Z*.04,q[1]+Z*.05]);stencil(x,p,"#8f86b0",u,rngOf(t.seed+3),.4)});
+  F.periods.forEach(p=>{const q=p.mid[0],q2=p.mid[p.mid.length-1],h=Math.max(...p.mid.map(m=>m[2]))*.7,L=Math.max(Z*.08,Math.hypot(q2[0]-q[0],q2[1]-q[1]));
+    const poly=[[q[0],q[1]],[q[0]+L,q[1]],[q[0]+L-h*.6,q[1]+h],[q[0]-h*.2,q[1]+h]];matiere(x,poly,p.v.em>=0?"#e2264f":"#4a2a6e",{u,mode:"aquarelle",seed:p.seed});x.strokeStyle=P.line;x.lineWidth=1.1*u;x.globalAlpha=.9;x.beginPath();poly.forEach((v,i)=>i?x.lineTo(v[0],v[1]):x.moveTo(v[0],v[1]));x.closePath();x.stroke()});
+  F.strokes.forEach(t=>{const rr=rngOf(t.seed),[A,B,C]=tri(t),n=2+Math.round(3*t.m),facets=[];
+    // découpe : bandes parallèles à la base, ou éventail depuis le sommet
+    if(rr()<.5){for(let k=0;k<n;k++){const f0=k/n,f1=(k+1)/n,L=(P0,f)=>[P0[0]+(A[0]-P0[0])*(1-f),P0[1]+(A[1]-P0[1])*(1-f)];facets.push(k===n-1?[L(B,f0),L(C,f0),A]:[L(B,f0),L(C,f0),L(C,f1),L(B,f1)])}}
+    else{for(let k=0;k<n;k++){const f0=k/n,f1=(k+1)/n,M=f=>[B[0]+(C[0]-B[0])*f,B[1]+(C[1]-B[1])*f];facets.push([A,M(f0),M(f1)])}}
+    facets.forEach((f,k)=>{const col=k===0?(t.e>=0?ecol(P,t.e):P.sad1):pal[Math.floor(rr()*pal.length)];matiere(x,f,col,{u,mode:"aquarelle",seed:t.seed+k,alpha:.92})});
+    x.strokeStyle=P.line;x.lineWidth=1.2*u;x.globalAlpha=.95;x.lineJoin="miter";facets.forEach(f=>{x.beginPath();f.forEach((v,i)=>i?x.lineTo(v[0],v[1]):x.moveTo(v[0],v[1]));x.closePath();x.stroke()});
+    if(t.m>.5){const bx=C[0]+Z*.01,by=(B[1]+A[1])/2,bw=Z*(.04+.06*rr()),bh=Z*.012;matiere(x,[[bx,by],[bx+bw,by],[bx+bw-bh,by+bh],[bx,by+bh]],pal[Math.floor(rr()*pal.length)],{u,mode:"aquarelle",seed:t.seed+9});x.strokeStyle=P.line;x.strokeRect(bx,by,bw,bh)}});
+  x.globalAlpha=1;drawMarks(x,F.strokes.map(t=>markAt(t,.6)),u,P);
+}
+
 // ---------- le tableau ----------
 function paint(x,box,u,opt){
   const P=PALX(),E=events(),st=S.style;NOMARKS=!!(opt&&opt.noMarks);
@@ -703,9 +764,9 @@ function paint(x,box,u,opt){
   if(st==="cernes")paintRings(x,E,box,u,P);
   else if(st==="kintsugi")paintKintsugi(x,E,box,u,P);
   else if(st==="rothko")paintRothko(x,E,box,u,P);
-  else{const path=makePath(box,E.years,E),F=fitG(geom(E,path,u),box);
+  else{const path=makePath(box,E.years,E),Z0=Math.min(box.w,box.h),fb=st==="kandinsky"?{x:box.x+box.w/2-Z0*.33,y:box.y+box.h/2-Z0*.33,w:Z0*.66,h:Z0*.66}:box,F=fitG(geom(E,path,u),fb);
     x.beginPath();x.rect(box.x-box.w*.02,box.y-box.h*.02,box.w*1.04,box.h*1.04);x.clip();
-    if(st==="huile")paintOil(x,F,u,P);else if(st==="kandinsky")paintKand(x,F,box,u,P);else if(st==="miro")paintMiro(x,F,box,u,P);else if(st==="cubisme")paintCub(x,F,box,u,P);else if(st==="futurisme")paintFutur(x,F,box,u,P);else if(st==="drip")paintDrip(x,F,box,u,P);else if(st==="pop")paintPop(x,F,box,u,P);else if(st==="deco")paintDeco(x,F,box,u,P);else if(st==="points")paintPoints(x,F,box,u,P);else if(st==="seurat")paintSeurat(x,F,box,u,P);else if(st==="matisse")paintMatisse(x,F,box,u,P);else if(st==="etoiles")paintStars(x,F,box,u,P);else paintInk(x,F,u,P)}
+    if(st==="huile")paintOil(x,F,u,P);else if(st==="kandinsky")paintKand(x,F,box,u,P);else if(st==="kandinsky2")paintKand2(x,F,box,u,P);else if(st==="miro")paintMiro(x,F,box,u,P);else if(st==="cubisme")paintCub(x,F,box,u,P);else if(st==="futurisme")paintFutur(x,F,box,u,P);else if(st==="drip")paintDrip(x,F,box,u,P);else if(st==="pop")paintPop(x,F,box,u,P);else if(st==="deco")paintDeco(x,F,box,u,P);else if(st==="points")paintPoints(x,F,box,u,P);else if(st==="seurat")paintSeurat(x,F,box,u,P);else if(st==="matisse")paintMatisse(x,F,box,u,P);else if(st==="etoiles")paintStars(x,F,box,u,P);else paintInk(x,F,u,P)}
   x.restore();
   return E;
 }
@@ -717,7 +778,7 @@ function paper(x,W,H,u){
   if(!weave){const c=document.createElement("canvas");c.width=c.height=8;const g=c.getContext("2d");g.fillStyle="rgba(0,0,0,.0)";g.fillRect(0,0,8,8);
     g.fillStyle="rgba(0,0,0,.5)";g.fillRect(0,3,8,1);g.fillRect(3,0,1,8);g.fillStyle="rgba(255,255,255,.6)";g.fillRect(0,0,3,3);g.fillRect(4,4,3,3);weave=c}
   x.save();
-  if(S.style==="huile"){const pt=x.createPattern(weave,"repeat");pt.setTransform(new DOMMatrix().scale(Math.max(.5,u*1.1)));x.globalCompositeOperation="overlay";x.globalAlpha=P.dark?.12:.16;x.fillStyle=pt;x.fillRect(0,0,W,H)}
+  if(["huile","kandinsky","cubisme","futurisme","rothko","drip"].includes(S.style)){const pt=x.createPattern(weave,"repeat");pt.setTransform(new DOMMatrix().scale(Math.max(.5,u*1.1)));x.globalCompositeOperation="overlay";x.globalAlpha=P.dark?.12:.16;x.fillStyle=pt;x.fillRect(0,0,W,H)}
   const pat=x.createPattern(grain,"repeat");pat.setTransform(new DOMMatrix().scale(Math.max(1,u*1.6)));
   x.globalCompositeOperation=P.dark?"soft-light":"multiply";x.globalAlpha=P.dark?.35:.22;x.fillStyle=pat;x.fillRect(0,0,W,H);
   x.globalCompositeOperation="source-over";x.globalAlpha=1;const g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.hypot(W,H)*.6);
